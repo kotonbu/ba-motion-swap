@@ -431,7 +431,12 @@ function makePuppet(gltf, entry) {
     o.castShadow = true;
     o.frustumCulled = false;
     const m = o.name.match(MOUTH);
-    if (m && o.morphTargetInfluences) p.mouths.set(m[1], o);
+    if (m && o.morphTargetInfluences) {
+      p.mouths.set(m[1], o);
+      // mouth quads lie exactly on the face, so whichever is drawn last wins; three.js orders them by
+      // distance, which put Hasumi's face over her mouth. Always draw mouths after the face.
+      o.renderOrder = 1;
+    }
     else if (!o.userData.accessory && !o.userData.alternate && isProp(o)) p.props.push(o);
     const src = o.material;
     const isHalo = underHalo(o) || /halo/i.test(src.name + " " + o.name);
@@ -1068,6 +1073,7 @@ function bindSwap(model, donor) {
       mesh.morphTargetDictionary = quad.morphTargetDictionary;
       mesh.morphTargetInfluences = [1];
       mesh.name = "borrowed_Mouth_" + code;
+      mesh.renderOrder = 1; // drawn after the face it lies on (see makePuppet)
       mesh.frustumCulled = false;
       mesh.userData = { borrowed: true, origMat: orig, toonMat: toon, mxMat: mx };
       quad.parent.add(mesh);
