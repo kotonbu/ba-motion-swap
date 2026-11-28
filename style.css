@@ -261,6 +261,8 @@ input[type="color"] { width: 28px; height: 22px; padding: 0; border: 1px solid v
 .random-btn { display: inline-grid; place-items: center; flex: none; width: 36px; padding: 0; border-radius: 8px; color: var(--muted); }
 .random-btn:hover { color: var(--accent); border-color: var(--accent); }
 #empty-random { margin-top: 10px; pointer-events: auto; }
+.repo-note { margin-top: 14px; font-size: 12px; }
+.repo-note a { color: var(--accent); pointer-events: auto; }
 
 /* ---------- swap + transport ---------- */
 .swap-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 15px; flex: none; }
