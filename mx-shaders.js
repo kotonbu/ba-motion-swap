@@ -95,6 +95,7 @@ const MX_VERTEX_SHADER = /* glsl */ `
 #include <skinning_pars_vertex>
 
 uniform float uZCorrection;
+uniform float uModelScale;
 
 varying vec2 vMxUv;
 varying vec3 vWorldNormal;
@@ -134,9 +135,13 @@ void main() {
   vViewDirWS = cameraPosition - vWorldPos;
 
   // MX_C-Eyebrow Z-buffer correction: gently pull front-facing eyebrows in front of hair bangs.
+  // The pull is a fixed distance in model units (scaled to the model's size): only the depth is taken
+  // from the pulled point, so the eyebrow stays where it is on screen. A fixed depth-buffer offset grew
+  // with camera distance until eyebrows/lashes showed through the whole head (Ako (Dress) from behind).
   if ( uZCorrection > 0.0 ) {
     float frontFace = smoothstep( -0.05, 0.25, dot( vWorldNormal, normalize( vViewDirWS ) ) );
-    gl_Position.z -= uZCorrection * frontFace * gl_Position.w;
+    vec4 pulled = projectionMatrix * vec4( mvPosition.xyz + vec3( 0.0, 0.0, uZCorrection * max( uModelScale, 0.01 ) * frontFace ), 1.0 );
+    gl_Position.z = pulled.z / pulled.w * gl_Position.w;
   }
 
   vScreenPos = gl_Position;
@@ -149,6 +154,9 @@ const MX_DITHER_SNIPPET = /* glsl */ `
     if ( pseudoRandom < uDitherThreshold ) discard;
   }
 `;
+
+// how far eyebrows are pulled toward the camera, in model-scale units (uModelScale = model height / 1.25)
+const MX_EYEBROW_PULL = 0.15;
 
 // Mode constants: 0 = Body, 1 = Face, 2 = Hair, 3 = EyeMouth, 4 = Eyebrow, 5 = Halo
 const MX_FRAGMENT_SHADER = /* glsl */ `
@@ -385,7 +393,8 @@ export function createMxMaterial(srcMat, part) {
       uAlphaTest: { value: alphaTest },
       uOpacity: { value: srcMat.opacity ?? 1.0 },
       uPartMode: { value: mode },
-      uZCorrection: { value: isEyebrow ? 0.0028 : 0.0 },
+      uZCorrection: { value: isEyebrow ? MX_EYEBROW_PULL : 0.0 },
+      uModelScale: mxSharedUniforms.uModelScale,
 
       uLightDir: mxSharedUniforms.uLightDir,
       uLightColor: mxSharedUniforms.uLightColor,
