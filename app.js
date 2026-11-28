@@ -458,6 +458,7 @@ function makePuppet(gltf, entry) {
     }
     p.optional.push({ mesh: o, targets });
   }
+  p.squash = meshes.map(squashSwitch).filter(Boolean);
   p.switchParts = buildSwitchParts(root, meshes);
   p.switchDefaults = new Map();
   const groups = p.switchParts.map(({ plain, full }) => [...plain.meshes, ...full.meshes]);
@@ -470,6 +471,64 @@ function makePuppet(gltf, entry) {
     }
   }
   return p;
+}
+
+// Some clips switch off part of a mesh with a morph target that squashes those triangles into one point
+// (weight 1), e.g. Serika (New Year)'s Exs, Hoshino (Swimsuit)'s battle clips, Hatsune Miku's Vital_Retreat.
+// Skinning then pulls the point apart again into long shards. Find those triangles once, and while their
+// morph is fully on, leave them out of what's drawn (the outline shares the geometry, so it follows).
+const squashed = new WeakSet();
+function squashSwitch(o) {
+  const geo = o.geometry, pos = geo.attributes.position, targets = geo.morphAttributes?.position, idx = geo.index;
+  if (!idx || !targets?.length || !o.morphTargetInfluences || MOUTH.test(o.name) || squashed.has(geo)) return null;
+  squashed.add(geo);
+  const v = new THREE.Vector3(), b = new THREE.Vector3(), sets = [];
+  targets.forEach((t, k) => {
+    const keys = new Array(pos.count), count = new Map();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(t, i);
+      b.fromBufferAttribute(pos, i);
+      if (geo.morphTargetsRelative) { if (v.lengthSq() < 1e-12) continue; v.add(b); }
+      else if (v.distanceToSquared(b) < 1e-12) continue; // not moved by this morph
+      const key = `${v.x.toFixed(4)},${v.y.toFixed(4)},${v.z.toFixed(4)}`;
+      keys[i] = key;
+      count.set(key, (count.get(key) ?? 0) + 1);
+    }
+    const tris = new Set();
+    for (let i = 0; i + 2 < idx.count; i += 3) {
+      const key = keys[idx.getX(i)];
+      if (key && key === keys[idx.getX(i + 1)] && key === keys[idx.getX(i + 2)] && count.get(key) >= 12) tris.add(i / 3);
+    }
+    if (tris.size >= 10) sets.push({ k, tris });
+  });
+  if (!sets.length) return null;
+  return { mesh: o, geo, sets, full: idx.array.slice(), cache: new Map(), state: "" };
+}
+// every frame: rewrite the index without the triangles whose switch is on (only when that changes)
+function applySquash(p) {
+  for (const s of p?.squash ?? []) {
+    const w = s.mesh.morphTargetInfluences;
+    let state = "";
+    for (const { k } of s.sets) state += w[k] > 0.999 ? "1" : "0";
+    if (state === s.state) continue;
+    s.state = state;
+    let kept = s.cache.get(state);
+    if (!kept) {
+      const off = s.sets.filter((_, i) => state[i] === "1");
+      if (!off.length) kept = s.full;
+      else {
+        const list = [];
+        for (let t = 0; t * 3 < s.full.length; t++) {
+          if (!off.some((x) => x.tris.has(t))) list.push(s.full[t * 3], s.full[t * 3 + 1], s.full[t * 3 + 2]);
+        }
+        kept = new s.full.constructor(list);
+      }
+      s.cache.set(state, kept);
+    }
+    s.geo.index.array.set(kept);
+    s.geo.index.needsUpdate = true;
+    s.geo.setDrawRange(0, kept === s.full ? Infinity : kept.length);
+  }
 }
 
 // ---------- per-animation body variants ----------
@@ -1528,6 +1587,8 @@ function step(dt) {
   syncMouthVisibility();
   applyOptionalProps();
   updateAlternates();
+  applySquash(model);
+  if (swap) applySquash(swap.donor);
   model.root.updateMatrixWorld(true);
   hideCollapsedOutlines(model);
   if (swap) { swap.donor.root.updateMatrixWorld(true); hideCollapsedOutlines(swap.donor); }
