@@ -2156,7 +2156,7 @@ for (const g of victoryData) {
     }
     return { trackName: String(sl.position), studentGlb: sl.file, segments, events: [], anchor: { position: sl.offset ?? [0, 0, 0] } };
   });
-  (cafeData ??= { interactions: [] }).interactions.push({ id: g.id, kind: "victory", guessed: !!g.guessed, variant: g.variant ?? null, furnitureId: null, furnitureGlb: null,
+  (cafeData ??= { interactions: [] }).interactions.push({ id: g.id, kind: "victory", variant: g.variant ?? null, furnitureId: null, furnitureGlb: null,
     furnitureTracks: [], duration: total, loop: true, multiStudent: true, studentSlots });
 }
 const cafeByFile = new Map();
@@ -2179,7 +2179,7 @@ async function fetchAsset(path, signal) {
   return blob.arrayBuffer();
 }
 function cafeLabel(it, file) {
-  const name = it.kind === "victory" ? `Victory${it.guessed || it.variant ? ` (${[it.guessed && "guessed group", it.variant].filter(Boolean).join(", ")})` : ""}` : furnitureNames[it.furnitureId] ?? it.furnitureId.replace(/^my_/, "").replace(/_/g, " ");
+  const name = it.kind === "victory" ? `Victory${it.variant ? ` (${it.variant})` : ""}` : furnitureNames[it.furnitureId] ?? it.furnitureId.replace(/^my_/, "").replace(/_/g, " ");
   const seq = it.id.match(/__seq(\d+)$/);
   const base = seq ? `${name} (part ${Number(seq[1]) + 1})` : name;
   const others = it.studentSlots.filter((s) => s.studentGlb !== file).map((s) => title(byFile.get(s.studentGlb)) ?? s.studentGlb);

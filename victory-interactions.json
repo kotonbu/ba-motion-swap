@@ -294,7 +294,6 @@
  },
  {
   "id": "victory__g1",
-  "guessed": true,
   "note": "Confirmed by review (Hifumi and Azusa (Racing)).",
   "slots": [
    {
@@ -319,7 +318,6 @@
  },
  {
   "id": "victory__g2",
-  "guessed": true,
   "note": "Confirmed by review (Iroha and Ibuki (Swimsuit)).",
   "slots": [
    {
@@ -344,7 +342,6 @@
  },
  {
   "id": "victory__g3",
-  "guessed": true,
   "note": "Confirmed by review: Kirara hugs Erika.",
   "slots": [
    {
@@ -369,7 +366,6 @@
  },
  {
   "id": "victory__g4",
-  "guessed": true,
   "note": "Confirmed by review: Reisa peeks over Suzumi's shoulder from behind.",
   "slots": [
    {
@@ -394,7 +390,6 @@
  },
  {
   "id": "victory__g5",
-  "guessed": true,
   "note": "Magical pair, \"_02\" clips. Order from offsets (Reisa +0.46, Suzumi +0.09); may belong to a bigger group with a third student. Review: unsure, no info found.",
   "slots": [
    {
@@ -420,7 +415,6 @@
  },
  {
   "id": "victory__g6",
-  "guessed": true,
   "note": "Confirmed by review: Kei brushes Arisu's hair (Kei's _02 clips). Placement restored from round 1: they stand 0.75 m apart, Kei on the right.",
   "slots": [
    {
@@ -455,7 +449,6 @@
  },
  {
   "id": "victory__g7",
-  "guessed": true,
   "note": "From review: Arisu (Battle) holds Kei (Kei's _01 clips). Kei is shifted 0.74 m sideways so she lines up under Arisu (her clip ends 0.74 m from Arisu's otherwise).",
   "slots": [
    {
@@ -485,7 +478,6 @@
  },
  {
   "id": "victory__g8",
-  "guessed": true,
   "note": "From review: Eimi rides on the back of Himari's bike.",
   "slots": [
    {
@@ -510,7 +502,6 @@
  },
  {
   "id": "victory__g9",
-  "guessed": true,
   "note": "From review: Rio and Toki (Battle) together, sides swapped (each shifted 0.376 m, the sideways gap their clips start with).",
   "slots": [
    {
