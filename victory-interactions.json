@@ -20,7 +20,8 @@
     "startDur": 3.0,
     "endDur": 11.0
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__3",
@@ -52,7 +53,8 @@
     "startDur": 3.0,
     "endDur": 4.0
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__4",
@@ -75,7 +77,8 @@
     "startDur": 3.0,
     "endDur": 2.0
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__5",
@@ -98,7 +101,8 @@
     "startDur": 3.0,
     "endDur": 8.0
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__6",
@@ -130,7 +134,8 @@
     "startDur": 3.0,
     "endDur": 3.2
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__7",
@@ -153,7 +158,8 @@
     "startDur": 3.0,
     "endDur": 4.0
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__8",
@@ -176,7 +182,9 @@
     "startDur": 3.0,
     "endDur": 3.2
    }
-  ]
+  ],
+  "note": "Game stage layout (Timeline_Victory slots).",
+  "layout": "stage"
  },
  {
   "id": "victory__9",
@@ -217,7 +225,8 @@
     "startDur": 3.0,
     "endDur": 4.0
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__10",
@@ -249,7 +258,8 @@
     "startDur": 3.0,
     "endDur": 4.0
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__11",
@@ -290,11 +300,12 @@
     "startDur": 3.0,
     "endDur": 4.0
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__g1",
-  "note": "Confirmed by review (Hifumi and Azusa (Racing)).",
+  "note": "Game stage layout: Striker in slot 2, Special in slot 5 (the same spot), as the game places Specials.",
   "slots": [
    {
     "model": "Hifumi (Racing)",
@@ -308,17 +319,18 @@
    {
     "model": "Azusa (Racing)",
     "file": "Azusa (Racing).glb",
-    "position": 3,
+    "position": 5,
     "start": "Victory_Start_Interaction",
     "end": "Victory_End_Interaction",
     "startDur": 3.0,
     "endDur": 11.6667
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__g2",
-  "note": "Confirmed by review (Iroha and Ibuki (Swimsuit)).",
+  "note": "Game stage layout: Striker in slot 2, Special in slot 5 (the same spot), as the game places Specials.",
   "slots": [
    {
     "model": "Iroha (Swimsuit)",
@@ -332,21 +344,22 @@
    {
     "model": "Ibuki (Swimsuit)",
     "file": "Ibuki (Swimsuit).glb",
-    "position": 3,
+    "position": 5,
     "start": "Victory_Start_Interaction",
     "end": "Victory_End_Interaction",
     "startDur": 3.0,
     "endDur": 20.0
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__g3",
-  "note": "Confirmed by review: Kirara hugs Erika.",
+  "note": "Game stage layout: Striker in slot 2, Special in slot 5 (the same spot), as the game places Specials.",
   "slots": [
    {
-    "model": "Erika",
-    "file": "Erika.glb",
+    "model": "Kirara",
+    "file": "Kirara.glb",
     "position": 2,
     "start": "Victory_Start_Interaction",
     "end": "Victory_End_Interaction",
@@ -354,47 +367,49 @@
     "endDur": 4.0
    },
    {
-    "model": "Kirara",
-    "file": "Kirara.glb",
-    "position": 3,
+    "model": "Erika",
+    "file": "Erika.glb",
+    "position": 5,
     "start": "Victory_Start_Interaction",
     "end": "Victory_End_Interaction",
     "startDur": 3.0,
     "endDur": 4.0
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__g4",
-  "note": "Confirmed by review: Reisa peeks over Suzumi's shoulder from behind.",
+  "note": "Game stage layout: Striker in slot 2, Special in slot 5 (the same spot), as the game places Specials.",
   "slots": [
-   {
-    "model": "Reisa (Magical)",
-    "file": "Reisa (Magical).glb",
-    "position": 2,
-    "start": "Victory_Start_Interaction",
-    "end": "Victory_End_Interaction",
-    "startDur": 3.0,
-    "endDur": 3.3333
-   },
    {
     "model": "Suzumi (Magical)",
     "file": "Suzumi (Magical).glb",
-    "position": 3,
+    "position": 2,
     "start": "Victory_Start_Interaction",
     "end": "Victory_End_Interaction",
     "startDur": 3.0,
     "endDur": 3.2
-   }
-  ]
- },
- {
-  "id": "victory__g5",
-  "note": "Magical pair, \"_02\" clips. Order from offsets (Reisa +0.46, Suzumi +0.09); may belong to a bigger group with a third student. Review: unsure, no info found.",
-  "slots": [
+   },
    {
     "model": "Reisa (Magical)",
     "file": "Reisa (Magical).glb",
+    "position": 5,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 3.3333
+   }
+  ],
+  "layout": "stage"
+ },
+ {
+  "id": "victory__g5",
+  "note": "Game stage layout: Striker in slot 2, Special in slot 5 (the same spot), as the game places Specials.",
+  "slots": [
+   {
+    "model": "Suzumi (Magical)",
+    "file": "Suzumi (Magical).glb",
     "position": 2,
     "start": "Victory_Start_Interaction_02",
     "end": "Victory_End_Interaction_02",
@@ -402,20 +417,21 @@
     "endDur": 8.0
    },
    {
-    "model": "Suzumi (Magical)",
-    "file": "Suzumi (Magical).glb",
-    "position": 3,
+    "model": "Reisa (Magical)",
+    "file": "Reisa (Magical).glb",
+    "position": 5,
     "start": "Victory_Start_Interaction_02",
     "end": "Victory_End_Interaction_02",
     "startDur": 3.0,
     "endDur": 8.0
    }
   ],
-  "variant": "_02 clips"
+  "variant": "_02 clips",
+  "layout": "stage"
  },
  {
   "id": "victory__g6",
-  "note": "Confirmed by review: Kei brushes Arisu's hair (Kei's _02 clips). Placement restored from round 1: they stand 0.75 m apart, Kei on the right.",
+  "note": "Game stage layout: both Strikers, slots 2 and 3 (Kei brushes Arisu's hair).",
   "slots": [
    {
     "model": "Arisu",
@@ -424,12 +440,7 @@
     "start": "Victory_Start_Interaction",
     "end": "Victory_End_Interaction",
     "startDur": 3.0,
-    "endDur": 4.0,
-    "offset": [
-     -0.375,
-     0,
-     0
-    ]
+    "endDur": 4.0
    },
    {
     "model": "Kei",
@@ -438,23 +449,19 @@
     "start": "Victory_Start_Interaction_02",
     "end": "Victory_End_Interaction_02",
     "startDur": 3.0,
-    "endDur": 4.0,
-    "offset": [
-     0.375,
-     0,
-     0
-    ]
+    "endDur": 4.0
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__g7",
-  "note": "From review: Arisu (Battle) holds Kei (Kei's _01 clips). Kei is shifted 0.74 m sideways so she lines up under Arisu (her clip ends 0.74 m from Arisu's otherwise).",
+  "note": "Game stage layout: both Strikers, slots 2 and 3 (Arisu (Battle) holds Kei).",
   "slots": [
    {
     "model": "Arisu (Battle)",
     "file": "Arisu (Battle).glb",
-    "position": 1,
+    "position": 2,
     "start": "Victory_Start_Interaction",
     "end": "Victory_End_Interaction",
     "startDur": 3.0,
@@ -463,32 +470,19 @@
    {
     "model": "Kei",
     "file": "Kei.glb",
-    "position": 2,
+    "position": 3,
     "start": "Victory_Start_Interaction_01",
     "end": "Victory_End_Interaction_01",
     "startDur": 3.0,
-    "endDur": 4.0,
-    "offset": [
-     0.74,
-     0,
-     0
-    ]
+    "endDur": 4.0
    }
-  ]
+  ],
+  "layout": "stage"
  },
  {
   "id": "victory__g8",
-  "note": "From review: Eimi rides on the back of Himari's bike.",
+  "note": "Game stage layout: Striker in slot 2, Special in slot 5 (the same spot), as the game places Specials.",
   "slots": [
-   {
-    "model": "Himari (Battle)",
-    "file": "Himari (Battle).glb",
-    "position": 1,
-    "start": "Victory_Start_Interaction",
-    "end": "Victory_End_Interaction",
-    "startDur": 3.0,
-    "endDur": 16.0
-   },
    {
     "model": "Eimi (Battle)",
     "file": "Eimi (Battle).glb",
@@ -497,27 +491,23 @@
     "end": "Victory_End_Interaction",
     "startDur": 3.0,
     "endDur": 16.0
-   }
-  ]
- },
- {
-  "id": "victory__g9",
-  "note": "From review: Rio and Toki (Battle) together, sides swapped (each shifted 0.376 m, the sideways gap their clips start with).",
-  "slots": [
+   },
    {
-    "model": "Rio (Battle)",
-    "file": "Rio (Battle).glb",
-    "position": 1,
+    "model": "Himari (Battle)",
+    "file": "Himari (Battle).glb",
+    "position": 5,
     "start": "Victory_Start_Interaction",
     "end": "Victory_End_Interaction",
     "startDur": 3.0,
-    "endDur": 4.0,
-    "offset": [
-     0.376,
-     0,
-     0
-    ]
-   },
+    "endDur": 16.0
+   }
+  ],
+  "layout": "stage"
+ },
+ {
+  "id": "victory__g9",
+  "note": "Game stage layout: both Strikers, slots 2 and 3.",
+  "slots": [
    {
     "model": "Toki (Battle)",
     "file": "Toki (Battle).glb",
@@ -525,13 +515,18 @@
     "start": "Victory_Start_Interaction",
     "end": "Victory_End_Interaction",
     "startDur": 3.0,
-    "endDur": 4.0,
-    "offset": [
-     -0.376,
-     0,
-     0
-    ]
+    "endDur": 4.0
+   },
+   {
+    "model": "Rio (Battle)",
+    "file": "Rio (Battle).glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
    }
-  ]
+  ],
+  "layout": "stage"
  }
 ]

@@ -1286,7 +1286,7 @@ function unbindSwap(model, swap) {
   for (const [bone, r] of model.rest) { bone.position.copy(r.p); bone.quaternion.copy(r.q); bone.scale.copy(r.s); }
 }
 
-const _q = new THREE.Quaternion(), _v = new THREE.Vector3();
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3();
 function applySwap(model, swap) {
   const { donor, ratio, order } = swap;
   donor.root.updateMatrixWorld(true);
@@ -1304,7 +1304,8 @@ function applySwap(model, swap) {
     // translation: hips follow the donor's movement scaled to the model's height; other body and eye
     // bones take the donor's offset from rest, mapped into the model's space; the rest keep their rest offset
     if (m.mode === "hips") {
-      m.src.getWorldPosition(_v).sub(donor.root.position).sub(m.sr.wp).multiplyScalar(ratio).add(m.tr.wp).add(model.root.position);
+      m.src.getWorldPosition(_v).sub(donor.root.position).applyQuaternion(_q2.copy(donor.root.quaternion).invert())
+        .sub(m.sr.wp).multiplyScalar(ratio).add(m.tr.wp).applyQuaternion(model.root.quaternion).add(model.root.position);
       t.position.copy(t.parent.worldToLocal(_v));
     } else if (m.basis) {
       t.position.copy(_v.copy(m.src.position).sub(m.sr.p).applyMatrix3(m.basis)).add(m.tr.p);
@@ -2146,6 +2147,15 @@ for (const [fid, list] of Object.entries(Object.groupBy(cafeData?.interactions ?
 // The clips already hold each student's place in the formation (offsets from one shared centre, e.g.
 // Reisa (Magical) starts behind Suzumi to peek over her shoulder), so everyone stands at the origin,
 // apart from a few slots that need a measured "offset" (Kei held by Arisu (Battle)).
+// The game's victory stage (Timeline_Victory.prefab, as its timeline places the slots at runtime): slots 1-4
+// stand in a shallow arc, left to right from the camera, each turned slightly inward; Special slots 5 and 6
+// share slots 2 and 3. Each victory clip plays relative to its own slot. Unity -> viewer: z negated
+// (the victory camera looks along +z in Unity), yaw = 180 deg - Unity yaw.
+const stageSlot = (x, z, unityYaw) => ({ position: [x, 0, -z], yaw: THREE.MathUtils.degToRad(180 - unityYaw) });
+const VICTORY_STAGE = {
+  1: stageSlot(-1.0, 0.0, 160), 2: stageSlot(-0.37, 0.41, 175), 3: stageSlot(0.37, 0.41, 185),
+  4: stageSlot(1.0, 0.0, 200), 5: stageSlot(-0.37, 0.41, 175), 6: stageSlot(0.37, 0.41, 185),
+};
 const victoryData = await fetch("./victory-interactions.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
 for (const g of victoryData) {
   const total = Math.max(...g.slots.map((sl) => sl.startDur)) + 2 * Math.max(...g.slots.map((sl) => sl.endDur));
@@ -2154,7 +2164,9 @@ for (const g of victoryData) {
     for (let t = sl.startDur; t < total - 1e-3; t += sl.endDur) {
       segments.push({ clip: sl.end, start: t, duration: Math.min(sl.endDur, total - t), clipIn: 0, timeScale: 1 });
     }
-    return { trackName: String(sl.position), studentGlb: sl.file, segments, events: [], anchor: { position: sl.offset ?? [0, 0, 0] } };
+    const slot = g.layout === "stage" ? VICTORY_STAGE[sl.position] : null;
+    const anchor = slot ? { position: slot.position, yaw: slot.yaw } : { position: sl.offset ?? [0, 0, 0] };
+    return { trackName: String(sl.position), studentGlb: sl.file, segments, events: [], anchor };
   });
   (cafeData ??= { interactions: [] }).interactions.push({ id: g.id, kind: "victory", variant: g.variant ?? null, furnitureId: null, furnitureGlb: null,
     furnitureTracks: [], duration: total, loop: true, multiStudent: true, studentSlots });
@@ -2293,10 +2305,10 @@ async function buildOther(it, clipName, slot, anims, entry) {
   return { slot, anims, orig, entry: shown.entry, donor, shown, action: a, swap: null, halo: "model", props: "all", open: false };
 }
 // put a participant at its slot (the shown model and the hidden motion student alike)
-function placeAt(p, pos) { p.root.position.fromArray(pos ?? [0, 0, 0]); p.root.updateMatrixWorld(true); }
-function placeMain(pos) { placeAt(model, pos); if (swap) placeAt(swap.donor, pos); }
+function placeAt(p, pos, yaw = 0) { p.root.position.fromArray(pos ?? [0, 0, 0]); p.root.rotation.set(0, yaw ?? 0, 0); p.root.updateMatrixWorld(true); }
+function placeMain(pos, yaw) { placeAt(model, pos, yaw); if (swap) placeAt(swap.donor, pos, yaw); }
 function attachOther(o) {
-  for (const p of otherPuppets(o)) placeAt(p, o.slot.anchor?.position);
+  for (const p of otherPuppets(o)) placeAt(p, o.slot.anchor?.position, o.slot.anchor?.yaw);
   if (o.shown === o.donor) scene.add(o.donor.root);
   else { scene.add(o.shown.root); o.swap = bindSwap(o.shown, o.donor); } // bindSwap adds the (hidden) donor
   applyOtherHalo(o);
@@ -2485,7 +2497,7 @@ async function loadCafe(id, picks = new Map()) {
     clearCafe();
     host.clips.push(new THREE.AnimationClip(clipName, it.duration,
       [...toTracks(spliceTracks(mainAnims, mainSlot.segments, fitsUnder(host.root))), ...(it.kind === "victory" ? [] : mouthTracks(host, mainSlot))]));
-    placeMain(mainSlot.anchor?.position);
+    placeMain(mainSlot.anchor?.position, mainSlot.anchor?.yaw);
     let furnRun = null;
     if (furn) {
       const acc = new Map();
