@@ -413,7 +413,7 @@ function makePuppet(gltf, entry) {
   const floor = feet.length ? Math.min(...feet.map((f) => rest.get(f).wp.y)) : 0;
   const height = head ? Math.max(0.01, rest.get(head).wp.y - floor) : 1;
 
-  const p = { entry, root, bones, rest, height, mixer: new THREE.AnimationMixer(root), clips: gltf.animations,
+  const p = { entry, root, bones, rest, height, floor, mixer: new THREE.AnimationMixer(root), clips: gltf.animations,
               toonables: [], outlines: [], props: [], mouths: new Map(), haloMeshes: [], haloRoots: [], optional: [],
               accessories: [],
               head, hips: bones.get("Bip001_Pelvis") };
@@ -1304,8 +1304,12 @@ function applySwap(model, swap) {
     // translation: hips follow the donor's movement scaled to the model's height; other body and eye
     // bones take the donor's offset from rest, mapped into the model's space; the rest keep their rest offset
     if (m.mode === "hips") {
+      // hips follow the donor's movement from rest, measured from where each one's feet rest: a donor whose rest
+      // pose isn't on the ground (Hifumi (Swimsuit) rests up in her tank's turret) would otherwise push the model
+      // into the floor when she steps down, and leave it on the ground while she rides the tank
       m.src.getWorldPosition(_v).sub(donor.root.position).applyQuaternion(_q2.copy(donor.root.quaternion).invert())
-        .sub(m.sr.wp).multiplyScalar(ratio).add(m.tr.wp).applyQuaternion(model.root.quaternion).add(model.root.position);
+        .sub(m.sr.wp).setY(_v.y + (donor.floor ?? 0)).multiplyScalar(ratio).add(m.tr.wp).setY(_v.y - (model.floor ?? 0))
+        .applyQuaternion(model.root.quaternion).add(model.root.position);
       t.position.copy(t.parent.worldToLocal(_v));
     } else if (m.basis) {
       t.position.copy(_v.copy(m.src.position).sub(m.sr.p).applyMatrix3(m.basis)).add(m.tr.p);
