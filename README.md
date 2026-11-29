@@ -45,12 +45,13 @@ Opening `index.html` as a `file://` URL won't work, because ES modules and Cache
 ## Update the model list
 
 ```sh
-python3 tools/make_manifest.py   # rewrites models.json from the source repo's latest commit, fetches new icons
+python3 tools/make_manifest.py --check   # compare the fork's latest commit with models.json, write nothing
+python3 tools/make_manifest.py           # rewrite models.json from kotonbu/BlueArchiveModels, fetch new SchaleDB icons
 ```
 
 Commit the new `models.json`. Models that changed get new URLs (new commit), so browsers download them fresh. Old copies stay cached until the visitor uses "Clear downloads".
 
-> **Out of date:** the script still reads `lihaohong6/BlueArchiveModels` and only knows SchaleDB icons. Running it as is would point the site back at that repository and drop the wiki icons (`icons/npc_*`) and other manual entries. The current `models.json` was built by hand against `kotonbu/BlueArchiveModels`.
+New characters SchaleDB has no student icon for need a wiki icon saved as `icons/npc_<name>.webp` and an entry in `WIKI_ICONS` in the script; it reports any model left without an icon. `EXCLUDE` lists models in the repository that the viewer leaves out, and `BASE` groups files named differently from their student.
 
 ## Notes
 

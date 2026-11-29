@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Regenerate models.json (and icons/) from the lihaohong6/BlueArchiveModels repository.
+"""Regenerate models.json (and icons/) from the kotonbu/BlueArchiveModels repository.
 
-Usage: python3 tools/make_manifest.py
+Usage: python3 tools/make_manifest.py [--check]
 - Pins the manifest to the model repo's current commit so cached models never go stale silently.
 - Matches every model to a SchaleDB student and downloads its 2D icon into icons/<id>.webp.
+  Characters SchaleDB has no student icon for use a Blue Archive wiki icon saved by hand as
+  icons/npc_<name>.webp (see WIKI_ICONS); the script never downloads those.
+- --check builds the list without writing anything and reports how it differs from models.json.
 """
 import json
 import re
+import sys
 import time
 import urllib.request
 from pathlib import Path
 
-REPO = "lihaohong6/BlueArchiveModels"
+REPO = "kotonbu/BlueArchiveModels"
 SCHALE = "https://schaledb.com"
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "models.json"
@@ -19,7 +23,7 @@ ICONS = ROOT / "icons"
 UA = {"User-Agent": "ba-viewer-manifest"}
 
 # model-repo wording -> SchaleDB wording
-NAME_ALIAS = {"Arisu": "Aris", "Shiroko＊Terror": "Shiroko*Terror"}
+NAME_ALIAS = {"Arisu": "Aris", "Shiroko＊Terror": "Shiroko*Terror", "Shiroko Terror": "Shiroko*Terror"}
 VARIANT_ALIAS = {
     "Bunny Girl": "Bunny", "School Uniform": "School", "Sportswear": "Track",
     "Cheerleader": "Cheer Squad", "Camping": "Camp", "Pajama": "Pajamas",
@@ -42,6 +46,18 @@ DISPLAY = {
     "Shun (Swimsuit) (1)": {"display": "Shun (Swimsuit)", "variant": "Swimsuit"},
     "Shun (Swimsuit) (2)": {"display": "Shun (Swimsuit) (Kid)", "variant": "Swimsuit (Kid)", "icon": "Shunling (Swimsuit)"},
 }
+# Characters SchaleDB has no student icon for (bosses, NPCs, mobs): icon file saved by hand from the Blue Archive
+# wiki (https://bluearchive.fandom.com), cropped square and sized 120 px like the SchaleDB icons.
+WIKI_ICONS = {
+    "Akemi": "npc_akemi", "Asuka": "npc_asuka", "Ayame": "npc_ayame", "Ayame (Corrupted)": "npc_ayame_corrupted",
+    "Hoshino (Terror)": "npc_hoshino_terror", "JTF Mob": "npc_jtf_mob", "Kai": "npc_kai", "Malkuth": "npc_malkuth",
+    "Malkuth (Raid)": "npc_malkuth_raid", "Material Development Club Member": "npc_material_dev_member",
+    "Ohr": "npc_ohr", "Suou": "npc_suou", "Trinity Mob": "npc_trinity_mob", "Yukino": "npc_yukino",
+}
+# list grouping for files named differently from the student they belong to
+BASE = {"Shiroko Terror (Boss)": ("Shiroko＊Terror", "Boss")}
+# models in the repository that the viewer leaves out
+EXCLUDE = {"Arona", "Beatrice", "Phrenapates", "Plana"}
 # qualifiers that only distinguish model files, not outfits
 EXTRA = re.compile(r"^(Carrier( \d+)?|Scenario( \d+)?|Cut-in|Cafe|Special|No Weapon|Prototype|\d+)$")
 
@@ -91,13 +107,23 @@ def main():
         if t["type"] != "blob" or not t["path"].endswith(".glb") or "/" in t["path"]:
             continue
         name = t["path"][:-4]
+        if name in EXCLUDE:
+            continue
         base, quals = split(name)
-        icon, exact = resolve_icon(name, by_name)
+        variant = ", ".join(quals)
+        if name in BASE:
+            base, variant = BASE[name]
+        if name in WIKI_ICONS:
+            icon, exact = WIKI_ICONS[name], True
+            if not (ICONS / f"{icon}.webp").exists():
+                print(f"warning: wiki icon icons/{icon}.webp for {name} is missing")
+        else:
+            icon, exact = resolve_icon(name, by_name)
         if icon is None:
             none.append(name)
         elif not exact:
             fallback.append(name)
-        entry = {"name": name, "base": base, "variant": ", ".join(quals),
+        entry = {"name": name, "base": base, "variant": variant,
                  "file": t["path"], "size": t["size"], "sha": t["sha"], "icon": icon}
         if name in DISPLAY:
             o = DISPLAY[name]
@@ -117,9 +143,22 @@ def main():
             print(f"warning: merge {extra} -> {main} skipped (not in repo)")
     models.sort(key=lambda x: (x["base"].lower(), x["variant"] != "", x["variant"].lower()))
 
+    if "--check" in sys.argv:
+        old = {m["name"]: m for m in json.loads(OUT.read_text(encoding="utf-8"))["models"]}
+        new = {m["name"]: m for m in models}
+        print(f"commit {commit[:10]}: {len(new)} models (models.json has {len(old)})")
+        print("added:", ", ".join(sorted(new.keys() - old.keys())) or "-")
+        print("removed:", ", ".join(sorted(old.keys() - new.keys())) or "-")
+        diff = [n for n in sorted(new.keys() & old.keys()) if new[n] != old[n]]
+        for n in diff:
+            keys = sorted(k for k in new[n].keys() | old[n].keys() if new[n].get(k) != old[n].get(k))
+            print(f"  changed {n}: " + "; ".join(f"{k} {old[n].get(k)!r} -> {new[n].get(k)!r}" for k in keys))
+        print(f"{len(diff)} entries differ")
+        return
+
     ICONS.mkdir(exist_ok=True)
     fetched = 0
-    for icon in sorted({m["icon"] for m in models if m["icon"] is not None}):
+    for icon in sorted({m["icon"] for m in models if isinstance(m["icon"], int)}):
         dest = ICONS / f"{icon}.webp"
         if dest.exists():
             continue
