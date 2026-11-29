@@ -1,0 +1,546 @@
+[
+ {
+  "id": "victory__1",
+  "slots": [
+   {
+    "model": "Hina (Dress)",
+    "file": "Hina (Dress).glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 11.0
+   },
+   {
+    "model": "Ako (Dress)",
+    "file": "Ako (Dress).glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 11.0
+   }
+  ]
+ },
+ {
+  "id": "victory__3",
+  "slots": [
+   {
+    "model": "Kazusa (Band)",
+    "file": "Kazusa (Band).glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Airi (Band)",
+    "file": "Airi (Band).glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Yoshimi (Band)",
+    "file": "Yoshimi (Band).glb",
+    "position": 4,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   }
+  ]
+ },
+ {
+  "id": "victory__4",
+  "slots": [
+   {
+    "model": "Midori (Maid)",
+    "file": "Midori (Maid).glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 2.0
+   },
+   {
+    "model": "Momoi (Maid)",
+    "file": "Momoi (Maid).glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 2.0
+   }
+  ]
+ },
+ {
+  "id": "victory__5",
+  "slots": [
+   {
+    "model": "Shiroko",
+    "file": "Shiroko.glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction_01",
+    "end": "Victory_End_Interaction_01",
+    "startDur": 3.0,
+    "endDur": 8.0
+   },
+   {
+    "model": "Shiroko＊Terror",
+    "file": "Shiroko＊Terror.glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction_01",
+    "end": "Victory_End_Interaction_01",
+    "startDur": 3.0,
+    "endDur": 8.0
+   }
+  ]
+ },
+ {
+  "id": "victory__6",
+  "slots": [
+   {
+    "model": "Mine (Idol)",
+    "file": "Mine (Idol).glb",
+    "position": 1,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Mari (Idol)",
+    "file": "Mari (Idol).glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Sakurako (Idol)",
+    "file": "Sakurako (Idol).glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 3.2
+   }
+  ]
+ },
+ {
+  "id": "victory__7",
+  "slots": [
+   {
+    "model": "Neru (School Uniform)",
+    "file": "Neru (School Uniform).glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Seia",
+    "file": "Seia.glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   }
+  ]
+ },
+ {
+  "id": "victory__8",
+  "slots": [
+   {
+    "model": "Hikari",
+    "file": "Hikari.glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 3.2
+   },
+   {
+    "model": "Nozomi",
+    "file": "Nozomi.glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 3.2
+   }
+  ]
+ },
+ {
+  "id": "victory__9",
+  "slots": [
+   {
+    "model": "Natsu (Band)",
+    "file": "Natsu (Band).glb",
+    "position": 1,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Kazusa (Band)",
+    "file": "Kazusa (Band).glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Airi (Band)",
+    "file": "Airi (Band).glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Yoshimi (Band)",
+    "file": "Yoshimi (Band).glb",
+    "position": 4,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   }
+  ]
+ },
+ {
+  "id": "victory__10",
+  "slots": [
+   {
+    "model": "Seia (Swimsuit)",
+    "file": "Seia (Swimsuit).glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Nagisa (Swimsuit)",
+    "file": "Nagisa (Swimsuit).glb",
+    "position": 6,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Mika (Swimsuit)",
+    "file": "Mika (Swimsuit).glb",
+    "position": 4,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   }
+  ]
+ },
+ {
+  "id": "victory__11",
+  "slots": [
+   {
+    "model": "Saori (Swimsuit)",
+    "file": "Saori (Swimsuit).glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Hiyori (Swimsuit)",
+    "file": "Hiyori (Swimsuit).glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Misaki (Swimsuit)",
+    "file": "Misaki (Swimsuit).glb",
+    "position": 5,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Atsuko (Swimsuit)",
+    "file": "Atsuko (Swimsuit).glb",
+    "position": 6,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   }
+  ]
+ },
+ {
+  "id": "victory__g1",
+  "guessed": true,
+  "note": "Confirmed by review (Hifumi and Azusa (Racing)).",
+  "slots": [
+   {
+    "model": "Hifumi (Racing)",
+    "file": "Hifumi (Racing).glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 11.6667
+   },
+   {
+    "model": "Azusa (Racing)",
+    "file": "Azusa (Racing).glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 11.6667
+   }
+  ]
+ },
+ {
+  "id": "victory__g2",
+  "guessed": true,
+  "note": "Confirmed by review (Iroha and Ibuki (Swimsuit)).",
+  "slots": [
+   {
+    "model": "Iroha (Swimsuit)",
+    "file": "Iroha (Swimsuit).glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 20.0
+   },
+   {
+    "model": "Ibuki (Swimsuit)",
+    "file": "Ibuki (Swimsuit).glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 20.0
+   }
+  ]
+ },
+ {
+  "id": "victory__g3",
+  "guessed": true,
+  "note": "Confirmed by review: Kirara hugs Erika.",
+  "slots": [
+   {
+    "model": "Erika",
+    "file": "Erika.glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Kirara",
+    "file": "Kirara.glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   }
+  ]
+ },
+ {
+  "id": "victory__g4",
+  "guessed": true,
+  "note": "Confirmed by review: Reisa peeks over Suzumi's shoulder from behind.",
+  "slots": [
+   {
+    "model": "Reisa (Magical)",
+    "file": "Reisa (Magical).glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 3.3333
+   },
+   {
+    "model": "Suzumi (Magical)",
+    "file": "Suzumi (Magical).glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 3.2
+   }
+  ]
+ },
+ {
+  "id": "victory__g5",
+  "guessed": true,
+  "note": "Magical pair, \"_02\" clips. Order from offsets (Reisa +0.46, Suzumi +0.09); may belong to a bigger group with a third student. Review: unsure, no info found.",
+  "slots": [
+   {
+    "model": "Reisa (Magical)",
+    "file": "Reisa (Magical).glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction_02",
+    "end": "Victory_End_Interaction_02",
+    "startDur": 3.0,
+    "endDur": 8.0
+   },
+   {
+    "model": "Suzumi (Magical)",
+    "file": "Suzumi (Magical).glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction_02",
+    "end": "Victory_End_Interaction_02",
+    "startDur": 3.0,
+    "endDur": 8.0
+   }
+  ],
+  "variant": "_02 clips"
+ },
+ {
+  "id": "victory__g6",
+  "guessed": true,
+  "note": "Confirmed by review: Kei brushes Arisu's hair (Kei's _02 clips). Placement restored from round 1: they stand 0.75 m apart, Kei on the right.",
+  "slots": [
+   {
+    "model": "Arisu",
+    "file": "Arisu.glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0,
+    "offset": [
+     -0.375,
+     0,
+     0
+    ]
+   },
+   {
+    "model": "Kei",
+    "file": "Kei.glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction_02",
+    "end": "Victory_End_Interaction_02",
+    "startDur": 3.0,
+    "endDur": 4.0,
+    "offset": [
+     0.375,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ {
+  "id": "victory__g7",
+  "guessed": true,
+  "note": "From review: Arisu (Battle) holds Kei (Kei's _01 clips). Kei is shifted 0.74 m sideways so she lines up under Arisu (her clip ends 0.74 m from Arisu's otherwise).",
+  "slots": [
+   {
+    "model": "Arisu (Battle)",
+    "file": "Arisu (Battle).glb",
+    "position": 1,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0
+   },
+   {
+    "model": "Kei",
+    "file": "Kei.glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction_01",
+    "end": "Victory_End_Interaction_01",
+    "startDur": 3.0,
+    "endDur": 4.0,
+    "offset": [
+     0.74,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ {
+  "id": "victory__g8",
+  "guessed": true,
+  "note": "From review: Eimi rides on the back of Himari's bike.",
+  "slots": [
+   {
+    "model": "Himari (Battle)",
+    "file": "Himari (Battle).glb",
+    "position": 1,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 16.0
+   },
+   {
+    "model": "Eimi (Battle)",
+    "file": "Eimi (Battle).glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 16.0
+   }
+  ]
+ },
+ {
+  "id": "victory__g9",
+  "guessed": true,
+  "note": "From review: Rio and Toki (Battle) together, sides swapped (each shifted 0.376 m, the sideways gap their clips start with).",
+  "slots": [
+   {
+    "model": "Rio (Battle)",
+    "file": "Rio (Battle).glb",
+    "position": 1,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0,
+    "offset": [
+     0.376,
+     0,
+     0
+    ]
+   },
+   {
+    "model": "Toki (Battle)",
+    "file": "Toki (Battle).glb",
+    "position": 2,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
+    "startDur": 3.0,
+    "endDur": 4.0,
+    "offset": [
+     -0.376,
+     0,
+     0
+    ]
+   }
+  ]
+ }
+]

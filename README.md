@@ -2,9 +2,13 @@
 
 A static, single-page 3D viewer for Blue Archive student models. It runs entirely in the browser, so it can be hosted on GitHub Pages.
 
-- Models are streamed from [lihaohong6/BlueArchiveModels](https://github.com/lihaohong6/BlueArchiveModels), pinned to the commit recorded in `models.json`.
+- Models are streamed from [kotonbu/BlueArchiveModels](https://github.com/kotonbu/BlueArchiveModels) (a fork of [lihaohong6/BlueArchiveModels](https://github.com/lihaohong6/BlueArchiveModels) with extra models, animations and fixes), pinned to the commit recorded in `models.json`.
 - **Mix and match:** play any student's animations on any other student. Use the sidebar's **Motion** tab, or the "Motion from" chip. The motion student plays the animation, and each bone's world-space rotation (relative to rest) is copied onto the shown model every frame, with root movement scaled to the model's height. The motion student's weapon and props come along, and the model's mouth plays the motion student's mouth shapes and textures. Bones only the model has (unique hair, tails) follow the model's own idle.
-- 2D student icons from [SchaleDB](https://schaledb.com), bundled in `icons/`.
+- **Interactions** (the menu under Animation):
+  - **Furniture:** the game's cafe furniture interactions, with the furniture and every participating student. Shared interactions load the other students too, and where the game splits a piece's seats into separate groups (the Tea Party Table, the Mission Desk…) an "all together" version is added. Furniture names come from SchaleDB (`furniture-names.json`).
+  - **Victory:** paired victory poses (`Victory_Start/End_Interaction`), grouped per `victory-interactions.json` (from the game's CharacterVictoryInteraction table, plus groups that table doesn't list yet).
+  - Any participant can be played by any model (pick from the list via their pill; motion swap does the rest), each with its own halo and props settings, and interactions keep running when the main model changes.
+- 2D icons from [SchaleDB](https://schaledb.com), and the [Blue Archive wiki](https://bluearchive.fandom.com) for characters SchaleDB lacks, bundled in `icons/`.
 - Each model is downloaded once and kept in the browser's Cache Storage. Later visits load it instantly, with no network request.
 - Every built-in animation is listed: Cafe, Formation, Exs, Normal/Kneel attacks, Victory, and more.
 - Controls: play/pause, scrubbing, speed and loop. **Keep camera** (on by default, remembered) leaves the view where it is when you switch students; **Reset camera** reframes.
@@ -17,7 +21,7 @@ A static, single-page 3D viewer for Blue Archive student models. It runs entirel
   - **Animated WebP** (needs a browser that encodes WebP: Chrome, Edge, Firefox)
   - **WebM** video (VP9 via WebCodecs; transparency is stored as an alpha side stream)
   - Animated exports take a frame rate and a start/end range, and play at the current speed.
-- Links are shareable: `#model=Yuuka&motion=Hoshino&anim=Exs`.
+- Links are shareable: `#model=Yuuka&motion=Hoshino&anim=Exs`, or with an interaction `#model=Hibiki+(Cheerleader)&furniture=<id>&with=<slot>:<model>`.
 - Light / dark / system theme, a random-pick button (model or motion, within the current search), a swap button for model ⇄ motion student, and frame-by-frame stepping.
 - Keyboard shortcuts (press <kbd>?</kbd> in the app for the list): Space play/pause, ←/→ step a frame (Shift: 10), L loop, R reset camera, F face close-up, X swap, N random, M Model/Motion tab, / search, S student list, H controls, T theme, E export.
 

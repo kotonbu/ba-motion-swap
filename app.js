@@ -68,8 +68,10 @@ $("theme-toggle").addEventListener("click", cycleTheme);
 const manifest = await fetch("./models.json").then((r) => r.json());
 const models = manifest.models;
 const byName = new Map(models.map((m) => [m.name, m]));
-const modelUrl = (m) =>
-  `https://raw.githubusercontent.com/${manifest.repo}/${manifest.commit}/${encodeURIComponent(m.file)}`;
+// pinned to the manifest's commit, so a cached copy is always the right version
+const repoUrl = (path) =>
+  `https://raw.githubusercontent.com/${manifest.repo}/${manifest.commit}/${path.split("/").map(encodeURIComponent).join("/")}`;
+const modelUrl = (m) => repoUrl(m.file);
 const title = (m) => m?.display ?? m?.name; // shown name (a few entries are renamed in the manifest)
 const iconUrl = (m) => (m?.icon != null ? `./icons/${m.icon}.webp` : null);
 
@@ -91,15 +93,17 @@ async function refreshCacheState() {
 // ---------- selection state ----------
 let current = null;      // model entry being shown
 let motionSrc = null;    // model entry whose animations are used (null = the model's own)
-let pickMode = "model";  // what a click in the list picks
+let pickMode = "model";  // what a click in the list picks: "model", "motion" or "part:<i>" (a furniture participant)
+const partIndex = () => (pickMode.startsWith("part:") ? Number(pickMode.slice(5)) : -1);
 
 function setPickMode(mode) {
   pickMode = mode;
   $("tab-model").setAttribute("aria-selected", String(mode === "model"));
   $("tab-motion").setAttribute("aria-selected", String(mode === "motion"));
   $("sidebar").classList.toggle("motion-mode", mode === "motion");
-  $("pick-hint").textContent = mode === "model"
-    ? "Pick the student to show."
+  const part = mode.startsWith("part:") ? cafe?.others[Number(mode.slice(5))] : null;
+  $("pick-hint").textContent = part ? `Pick who plays ${title(part.orig)}'s part.`
+    : mode === "model" ? "Pick the student to show."
     : `Pick whose animations ${current ? title(current) : "the model"} should use.`;
   renderList();
 }
@@ -112,14 +116,15 @@ function renderList() {
   const onlyCached = $("cached-only").checked;
   const list = $("list");
   list.replaceChildren();
-  const selected = pickMode === "model" ? current : (motionSrc ?? current);
-  if (pickMode === "motion" && current && !q) {
+  const part = cafe?.others[partIndex()];
+  const selected = part ? part.entry : pickMode === "model" ? current : (motionSrc ?? current);
+  if (((pickMode === "motion" && current) || part) && !q) {
     const li = document.createElement("li");
     const own = document.createElement("button");
     own.className = "own";
     own.dataset.own = "1";
-    own.setAttribute("aria-selected", String(!motionSrc));
-    own.textContent = `Use ${title(current)}'s own motions`;
+    own.setAttribute("aria-selected", String(part ? part.entry === part.orig : !motionSrc));
+    own.textContent = part ? `Use ${title(part.orig)} (original)` : `Use ${title(current)}'s own motions`;
     li.append(own);
     list.append(li);
   }
@@ -141,7 +146,7 @@ function renderList() {
     const b = document.createElement("button");
     b.className = "item" + (m === current ? " is-model" : "");
     b.setAttribute("role", "option");
-    b.setAttribute("aria-selected", String(selected === m && !(pickMode === "motion" && !motionSrc)));
+    b.setAttribute("aria-selected", String(selected === m && !(pickMode === "motion" && !motionSrc) && !(part && part.entry === part.orig)));
     b.dataset.name = m.name;
     let thumb;
     if (iconUrl(m)) {
@@ -185,16 +190,19 @@ function renderList() {
   }
 }
 $("list").addEventListener("click", (e) => {
+  const i = partIndex();
   if (e.target.closest("button.own")) {
     $("sidebar").classList.remove("open");
-    load(current, null);
+    if (i >= 0) { if (cafe?.others[i]) setParticipant(i, cafe.others[i].orig); setPickMode("model"); }
+    else load(current, null);
     return;
   }
   const b = e.target.closest("button.item");
   if (!b) return;
   const m = byName.get(b.dataset.name);
   $("sidebar").classList.remove("open");
-  if (pickMode === "model") load(m, motionSrc);
+  if (i >= 0) { setParticipant(i, m); setPickMode("model"); }
+  else if (pickMode === "model") load(m, motionSrc);
   else load(current ?? m, m === current ? null : m);
 });
 $("search").addEventListener("input", renderList);
@@ -884,8 +892,11 @@ function nodesOf(clip) {
 function applyOptionalProps() {
   const d = driver();
   if (!d) return;
-  const mode = $("props").value;
-  const nodes = action ? nodesOf(action.getClip()) : new Set();
+  propsFor(d, model, swap, $("props").value, action?.getClip());
+}
+// d = the puppet playing the clip, model = the one shown (the same without a swap)
+function propsFor(d, model, swap, mode, clip) {
+  const nodes = clip ? nodesOf(clip) : new Set();
   const optional = new Set(d.optional.map((x) => x.mesh));
   for (const o of d.props) if (!optional.has(o)) o.visible = mode !== "none" && !o.userData.switchHidden;
   for (const { mesh, targets } of d.optional) {
@@ -1267,7 +1278,7 @@ function applySwap(model, swap) {
     // translation: hips follow the donor's movement scaled to the model's height; other body and eye
     // bones take the donor's offset from rest, mapped into the model's space; the rest keep their rest offset
     if (m.mode === "hips") {
-      m.src.getWorldPosition(_v).sub(m.sr.wp).multiplyScalar(ratio).add(m.tr.wp);
+      m.src.getWorldPosition(_v).sub(donor.root.position).sub(m.sr.wp).multiplyScalar(ratio).add(m.tr.wp).add(model.root.position);
       t.position.copy(t.parent.worldToLocal(_v));
     } else if (m.basis) {
       t.position.copy(_v.copy(m.src.position).sub(m.sr.p).applyMatrix3(m.basis)).add(m.tr.p);
@@ -1408,6 +1419,14 @@ function stripGlb(buf) {
 // Load a model and/or a motion source; keeps the current animation name when possible.
 async function load(modelEntry, motionEntry, wantAnim) {
   if (!modelEntry) return;
+  // Changing the model during a furniture interaction keeps the interaction: its student's motion now
+  // drives the new model (motion swap), and the other participants stay as picked.
+  let keepCafe = null;
+  if (cafe) {
+    keepCafe = { id: cafe.it.id, picks: cafePicks() };
+    if (modelEntry !== current && (motionEntry ?? null) === motionSrc) motionEntry = cafe.host.entry;
+    wantAnim = undefined;
+  }
   if (motionEntry === modelEntry) motionEntry = null;
   wantAnim ??= action?.getClip().name;
   const token = ++loadToken;
@@ -1443,6 +1462,7 @@ async function load(modelEntry, motionEntry, wantAnim) {
 
     // tear down the old pairing, then build the new one
     const oldDonor = swap?.donor;
+    clearCafe();
     if (model) unbindSwap(model, swap);
     swap = null;
     action = null;
@@ -1457,10 +1477,12 @@ async function load(modelEntry, motionEntry, wantAnim) {
     syncHaloOptions();
     applyLook();
     setClips(wantAnim);
+    syncCafeOptions();
     $("retarget-note").classList.add("hidden");
     updateChips();
     show(null);
     await refreshCacheState();
+    if (keepCafe && token === loadToken) await loadCafe(keepCafe.id, keepCafe.picks);
   } catch (e) {
     if (token !== loadToken || e.name === "AbortError") return;
     console.error(e);
@@ -1517,14 +1539,14 @@ function applyLook() {
   syncMxUi();
   if (!model) return;
   const mode = $("shader").value;
-  const all = [...model.toonables, ...(swap ? swap.donor.toonables : []), ...(swap ? swap.mouths.map((m) => m.mesh) : [])];
+  const all = [...model.toonables, ...(swap ? swap.donor.toonables : []), ...(swap ? swap.mouths.map((m) => m.mesh) : []), ...cafeLook().meshes];
   for (const o of all) {
     o.material = mode === "mx" && o.userData.mxMat ? o.userData.mxMat
       : mode === "toon" && o.userData.toonMat ? o.userData.toonMat
       : o.userData.origMat;
   }
   const showOutline = $("outline").checked;
-  for (const l of [...model.outlines, ...(swap ? swap.donor.outlines : [])]) {
+  for (const l of [...model.outlines, ...(swap ? swap.donor.outlines : []), ...cafeLook().outlines]) {
     l.visible = showOutline;
     if (mode === "mx" && l.userData.mxMat) l.material = l.userData.mxMat;
     else if (l.userData.stdMat) l.material = l.userData.stdMat;
@@ -1532,12 +1554,13 @@ function applyLook() {
   // re-apply right away: while paused, step() doesn't run to hide collapsed props' outlines
   hideCollapsedOutlines(model);
   if (swap) hideCollapsedOutlines(swap.donor);
+  for (const p of cafeLook().puppets) hideCollapsedOutlines(p);
   applyHalo();
 }
 
 // Halo: the model's own, the motion student's (moved onto the model's head), or none.
-function applyHalo() {
-  const mode = $("halo").value;
+function applyHalo() { haloFor(model, swap, $("halo").value); }
+function haloFor(model, swap, mode) {
   const borrowed = !!(swap && mode === "motion" && model.head);
   for (const h of model.haloMeshes) h.visible = mode === "model" || (mode === "motion" && !borrowed);
   if (!swap) return;
@@ -1569,6 +1592,7 @@ function syncMouthVisibility() {
 
 function playClip(name) {
   if (!model) return;
+  if (cafe && name !== cafe.clipName) { clearCafe(); fillAnimOptions(); syncCafeOptions(); }
   const d = driver();
   if (action) action.stop();
   action = null;
@@ -1602,6 +1626,7 @@ function step(dt) {
   } else {
     model.mixer.update(dt);
   }
+  stepCafe(dt);
   forceMouth();
   syncMouthVisibility();
   applyOptionalProps();
@@ -1672,7 +1697,8 @@ function frameModel() {
   model.root.updateMatrixWorld(true);
   const box = new THREE.Box3();
   const v = new THREE.Vector3();
-  model.root.traverse((o) => {
+  const frameRoots = [model.root, ...cafeLook().puppets.map((p) => p.root)];
+  for (const fr of frameRoots) fr.traverse((o) => {
     if (!o.isMesh || o.userData.isOutline || !o.visible || model.props.includes(o)) return;
     const pos = o.geometry.attributes.position;
     const stride = Math.max(1, Math.floor(pos.count / 2000));
@@ -2024,7 +2050,12 @@ function updateHash() {
   if (!current) return;
   const p = new URLSearchParams({ model: current.name });
   if (motionSrc) p.set("motion", motionSrc.name);
-  if (action) p.set("anim", action.getClip().name);
+  if (cafe) {
+    p.set("furniture", cafe.it.id);
+    const picks = [...cafePicks()].map(([track, e]) => `${track}:${e.name}`);
+    if (picks.length) p.set("with", picks.join("|"));
+  }
+  else if (action) p.set("anim", action.getClip().name);
   history.replaceState(null, "", "#" + p.toString());
 }
 function fromHash() {
@@ -2032,9 +2063,454 @@ function fromHash() {
   const resolve = (n) => { const e = byName.get(n ?? ""); return e?.mergedInto ? byName.get(e.mergedInto) : e; };
   const m = resolve(p.get("model"));
   const mo = resolve(p.get("motion")) ?? null;
-  if (m && (m !== current || mo !== motionSrc)) load(m, mo, p.get("anim"));
+  const fu = p.get("furniture");
+  const picks = new Map();
+  for (const w of (p.get("with") ?? "").split("|")) {
+    const k = w.indexOf(":"), e = k > 0 && resolve(w.slice(k + 1));
+    if (e) picks.set(w.slice(0, k), e);
+  }
+  if (m && (m !== current || mo !== motionSrc)) load(m, mo, p.get("anim")).then(() => fu && fu !== cafe?.it.id && loadCafe(fu, picks));
+  else if (fu && fu !== cafe?.it.id) loadCafe(fu, picks);
 }
 addEventListener("hashchange", fromHash);
+
+// ---------- cafe furniture interactions ----------
+// furniture/cafe_interactions.json describes each interaction as a looping timeline: clip segments for the
+// furniture and for each student slot, plus mouth-change events. The segments are spliced into one clip per
+// puppet, so the usual play/scrub controls drive everything; furniture and other students follow the model's time.
+const cafeData = await fetch(repoUrl("furniture/cafe_interactions.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const byFile = new Map(models.map((m) => [m.file, m]));
+// in-game furniture names (SchaleDB; fandom wiki for the one SchaleDB lacks), keyed by furniture id
+const furnitureNames = await fetch("./furniture-names.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+// "Together" interactions: the game plays a piece's MakeTrack groups (each student's own seat) and its
+// RequiredTrack + AddTrack groups side by side when those students are all in the cafe, but the export lists
+// each group separately (e.g. the Tea Party Table: Seia + Mika, and Nagisa). Combine the groups that fit
+// (same length, different students; the biggest groups first) into one extra interaction.
+for (const [fid, list] of Object.entries(Object.groupBy(cafeData?.interactions ?? [], (it) => it.furnitureId))) {
+  const groups = list.filter((it) => /__(Make|Required|Add)Track_/.test(it.id))
+    .sort((a, b) => b.studentSlots.length - a.studentSlots.length);
+  const picked = [], used = new Set();
+  for (const it of groups) {
+    const files = it.studentSlots.map((sl) => sl.studentGlb);
+    if (files.some((f) => used.has(f)) || (picked.length && Math.abs(it.duration - picked[0].duration) > 0.05)) continue;
+    picked.push(it);
+    files.forEach((f) => used.add(f));
+  }
+  if (picked.length < 2) continue;
+  // the furniture's own motion: prefer a group that animates it (not just its Idle clip)
+  const moving = picked.find((it) => it.furnitureTracks.some((t) => t.segments.some((g) => !/_Idle$/i.test(g.clip)))) ?? picked[0];
+  cafeData.interactions.push({
+    id: `${fid}__Together`, furnitureId: fid, furnitureGlb: picked[0].furnitureGlb,
+    duration: Math.max(...picked.map((it) => it.duration)), loop: true, multiStudent: true,
+    furnitureTracks: moving.furnitureTracks, studentSlots: picked.flatMap((it) => it.studentSlots),
+  });
+}
+// Victory interactions (CharacterVictoryInteractionExcel): students in neighbouring lineup slots play
+// paired Victory_Start/End_Interaction clips from their own models. Start plays once, then End loops.
+// The clips already hold each student's place in the formation (offsets from one shared centre, e.g.
+// Reisa (Magical) starts behind Suzumi to peek over her shoulder), so everyone stands at the origin,
+// apart from a few slots that need a measured "offset" (Kei held by Arisu (Battle)).
+const victoryData = await fetch("./victory-interactions.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+for (const g of victoryData) {
+  const total = Math.max(...g.slots.map((sl) => sl.startDur)) + 2 * Math.max(...g.slots.map((sl) => sl.endDur));
+  const studentSlots = g.slots.map((sl) => {
+    const segments = [{ clip: sl.start, start: 0, duration: sl.startDur, clipIn: 0, timeScale: 1 }];
+    for (let t = sl.startDur; t < total - 1e-3; t += sl.endDur) {
+      segments.push({ clip: sl.end, start: t, duration: Math.min(sl.endDur, total - t), clipIn: 0, timeScale: 1 });
+    }
+    return { trackName: String(sl.position), studentGlb: sl.file, segments, events: [], anchor: { position: sl.offset ?? [0, 0, 0] } };
+  });
+  (cafeData ??= { interactions: [] }).interactions.push({ id: g.id, kind: "victory", guessed: !!g.guessed, variant: g.variant ?? null, furnitureId: null, furnitureGlb: null,
+    furnitureTracks: [], duration: total, loop: true, multiStudent: true, studentSlots });
+}
+const cafeByFile = new Map();
+for (const it of cafeData?.interactions ?? []) {
+  for (const s of it.studentSlots) {
+    if (!cafeByFile.has(s.studentGlb)) cafeByFile.set(s.studentGlb, []);
+    const list = cafeByFile.get(s.studentGlb);
+    if (!list.includes(it)) list.push(it);
+  }
+}
+const assetUrl = repoUrl;
+async function fetchAsset(path, signal) {
+  const url = assetUrl(path);
+  const hit = await cacheGet(url);
+  if (hit) return hit.arrayBuffer();
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${path}`);
+  const blob = await res.blob();
+  await cachePut(url, blob);
+  return blob.arrayBuffer();
+}
+function cafeLabel(it, file) {
+  const name = it.kind === "victory" ? `Victory${it.guessed || it.variant ? ` (${[it.guessed && "guessed group", it.variant].filter(Boolean).join(", ")})` : ""}` : furnitureNames[it.furnitureId] ?? it.furnitureId.replace(/^my_/, "").replace(/_/g, " ");
+  const seq = it.id.match(/__seq(\d+)$/);
+  const base = seq ? `${name} (part ${Number(seq[1]) + 1})` : name;
+  const others = it.studentSlots.filter((s) => s.studentGlb !== file).map((s) => title(byFile.get(s.studentGlb)) ?? s.studentGlb);
+  return others.length ? `${base} (with ${others.join(", ")})` : base;
+}
+// tracks that bind to something under root (skips bones/nodes the model doesn't have)
+function fitsUnder(root) {
+  const nodes = new Map();
+  root.traverse((o) => o.name && !nodes.has(o.name) && nodes.set(o.name, o));
+  return (t) => {
+    const { nodeName, propertyName } = THREE.PropertyBinding.parseTrackName(t.name);
+    const node = nodes.get(nodeName);
+    return node && (propertyName !== "morphTargetInfluences" || node.morphTargetInfluences);
+  };
+}
+// Splice timeline segments ({clip, start, duration, clipIn, timeScale}) into one track set.
+function spliceTracks(clips, segments, fits, acc = new Map()) {
+  const src = new Map(clips.map((c) => [c.name, c]));
+  for (const seg of [...segments].sort((a, b) => a.start - b.start)) {
+    const clip = src.get(seg.clip);
+    if (!clip) { console.warn(`[cafe] clip not found: ${seg.clip}`); continue; }
+    const ts = seg.timeScale || 1, a = seg.clipIn || 0, b = a + seg.duration * ts;
+    for (const tr of clip.tracks) {
+      if (fits && !fits(tr)) continue;
+      let e = acc.get(tr.name);
+      if (!e) acc.set(tr.name, (e = { ctor: tr.constructor, interp: tr.getInterpolation(), times: [], values: [] }));
+      const ip = tr.createInterpolant();
+      const sample = [a];
+      for (const t of tr.times) if (t > a && t < b) sample.push(t);
+      sample.push(b);
+      for (const t of sample) {
+        let out = seg.start + (t - a) / ts - (t === b ? 1e-4 : 0);
+        const last = e.times[e.times.length - 1];
+        if (last !== undefined && out <= last) out = last + 1e-5;
+        e.times.push(out);
+        for (const v of ip.evaluate(t)) e.values.push(v);
+      }
+    }
+  }
+  return acc;
+}
+const toTracks = (acc) => [...acc].map(([n, e]) => new e.ctor(n, e.times, e.values, e.interp));
+// Mouth shapes from the slot's SetMouthTile events, as discrete morph tracks (0 = shown, 1 = hidden).
+function mouthTracks(p, slot) {
+  if (!p.mouths.size) return [];
+  const codes = [...p.mouths.keys()];
+  const def = codes.find((c) => p.mouths.get(c).morphTargetInfluences[0] < 0.5) ?? (p.mouths.has("101") ? "101" : codes.sort()[0]);
+  const evs = [], seen = new Set();
+  for (const seg of slot.segments) {
+    const ts = seg.timeScale || 1, a = seg.clipIn || 0, b = a + seg.duration * ts;
+    for (const e of slot.events ?? []) {
+      if (e.clip !== seg.clip || e.time < a - 1e-6 || e.time >= b) continue;
+      const code = e.function === "SetMouthTile" ? String(e.intParam)
+        : e.function === "SetHorizontallyFlippedMouthTile" ? `${e.intParam}_Flipped`
+        : e.function === "SetMouthTileToDefault" ? def : null;
+      if (code == null) continue;
+      const t = seg.start + (e.time - a) / ts;
+      const k = `${t.toFixed(4)}|${code}`;
+      if (!seen.has(k)) { seen.add(k); evs.push({ t, code }); }
+    }
+  }
+  evs.sort((x, y) => x.t - y.t);
+  const times = [0], shown = [def];
+  for (const { t, code } of evs) {
+    const c = p.mouths.has(code) ? code : shown[shown.length - 1]; // shape missing from this model: keep the last one
+    if (t <= times[times.length - 1] + 1e-6) shown[shown.length - 1] = c;
+    else { times.push(t); shown.push(c); }
+  }
+  return [...p.mouths].map(([code, mesh]) => new THREE.NumberKeyframeTrack(
+    `${mesh.name}.morphTargetInfluences`, times, shown.map((c) => (c === code ? 0 : 1)), THREE.InterpolateDiscrete));
+}
+function furniturePuppet(gltf, id) {
+  const root = gltf.scene;
+  const p = { entry: { name: id }, root, mixer: new THREE.AnimationMixer(root), clips: gltf.animations, toonables: [], outlines: [] };
+  const meshes = [];
+  root.traverse((o) => o.isMesh && meshes.push(o));
+  for (const o of meshes) {
+    matchWindingToNormals(o.geometry);
+    o.castShadow = o.receiveShadow = true;
+    o.frustumCulled = false;
+    const src = o.material;
+    o.userData.origMat = src;
+    o.userData.toonMat = toonFor(src, false);
+    o.userData.mxMat = createMxMaterial(src, "body");
+    p.toonables.push(o);
+    if (!(src.alphaTest > 0 || src.transparent)) p.outlines.push(addOutline(o, src, "body"));
+  }
+  return p;
+}
+
+let cafe = null;      // { it, host, clipName, furn: {p, action} | null, others: [participant] }
+let cafeToken = 0;
+// Other students in a shared interaction. The slot's own student (donor) always plays the slot's motion;
+// when a different model is picked for the slot, that model is shown and copies the donor's pose (motion swap).
+async function buildOther(it, clipName, slot, anims, entry) {
+  const orig = byFile.get(slot.studentGlb);
+  $("loading-text").textContent = `Loading ${title(orig)}…`;
+  const donor = makePuppet(await parseModel(orig, undefined, null), orig);
+  let shown = donor;
+  if (entry && entry !== orig) {
+    try {
+      $("loading-text").textContent = `Loading ${title(entry)}…`;
+      shown = makePuppet(await parseModel(entry, undefined, null), entry);
+    } catch (e) { disposePuppet(donor); throw e; }
+  }
+  const clip = new THREE.AnimationClip(clipName, it.duration,
+    [...toTracks(spliceTracks(anims ?? donor.clips, slot.segments, fitsUnder(donor.root))), ...(it.kind === "victory" ? [] : mouthTracks(donor, slot))]);
+  const a = donor.mixer.clipAction(clip);
+  a.setLoop(THREE.LoopRepeat, Infinity);
+  a.play();
+  return { slot, anims, orig, entry: shown.entry, donor, shown, action: a, swap: null, halo: "model", props: "all", open: false };
+}
+// put a participant at its slot (the shown model and the hidden motion student alike)
+function placeAt(p, pos) { p.root.position.fromArray(pos ?? [0, 0, 0]); p.root.updateMatrixWorld(true); }
+function placeMain(pos) { placeAt(model, pos); if (swap) placeAt(swap.donor, pos); }
+function attachOther(o) {
+  for (const p of otherPuppets(o)) placeAt(p, o.slot.anchor?.position);
+  if (o.shown === o.donor) scene.add(o.donor.root);
+  else { scene.add(o.shown.root); o.swap = bindSwap(o.shown, o.donor); } // bindSwap adds the (hidden) donor
+  applyOtherHalo(o);
+}
+function applyOtherHalo(o) {
+  haloFor(o.shown, o.swap, o.halo === "motion" && !o.swap ? "model" : o.halo);
+}
+function disposeOther(o) {
+  disposePuppet(o.donor);
+  if (o.shown !== o.donor) disposePuppet(o.shown);
+}
+const otherPuppets = (o) => (o.shown === o.donor ? [o.donor] : [o.donor, o.shown]);
+function cafeLook() {
+  if (!cafe) return { puppets: [], meshes: [], outlines: [] };
+  const puppets = [cafe.furn?.p, ...cafe.others.flatMap(otherPuppets)].filter(Boolean);
+  return {
+    puppets,
+    meshes: [...puppets.flatMap((p) => p.toonables), ...cafe.others.flatMap((o) => (o.swap ? o.swap.mouths.map((m) => m.mesh) : []))],
+    outlines: puppets.flatMap((p) => p.outlines),
+  };
+}
+// picks for the other slots, keyed by the slot's track name (only slots showing a different model)
+function cafePicks() {
+  const m = new Map();
+  for (const o of cafe?.others ?? []) if (o.entry !== o.orig) m.set(o.slot.trackName, o.entry);
+  return m;
+}
+function syncCafeOptions() {
+  const src = motionSrc ?? current; // with a motion swap, the motion student's interactions
+  const list = (src && cafeByFile.get(src.file)) ?? [];
+  const group = (label, items) => {
+    if (!items.length) return [];
+    const g = document.createElement("optgroup");
+    g.label = label;
+    g.append(...items.map((it) => new Option(cafeLabel(it, src.file), it.id)).sort((a, b) => a.text.localeCompare(b.text)));
+    return [g];
+  };
+  $("cafe").replaceChildren(new Option(list.length ? `None (${list.length} available)` : "None for this student", ""),
+    ...group("Furniture", list.filter((it) => it.kind !== "victory")), ...group("Victory", list.filter((it) => it.kind === "victory")));
+  $("cafe").disabled = !list.length;
+  $("cafe").value = cafe?.it.id ?? "";
+  syncCafeWith();
+}
+function syncCafeWith() {
+  const box = $("cafe-with");
+  box.replaceChildren();
+  box.classList.toggle("hidden", !cafe?.others.length);
+  if (partIndex() >= 0 && !cafe?.others[partIndex()]) setPickMode("model");
+  for (const [i, o] of (cafe?.others ?? []).entries()) {
+    const chip = document.createElement("button");
+    chip.className = "chip";
+    chip.title = `Change who plays ${title(o.orig)}'s part`;
+    const img = document.createElement("img");
+    img.alt = "";
+    if (iconUrl(o.entry)) img.src = iconUrl(o.entry);
+    const text = document.createElement("span");
+    text.className = "chip-text";
+    const small = document.createElement("small");
+    small.textContent = o.entry === o.orig ? "With" : `As ${title(o.orig)}`;
+    const name = document.createElement("b");
+    name.textContent = title(o.entry);
+    text.append(small, name);
+    chip.append(img, text);
+    chip.addEventListener("click", () => { setPickMode(`part:${i}`); setSidebar(true); $("search").focus(); });
+    box.append(chip);
+    const gear = document.createElement("button");
+    gear.className = "icon-btn small-icon";
+    gear.textContent = "⚙";
+    gear.title = gear.ariaLabel = `Halo and props for ${title(o.entry)}`;
+    gear.setAttribute("aria-expanded", String(o.open));
+    gear.addEventListener("click", () => { o.open = !o.open; syncCafeWith(); });
+    box.append(gear);
+    if (o.entry !== o.orig) {
+      const x = document.createElement("button");
+      x.className = "icon-btn";
+      x.textContent = "✕";
+      x.title = x.ariaLabel = `Put ${title(o.orig)} back`;
+      x.addEventListener("click", () => setParticipant(i, o.orig));
+      box.append(x);
+    }
+  }
+  // per-participant halo / props (the main model uses the Halo and Props controls below)
+  const opts = $("cafe-opts");
+  opts.replaceChildren();
+  for (const o of cafe?.others ?? []) {
+    if (!o.open) continue;
+    const row = document.createElement("div");
+    row.className = "row wrap part-opts";
+    const who = document.createElement("b");
+    who.textContent = title(o.entry);
+    const field = (labelText, values, value, onChange) => {
+      const label = document.createElement("label");
+      label.className = "field inline";
+      const sel = document.createElement("select");
+      for (const [v, t, disabled] of values) { const op = new Option(t, v); op.disabled = !!disabled; sel.append(op); }
+      sel.value = value;
+      sel.addEventListener("change", () => onChange(sel.value));
+      label.append(labelText, sel);
+      return label;
+    };
+    row.append(who,
+      field("Halo", [["model", "Own"], ["motion", `From ${title(o.orig)}`, !o.swap], ["off", "Off"]],
+        o.halo === "motion" && !o.swap ? "model" : o.halo, (v) => { o.halo = v; applyOtherHalo(o); step(0); }),
+      field("Props", [["all", "All"], ["noacc", "No accessories"], ["none", "None"]], o.props, (v) => { o.props = v; step(0); }));
+    opts.append(row);
+  }
+  opts.classList.toggle("hidden", !opts.childElementCount);
+}
+async function setParticipant(i, entry) {
+  if (!cafe || !entry) return;
+  const c = cafe, o = c.others[i];
+  if (o.entry === entry) return;
+  $("bar-fill").style.width = "0";
+  show("loading");
+  try {
+    const n = await buildOther(c.it, c.clipName, o.slot, o.anims, entry);
+    if (cafe !== c) { disposeOther(n); return; }
+    Object.assign(n, { halo: o.halo, props: o.props, open: o.open });
+    disposeOther(o);
+    c.others[i] = n;
+    attachOther(n);
+    applyLook();
+    step(0);
+    updateHash();
+    show(null);
+  } catch (e) {
+    console.error(e);
+    $("error").textContent = `Couldn't load ${title(entry)}: ${e.message}`;
+    show("error");
+  }
+  syncCafeWith();
+}
+function fillAnimOptions() {
+  const clips = driver().clips;
+  $("anim").replaceChildren(...clips.map((c) => new Option(c.name, c.name)));
+  $("anim").value = action ? action.getClip().name : "";
+}
+function clearCafe() {
+  if (!cafe) return false;
+  if (model) placeMain(null);
+  if (cafe.furn) disposePuppet(cafe.furn.p);
+  cafe.others.forEach(disposeOther);
+  const host = cafe.host;
+  const clip = host.clips.find((c) => c.name === cafe.clipName);
+  if (clip) { host.mixer.uncacheClip(clip); host.clips.splice(host.clips.indexOf(clip), 1); }
+  cafe = null;
+  return true;
+}
+async function loadCafe(id, picks = new Map()) {
+  const token = ++cafeToken;
+  const it = cafeData?.interactions.find((x) => x.id === id);
+  if (!it || !model) {
+    if (clearCafe() && model) setClips();
+    syncCafeOptions();
+    updateHash();
+    return;
+  }
+  // the clip goes on the puppet that drives the animation: the motion student when swapping,
+  // whose pose (and mouth timing) is then copied onto the model as usual
+  const host = driver(), file = host.entry.file;
+  const mainSlot = it.studentSlots.find((s) => s.studentGlb === file);
+  if (!mainSlot) return;
+  $("bar-fill").style.width = "0";
+  show("loading");
+  let furn = null;
+  const others = [];
+  try {
+    const motions = async (slot) => {
+      if (!slot.motionGlb) return null; // victory: the student's own clips
+      $("loading-text").textContent = `Loading ${slot.motionGlb.split("/").pop()}…`;
+      return (await new GLTFLoader().parseAsync(await fetchAsset(slot.motionGlb), "")).animations;
+    };
+    const mainAnims = (await motions(mainSlot)) ?? [...host.clips];
+    if (it.furnitureGlb) {
+      $("loading-text").textContent = `Loading ${furnitureNames[it.furnitureId] ?? it.furnitureId}…`;
+      furn = furniturePuppet(await new GLTFLoader().parseAsync(await fetchAsset(it.furnitureGlb), ""), it.furnitureId);
+    }
+    const clipName = `${it.kind === "victory" ? "🏆" : "☕"} ${cafeLabel(it, file)}`;
+    for (const slot of it.studentSlots) {
+      if (slot === mainSlot) continue;
+      if (!byFile.get(slot.studentGlb)) { console.warn(`[cafe] no model for ${slot.studentGlb}`); continue; }
+      others.push(await buildOther(it, clipName, slot, await motions(slot), picks.get(slot.trackName)));
+    }
+    if (token !== cafeToken || driver() !== host) throw Object.assign(new Error("superseded"), { name: "AbortError" });
+
+    clearCafe();
+    host.clips.push(new THREE.AnimationClip(clipName, it.duration,
+      [...toTracks(spliceTracks(mainAnims, mainSlot.segments, fitsUnder(host.root))), ...(it.kind === "victory" ? [] : mouthTracks(host, mainSlot))]));
+    placeMain(mainSlot.anchor?.position);
+    let furnRun = null;
+    if (furn) {
+      const acc = new Map();
+      const fits = fitsUnder(furn.root);
+      for (const tr of it.furnitureTracks) spliceTracks(furn.clips, tr.segments, fits, acc);
+      const a = furn.mixer.clipAction(new THREE.AnimationClip(it.furnitureId, it.duration, toTracks(acc)));
+      a.setLoop(THREE.LoopRepeat, Infinity);
+      a.play();
+      scene.add(furn.root);
+      furnRun = { p: furn, action: a };
+    }
+    others.forEach(attachOther);
+    cafe = { it, host, clipName, furn: furnRun, others };
+    applyLook();
+    fillAnimOptions();
+    playClip(clipName);
+    if (it.kind === "victory" && action) {
+      // victory clips often start mid-jump (Eimi (Battle) leaps onto Himari's bike): frame a settled pose
+      action.time = it.duration * 0.5;
+      frameModel();
+      action.time = 0;
+      step(0);
+    } else frameModel();
+    syncCafeOptions();
+    show(null);
+  } catch (e) {
+    if (furn) disposePuppet(furn);
+    others.forEach(disposeOther);
+    if (token !== cafeToken || e.name === "AbortError") return;
+    console.error(e);
+    $("error").textContent = `Couldn't load the interaction: ${e.message}`;
+    show("error");
+  }
+}
+function stepCafe(dt) {
+  if (!cafe) return;
+  const t = action && action.getClip().name === cafe.clipName ? action.time : 0;
+  if (cafe.furn) {
+    const { p, action: a } = cafe.furn;
+    a.time = t;
+    p.mixer.update(0);
+    p.root.updateMatrixWorld(true);
+    hideCollapsedOutlines(p);
+  }
+  for (const o of cafe.others) {
+    o.action.time = t;
+    o.donor.mixer.update(0);
+    if (o.swap) {
+      o.shown.mixer.update(dt); // the model's own idle, for bones the donor doesn't have
+      applySwap(o.shown, o.swap);
+      for (const { mesh } of o.swap.mouths) mesh.visible = mesh.morphTargetInfluences[0] < 0.99999;
+    }
+    propsFor(o.donor, o.shown, o.swap, o.props, o.action.getClip());
+    for (const p of otherPuppets(o)) {
+      applySquash(p);
+      p.root.updateMatrixWorld(true);
+      hideCollapsedOutlines(p);
+    }
+  }
+}
+$("cafe").addEventListener("change", (e) => loadCafe(e.target.value));
 
 // ---------- render loop ----------
 const clock = new THREE.Clock();

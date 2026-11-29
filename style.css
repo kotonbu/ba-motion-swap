@@ -321,3 +321,9 @@ kbd {
   margin: 2px 0 0; padding-top: 8px; border-top: 1px solid var(--line);
   font-size: 11px; color: var(--muted); line-height: 1.35;
 }
+
+/* furniture interaction participants (fork preview) */
+.row.chips.cafe-with { flex-wrap: wrap; }
+.row.chips.cafe-with .chip { max-width: 46%; }
+.part-opts { gap: 10px; align-items: center; padding: 4px 0; }
+.part-opts b { font-size: 13px; }
