@@ -423,7 +423,11 @@ function makePuppet(gltf, entry) {
   for (const o of [...meshes]) {
     if (MOUTH.test(o.name) || underHalo(o) || o.userData.alternate) continue;
     // props: only their equipment parts become accessories (Ui (Swimsuit)'s suitcase, not her mug)
-    const acc = splitAccessories(o, isProp(o));
+    const fromProp = isProp(o);
+    const acc = splitAccessories(o, fromProp);
+    // equipment cut from a prop (Serina (Christmas)'s gift bag, Ui (Swimsuit)'s suitcase) is still part
+    // of that prop: in a motion swap it's hidden with the model's other props (see applyOptionalProps)
+    if (acc) acc.userData.fromProp = fromProp;
     if (acc === o) p.accessories.push(o); // a whole mesh of equipment
     else if (acc) { meshes.push(acc); p.accessories.push(acc); }
   }
@@ -884,7 +888,10 @@ function applyOptionalProps() {
     for (const n of targets) if (nodes.has(n)) { hit = true; break; }
     mesh.visible = allowed && hit && !mesh.userData.switchHidden;
   }
-  for (const o of model.accessories) o.visible = mode === "all" && !o.userData.switchHidden;
+  // the other student's motion can't hold the model's props, so prop-made accessories go with them;
+  // the motion student's own prop-made accessories (Serina (Christmas)'s gift bag) come with its props
+  for (const o of model.accessories) o.visible = mode === "all" && !o.userData.switchHidden && !(swap && o.userData.fromProp);
+  if (swap) for (const o of swap.donor.accessories) o.visible = mode === "all" && !!o.userData.fromProp && !o.userData.switchHidden;
 }
 
 // Eye bones (eyelids, eye shapes): their movement is mapped through head space and scaled by eye size.
