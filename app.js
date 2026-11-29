@@ -364,7 +364,8 @@ async function download(m, onProgress, signal) {
 // ---------- puppets: one loaded student model, prepared for display ----------
 const PROP_NAME = /weapon|prop|gun|grenade|bomb|book|cake|gamepad|mouse|bag|food|shield|wheelchair|bike|cycle|mount|cockpit|bullet|brush|health|toggle|diary|flowerpot|balloon|parchment|pike|chain|dron|calculator|instrument|tank|truck|car_|drill|turret|rocket|firework|cheer|paper|letter|leaflet|pad|item|coin|ticket|punch|fist|stamp|candy|dessert|pie|milk|hotdog|corndog|hamburger|macaron|bowl|fish|cat|rabbit|telescope|spanner|shuriken|frypan|hipflask|firecracker|gohei|hagoita|dango|tube|tapwater|haniwa|pillow|parts|platform|map_|banana|seahouse|hive|magazine|amp|bass|mike|ex\d|trail|star/i;
 const BODY_NAME = /body|face|hair|eyemouth|eyebrow|^mouth_|halo|_eye|_mesh$/i;
-const MOUTH = /^Mouth_(\d+(?:_Flipped)?)$/i;
+// "Mouth_401", and a second body's own set as "Mouth2_401" (Shigure (Hot Spring)'s cut-in body, Tsukuyo's disguise)
+const MOUTH = /^Mouth\d*_(\d+(?:_Flipped)?)$/i;
 
 function isProp(o) {
   const mats = [o.material].flat().map((m) => m?.name ?? "").join(" ");
@@ -439,12 +440,15 @@ function makePuppet(gltf, entry) {
     if (acc === o) p.accessories.push(o); // a whole mesh of equipment
     else if (acc) { meshes.push(acc); p.accessories.push(acc); }
   }
+  const mouthSets = new Map(); // "Mouth" / "Mouth2" -> code -> mesh
   for (const o of meshes) {
     o.castShadow = true;
     o.frustumCulled = false;
     const m = o.name.match(MOUTH);
     if (m && o.morphTargetInfluences) {
-      p.mouths.set(m[1], o);
+      const set = o.name.slice(0, o.name.indexOf("_"));
+      if (!mouthSets.has(set)) mouthSets.set(set, new Map());
+      mouthSets.get(set).set(m[1], o);
       // mouth quads lie exactly on the face, so whichever is drawn last wins; three.js orders them by
       // distance, which put Hasumi's face over her mouth. Always draw mouths after the face.
       o.renderOrder = 1;
@@ -461,6 +465,26 @@ function makePuppet(gltf, entry) {
     const faceDetail = src.alphaTest > 0 || src.transparent || /eye|mouth|brow|halo/i.test(src.name + " " + o.name);
     if (!faceDetail) p.outlines.push(addOutline(o, src, mxPart));
   }
+  // Several mouth sets: each belongs to the body skinned to the same skeleton. The set on the shown body is the
+  // main one (mouth menu, motion swap); the others follow the animation too and are hidden with their body.
+  p.mouthExtras = [];
+  if (mouthSets.size > 1) {
+    const sameSkin = (a, b) => a.skeleton && b.skeleton && a.skeleton.bones.length === b.skeleton.bones.length &&
+      a.skeleton.bones.every((x, i) => x === b.skeleton.bones[i]);
+    const bodies = meshes.filter((b) => b.isSkinnedMesh && !MOUTH.test(b.name) && !b.userData.isOutline &&
+      b.geometry.attributes.position.count > 500).sort((a, b) => b.geometry.attributes.position.count - a.geometry.attributes.position.count);
+    let main = null;
+    for (const set of mouthSets.values()) {
+      const quad = set.values().next().value;
+      const body = bodies.find((b) => sameSkin(b, quad)) ?? null;
+      for (const o of set.values()) o.userData.mouthBody = body;
+      if (!main && body && !body.userData.alternate) main = set;
+    }
+    main ??= mouthSets.values().next().value;
+    p.mouths = main;
+    for (const set of mouthSets.values()) if (set !== main) for (const [code, o] of set) p.mouthExtras.push([code, o]);
+  } else if (mouthSets.size) p.mouths = mouthSets.values().next().value;
+
   // Optional props (marked in the GLB extras, e.g. Hoshino's shield) only appear while the playing
   // clip animates their own bones.
   for (const o of meshes) {
@@ -1084,6 +1108,7 @@ function bindSwap(model, donor) {
   const quad = model.mouths.values().next().value;
   if (quad && donor.mouths.size) {
     for (const o of model.mouths.values()) o.visible = false;
+    for (const [, o] of model.mouthExtras ?? []) o.visible = false;
     for (const [code, dm] of donor.mouths) {
       const orig = quad.userData.origMat.clone();
       orig.map = dm.userData.origMat.map;
@@ -1256,6 +1281,7 @@ function unbindSwap(model, swap) {
   }
   for (const o of model.props) o.visible = true;
   for (const o of model.mouths.values()) o.visible = true;
+  for (const [, o] of model.mouthExtras ?? []) o.visible = true;
   // put every bone back to rest so nothing the donor moved sticks once the model's own clips run
   for (const [bone, r] of model.rest) { bone.position.copy(r.p); bone.quaternion.copy(r.q); bone.scale.copy(r.s); }
 }
@@ -1582,8 +1608,17 @@ function syncHaloOptions() {
 function forceMouth() {
   const v = $("mouth").value;
   if (!v || !model) return;
-  const list = swap?.mouths.length ? swap.mouths.map((m) => [m.code, m.mesh]) : [...model.mouths];
+  const list = swap?.mouths.length ? swap.mouths.map((m) => [m.code, m.mesh]) : [...model.mouths, ...model.mouthExtras];
   for (const [code, mesh] of list) mesh.morphTargetInfluences[0] = code === v ? 0 : 1;
+}
+// With several mouth sets, a set is shown only while its own body is (and never during a motion swap,
+// where the borrowed mouths take over).
+function syncMouthBodies(p, swapped) {
+  if (!p.mouthExtras?.length) return;
+  for (const o of [...p.mouths.values(), ...p.mouthExtras.map(([, m]) => m)]) {
+    const body = o.userData.mouthBody;
+    o.visible = !swapped && (!body || body.visible);
+  }
 }
 function syncMouthVisibility() {
   if (!swap) return;
@@ -1631,6 +1666,7 @@ function step(dt) {
   syncMouthVisibility();
   applyOptionalProps();
   updateAlternates();
+  syncMouthBodies(model, !!swap);
   applySquash(model);
   if (swap) applySquash(swap.donor);
   model.root.updateMatrixWorld(true);
@@ -2212,7 +2248,7 @@ function mouthTracks(p, slot) {
     if (t <= times[times.length - 1] + 1e-6) shown[shown.length - 1] = c;
     else { times.push(t); shown.push(c); }
   }
-  return [...p.mouths].map(([code, mesh]) => new THREE.NumberKeyframeTrack(
+  return [...p.mouths, ...(p.mouthExtras ?? [])].map(([code, mesh]) => new THREE.NumberKeyframeTrack(
     `${mesh.name}.morphTargetInfluences`, times, shown.map((c) => (c === code ? 0 : 1)), THREE.InterpolateDiscrete));
 }
 function furniturePuppet(gltf, id) {
@@ -2503,6 +2539,7 @@ function stepCafe(dt) {
       for (const { mesh } of o.swap.mouths) mesh.visible = mesh.morphTargetInfluences[0] < 0.99999;
     }
     propsFor(o.donor, o.shown, o.swap, o.props, o.action.getClip());
+    if (!o.swap) syncMouthBodies(o.shown, false);
     for (const p of otherPuppets(o)) {
       applySquash(p);
       p.root.updateMatrixWorld(true);
