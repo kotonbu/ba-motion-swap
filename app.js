@@ -424,7 +424,7 @@ function makePuppet(gltf, entry) {
     if (MOUTH.test(o.name) || underHalo(o) || o.userData.alternate) continue;
     // props: only their equipment parts become accessories (Ui (Swimsuit)'s suitcase, not her mug)
     const fromProp = isProp(o);
-    const acc = splitAccessories(o, fromProp);
+    const acc = splitAccessories(o, fromProp, ACCESSORY_BONES[entry.name]);
     // equipment cut from a prop (Serina (Christmas)'s gift bag, Ui (Swimsuit)'s suitcase) is still part
     // of that prop: in a motion swap it's hidden with the model's other props (see applyOptionalProps)
     if (acc) acc.userData.fromProp = fromProp;
@@ -806,18 +806,24 @@ function hideAlternateParts(root, meshes) {
 // hidden. Returns the new mesh, or null if the mesh has none.
 // equipmentOnly (for props): only parts on equipment bones are taken, so a prop that shares a mesh with
 // equipment keeps the rest (Ui (Swimsuit)'s mug stays a prop, her suitcase becomes an accessory)
-function splitAccessories(o, equipmentOnly = false) {
+// Extra bones that belong to a student's accessory though their names don't say so: Serina (Christmas)'s
+// bell sits in her gift bag but hangs off its own bone_bell, beside bone_gift_bag.
+const ACCESSORY_BONES = {
+  "Serina (Christmas)": /^bone_bell/i,
+};
+function splitAccessories(o, equipmentOnly = false, extra = null) {
   if (!o.isSkinnedMesh) return null;
   // clothing can also hang off the root (dress panels, coats, scarves, shoes): never treat it as an accessory
   const CLOTHING = /dress|coat|scarf|shoe|skirt|cloth|cape|ribbon|tail|sleeve|hair|hood|collar|tie/i;
   // equipment worn on the body: bags/backpacks, a back rig like Arisu (Battle)'s gear (wings, cannons),
   // or Himari's wheelchair (bone_wheelchair, bone_wheel_L/R)
   const EQUIPMENT = /gearbody|backpack|bag|jetpack|wheel/i;
-  const isEquipment = (b) => { for (let a = b; a?.isBone; a = a.parent) if (EQUIPMENT.test(a.name)) return true; return false; };
+  const equipmentBone = (n) => EQUIPMENT.test(n) || !!extra?.test(n);
+  const isEquipment = (b) => { for (let a = b; a?.isBone; a = a.parent) if (equipmentBone(a.name)) return true; return false; };
   const detached = o.skeleton.bones.map((b) => {
     if (equipmentOnly) return isEquipment(b);
     for (let a = b; a?.isBone; a = a.parent) {
-      if (EQUIPMENT.test(a.name)) return true; // first: "wheelchair" contains "hair"
+      if (equipmentBone(a.name)) return true; // first: "wheelchair" contains "hair"
       if (CLOTHING.test(a.name) || /weapon/i.test(a.name)) return false;
       if (/^Bip001/i.test(a.name)) return false;
     }
