@@ -1732,7 +1732,8 @@ function fitCamera(cam, times, padding) {
   cam.updateProjectionMatrix();
 }
 
-function frameModel() {
+// moveCamera = false: only fit the ground, shadow and light to the scene (Keep camera)
+function frameModel(moveCamera = true) {
   if (!model) return;
   step(0);
   model.root.updateMatrixWorld(true);
@@ -1756,12 +1757,14 @@ function frameModel() {
   const panel = $("controls").offsetHeight ? $("controls").offsetHeight + 12 : 0;
   const usable = Math.max(0.35, 1 - panel / Math.max($("stage").clientHeight, 1));
   const dist = (h / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.15 / usable;
-  controls.target.copy(center);
-  camera.position.set(center.x, center.y + h * 0.05, center.z + dist);
-  camera.near = dist / 100;
-  camera.far = dist * 20;
-  camera.updateProjectionMatrix();
-  controls.update();
+  if (moveCamera) {
+    controls.target.copy(center);
+    camera.position.set(center.x, center.y + h * 0.05, center.z + dist);
+    camera.near = dist / 100;
+    camera.far = dist * 20;
+    camera.updateProjectionMatrix();
+    controls.update();
+  }
   ground.position.set(center.x, box.min.y, center.z);
   ground.scale.setScalar(h * 6);
   const s = sun.shadow.camera;
@@ -2518,13 +2521,15 @@ async function loadCafe(id, picks = new Map()) {
     applyLook();
     fillAnimOptions();
     playClip(clipName);
+    const reframe = !framedOnce || !$("keep-cam").checked; // like switching students: Keep camera leaves the view alone
+    framedOnce = true;
     if (it.kind === "victory" && action) {
       // victory clips often start mid-jump (Eimi (Battle) leaps onto Himari's bike): frame a settled pose
       action.time = it.duration * 0.5;
-      frameModel();
+      frameModel(reframe);
       action.time = 0;
       step(0);
-    } else frameModel();
+    } else frameModel(reframe);
     syncCafeOptions();
     show(null);
   } catch (e) {
