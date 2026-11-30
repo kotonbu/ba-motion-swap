@@ -111,9 +111,52 @@ $("tab-model").addEventListener("click", () => setPickMode("model"));
 $("tab-motion").addEventListener("click", () => setPickMode("motion"));
 
 // ---------- student list ----------
+// ---------- list filters ----------
+// Interaction tags per model file (furniture / victory / shared); filled in once the interaction data has loaded.
+let modelTags = new Map();
+const FILTER_KEY = "ba-viewer-filters";
+const FILTER_BOXES = ["f-downloaded", "f-furniture", "f-victory", "f-shared", "f-extras"];
+const isNpc = (m) => typeof m.icon === "string" || /\((Boss|Raid)\)$|\bMob$/.test(m.name);
+function filterState() {
+  const s = Object.fromEntries(FILTER_BOXES.map((id) => [id, $(id).checked]));
+  s.type = document.querySelector('input[name="f-type"]:checked')?.value ?? "all";
+  s.sharedSize = Number($("f-shared-size").value) || 2;
+  return s;
+}
+function passesFilters(m, f) {
+  const tags = modelTags.get(m.file);
+  if (f["f-downloaded"] && !cached.has(m.name)) return false;
+  if (f["f-furniture"] && !tags?.furniture) return false;
+  if (f["f-victory"] && !tags?.victory) return false;
+  if (f["f-shared"] && !((tags?.shared ?? 0) >= f.sharedSize)) return false;
+  if (f["f-extras"] && !m.extras?.length) return false;
+  if (f.type === "student" && isNpc(m)) return false;
+  if (f.type === "npc" && !isNpc(m)) return false;
+  return true;
+}
+function syncFilterUi() {
+  const f = filterState();
+  const n = FILTER_BOXES.filter((id) => f[id]).length + (f.type !== "all" ? 1 : 0);
+  $("filter-count").textContent = String(n);
+  $("filter-count").hidden = !n;
+  $("filter-btn").classList.toggle("active", n > 0);
+  $("filter-clear").disabled = !n;
+  try { localStorage.setItem(FILTER_KEY, JSON.stringify(f)); } catch {}
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(FILTER_KEY) || "null");
+  if (saved) {
+    for (const id of FILTER_BOXES) $(id).checked = !!saved[id];
+    const r = document.querySelector(`input[name="f-type"][value="${saved.type}"]`);
+    if (r) r.checked = true;
+    if ([2, 3, 4].includes(saved.sharedSize)) $("f-shared-size").value = String(saved.sharedSize);
+  }
+} catch {}
+
 function renderList() {
   const q = $("search").value.trim().toLowerCase();
-  const onlyCached = $("cached-only").checked;
+  const filters = filterState();
+  const filtered = FILTER_BOXES.some((id) => filters[id]) || filters.type !== "all";
   const list = $("list");
   list.replaceChildren();
   const part = cafe?.others[partIndex()];
@@ -131,7 +174,7 @@ function renderList() {
   let group = null, lastBase = null;
   for (const m of models) {
     if (q && !m.name.toLowerCase().includes(q) && !title(m).toLowerCase().includes(q)) continue;
-    if (onlyCached && !cached.has(m.name)) continue;
+    if (!passesFilters(m, filters)) continue;
     if (m.mergedInto) continue; // same 3D model as another entry; its animations are merged into that one
     if (m.base !== lastBase) {
       lastBase = m.base;
@@ -181,11 +224,13 @@ function renderList() {
     b.append(meta);
     group.append(b);
   }
-  if (!list.querySelector("button.item")) {
+  const shownCount = list.querySelectorAll("button.item").length;
+  $("match-count").textContent = filtered || q ? `${shownCount} shown` : `${shownCount} students`;
+  if (!shownCount) {
     const li = document.createElement("li");
     li.className = "muted";
     li.style.padding = "8px";
-    li.textContent = onlyCached && !q ? "Nothing downloaded yet." : "No matches.";
+    li.textContent = filters["f-downloaded"] && !q && !filtered ? "Nothing downloaded yet." : filtered ? "No students match these filters." : "No matches.";
     list.append(li);
   }
 }
@@ -206,7 +251,22 @@ $("list").addEventListener("click", (e) => {
   else load(current ?? m, m === current ? null : m);
 });
 $("search").addEventListener("input", renderList);
-$("cached-only").addEventListener("change", renderList);
+for (const id of [...FILTER_BOXES, "f-type-all", "f-type-student", "f-type-npc"]) $(id).addEventListener("change", () => { syncFilterUi(); renderList(); });
+// picking a size turns the shared filter on
+$("f-shared-size").addEventListener("change", () => { $("f-shared").checked = true; syncFilterUi(); renderList(); });
+$("filter-btn").addEventListener("click", () => {
+  const open = $("filter-pane").hidden;
+  $("filter-pane").hidden = !open;
+  $("filter-btn").setAttribute("aria-expanded", String(open));
+});
+$("filter-clear").addEventListener("click", () => {
+  for (const id of FILTER_BOXES) $(id).checked = false;
+  $("f-type-all").checked = true;
+  $("f-shared-size").value = "2";
+  syncFilterUi();
+  renderList();
+});
+syncFilterUi();
 // Sidebar: a slide-over on phones ("open"); on wider screens it can be hidden ("side-hidden", remembered).
 const SIDE_KEY = "ba-viewer-sidebar-hidden";
 function setSidebar(show) {
@@ -2185,6 +2245,13 @@ for (const it of cafeData?.interactions ?? []) {
     const list = cafeByFile.get(s.studentGlb);
     if (!list.includes(it)) list.push(it);
   }
+}
+for (const [file, list] of cafeByFile) {
+  modelTags.set(file, {
+    furniture: list.some((it) => it.kind !== "victory"),
+    victory: list.some((it) => it.kind === "victory"),
+    shared: Math.max(0, ...list.map((it) => it.studentSlots.length).filter((n) => n > 1)), // largest shared group
+  });
 }
 const assetUrl = repoUrl;
 async function fetchAsset(path, signal) {

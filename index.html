@@ -38,7 +38,38 @@
         </svg>
       </button>
     </div>
-    <label class="check small"><input type="checkbox" id="cached-only"> Downloaded only</label>
+    <div class="filter-bar">
+      <button id="filter-btn" class="btn subtle small filter-btn" aria-expanded="false" aria-controls="filter-pane">
+        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5h12M4.5 8h7M7 12.5h2"/></svg>
+        Filters <span id="filter-count" class="filter-count" hidden></span>
+        <svg class="chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span id="match-count" class="match-count"></span>
+    </div>
+    <div id="filter-pane" class="filter-pane" hidden>
+      <fieldset>
+        <legend>Show only</legend>
+        <label class="check small"><input type="checkbox" id="f-downloaded"> Downloaded</label>
+        <label class="check small"><input type="checkbox" id="f-furniture"> Furniture interactions</label>
+        <label class="check small"><input type="checkbox" id="f-victory"> Victory poses</label>
+        <div class="filter-row">
+          <label class="check small"><input type="checkbox" id="f-shared"> Shared interactions</label>
+          <select id="f-shared-size" class="filter-select" aria-label="Students in the shared interaction">
+            <option value="2">2+ students</option>
+            <option value="3">3+ students</option>
+            <option value="4">4 students</option>
+          </select>
+        </div>
+        <label class="check small"><input type="checkbox" id="f-extras"> Extra animation sets</label>
+      </fieldset>
+      <fieldset>
+        <legend>Type</legend>
+        <label class="check small"><input type="radio" name="f-type" id="f-type-all" value="all" checked> All</label>
+        <label class="check small"><input type="radio" name="f-type" id="f-type-student" value="student"> Students</label>
+        <label class="check small"><input type="radio" name="f-type" id="f-type-npc" value="npc"> NPCs &amp; bosses</label>
+      </fieldset>
+      <button id="filter-clear" class="btn subtle small">Clear filters</button>
+    </div>
     <ul id="list" role="listbox" aria-label="Students"></ul>
     <footer class="side-foot">
       <div id="storage">—</div>
