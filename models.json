@@ -1,6 +1,6 @@
 {
  "repo": "kotonbu/BlueArchiveModels",
- "commit": "560fa8be5a088a8928d5ef87e88cab02f2f87786",
+ "commit": "279a6f0ccdb11871a9d64ee4a6ba6e20818208d6",
  "models": [
   {
    "name": "Airi",
@@ -2015,8 +2015,8 @@
    "base": "Ohr",
    "variant": "",
    "file": "Ohr.glb",
-   "size": 4449056,
-   "sha": "c2e71532fade3ebaa55ee77bc63365abf85ac122",
+   "size": 4449060,
+   "sha": "5aae6526ef5f721fc31a98e5db346b85cbf2d7a0",
    "icon": "npc_ohr"
   },
   {
