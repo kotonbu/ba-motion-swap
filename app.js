@@ -1118,6 +1118,48 @@ function positionBasis(tr, sr, tRefW, sRefW, scale) {
   return new THREE.Matrix3().setFromMatrix4(m);
 }
 
+// Some actors enter or leave by collapsing their entire body while a separate prop stays on stage.
+// Require a single tagged group containing the face and body. A live face or a second costume
+// outside that group means we can't infer that the actor left (Miku's retreat, Tsukuyo's tree).
+function actorExitParts(donor) {
+  const parts = donor.toonables.filter((m) => !MOUTH.test(m.name) && !donor.haloMeshes.includes(m)
+    && !donor.props.includes(m) && !m.userData.fromProp && !m.userData.source);
+  const body = parts.find((m) => /_Body\d*$/i.test(m.userData.origMat.name));
+  if (!body || !parts.some((m) => /_Face\d*$/i.test(m.userData.origMat.name))) return [];
+  let group = body;
+  while (group && !Object.keys(group.userData).some((k) => /^switch\d+$/.test(k) && group.userData[k] === true)) group = group.parent;
+  if (!group || !parts.every((m) => (m === group || isUnder(m, group)) && isCollapseSwitch(m))) return [];
+  const joints = new Set(bonesUsedBy(body).map((b) => normName(b.name)));
+  return ["pelvis", "lhand", "rhand", "lfoot", "rfoot"].every((n) => joints.has("bip001" + n)) ? parts : [];
+}
+
+// Only follow an authored change of state in this clip. A default hidden mesh or a static
+// outfit switch does not tell us to hide the student borrowing the motion.
+function drivesActorExit(clip, parts) {
+  const switched = new Set();
+  for (const track of clip.tracks) {
+    if (!track.name.endsWith(".morphTargetInfluences")) continue;
+    const { nodeName } = THREE.PropertyBinding.parseTrackName(track.name);
+    if (!parts.some((m) => m.name === nodeName)) continue;
+    const sample = track.createInterpolant();
+    let open = false, closed = false;
+    for (const t of track.times) {
+      const w = sample.evaluate(t)[0];
+      open ||= w <= 0.001;
+      closed ||= w >= 0.999999;
+      if (open && closed) { switched.add(nodeName); break; }
+    }
+  }
+  return parts.every((m) => switched.has(m.name));
+}
+
+function setActorOffstage(exit, offstage) {
+  if (!exit || exit.offstage === offstage) return;
+  exit.offstage = offstage;
+  // Keep ordinary visibility rules (selected outfit, mouth and outline) independent of the cue.
+  for (const [mesh, mask] of exit.layers) mesh.layers.mask = offstage ? 0 : mask;
+}
+
 function bindSwap(model, donor) {
   const ratio = model.height / donor.height;
   const headW = [model.head && model.rest.get(model.head).w, donor.head && donor.rest.get(donor.head).w];
@@ -1190,7 +1232,18 @@ function bindSwap(model, donor) {
     }
   }
   const lids = buildLids(model, donor);
-  return { donor, ratio, order, idleClip, mouths, lids };
+  const parts = actorExitParts(donor);
+  let exit = null;
+  if (parts.length) {
+    const layers = new Map();
+    for (const mesh of [...model.toonables, ...mouths.map((m) => m.mesh)]) {
+      if (model.haloMeshes.includes(mesh) || model.props.includes(mesh)) continue;
+      layers.set(mesh, mesh.layers.mask);
+      for (const line of mesh.children) if (line.userData.isOutline) layers.set(line, line.layers.mask);
+    }
+    exit = { parts, layers, clip: null, driven: false, offstage: false };
+  }
+  return { donor, ratio, order, idleClip, mouths, lids, exit };
 }
 
 // ---------- eyelids ----------
@@ -1330,6 +1383,7 @@ function applyLids(swap) {
 
 function unbindSwap(model, swap) {
   if (!swap) return;
+  setActorOffstage(swap.exit, false);
   for (const [mesh, weight] of model.switchDefaults) mesh.morphTargetInfluences[0] = weight;
   for (const { obj, parent } of swap.donor.haloRoots) if (obj.parent !== parent) parent.add(obj);
   if (swap.idleClip) { model.mixer.uncacheAction(swap.idleClip); model.mixer.uncacheClip(swap.idleClip); }
@@ -1347,8 +1401,16 @@ function unbindSwap(model, swap) {
 }
 
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3();
-function applySwap(model, swap) {
+function applySwap(model, swap, clip) {
   const { donor, ratio, order } = swap;
+  const exit = swap.exit;
+  if (exit) {
+    if (exit.clip !== clip) {
+      exit.clip = clip;
+      exit.driven = !!clip && drivesActorExit(clip, exit.parts);
+    }
+    setActorOffstage(exit, exit.driven && exit.parts.every((m) => m.morphTargetInfluences[0] >= 0.999999));
+  }
   donor.root.updateMatrixWorld(true);
   model.root.updateMatrixWorld(true);
   const wq = new Map();
@@ -1722,7 +1784,7 @@ function step(dt) {
   if (swap) {
     swap.donor.mixer.update(dt);
     model.mixer.update(dt);
-    applySwap(model, swap);
+    applySwap(model, swap, action?.getClip());
   } else {
     model.mixer.update(dt);
   }
@@ -1747,7 +1809,7 @@ function shownBox(box = new THREE.Box3()) {
   for (const root of roots) {
     root.updateMatrixWorld(true);
     root.traverse((o) => {
-      if (!o.isMesh || o.userData.isOutline || !shown(o)) return;
+      if (!o.isMesh || o.userData.isOutline || !o.layers.test(camera.layers) || !shown(o)) return;
       if (o.morphTargetInfluences?.length === 1 && o.morphTargetInfluences[0] > 0.999) return; // collapsed mouth
       const pos = o.geometry.attributes.position;
       const stride = Math.max(1, Math.floor(pos.count / 1500));
@@ -2623,7 +2685,7 @@ function stepCafe(dt) {
     o.donor.mixer.update(0);
     if (o.swap) {
       o.shown.mixer.update(dt); // the model's own idle, for bones the donor doesn't have
-      applySwap(o.shown, o.swap);
+      applySwap(o.shown, o.swap, o.action.getClip());
       for (const { mesh } of o.swap.mouths) mesh.visible = mesh.morphTargetInfluences[0] < 0.99999;
     }
     propsFor(o.donor, o.shown, o.swap, o.props, o.action.getClip());
