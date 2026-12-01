@@ -1118,6 +1118,20 @@ function positionBasis(tr, sr, tRefW, sRefW, scale) {
   return new THREE.Matrix3().setFromMatrix4(m);
 }
 
+// Only chains attached directly to the head or trunk. Hair tails, earrings and prop bones
+// can have similar names but should still follow the normal swap rules.
+const EAR_JOINT = /^bone(?:(?:cat|mouse|bunny|rabbit)?ear[lr]\d*|[lr]ear\d*|(?:bunny|rabbit)ear)$/;
+const TAIL_JOINT = /^(?:bone(?:hip|bunny)?tail|bip001tail|tailbone)(?:[lr]?\d*|end)$/;
+function isEarOrTail(bone, model) {
+  const name = normName(bone.name);
+  const chain = EAR_JOINT.test(name) ? EAR_JOINT : TAIL_JOINT;
+  if (!chain.test(name)) return false;
+  let anchor = bone.parent;
+  while (anchor?.isBone && chain.test(normName(anchor.name))) anchor = anchor.parent;
+  if (!anchor?.isBone) return false;
+  return chain === EAR_JOINT ? anchor === model.head : anchor === model.hips || /^bip001spine\d*$/.test(normName(anchor.name));
+}
+
 function bindSwap(model, donor) {
   const ratio = model.height / donor.height;
   const headW = [model.head && model.rest.get(model.head).w, donor.head && donor.rest.get(donor.head).w];
@@ -1143,19 +1157,9 @@ function bindSwap(model, donor) {
     order.push(entry);
   });
 
-  // The model's own idle drives anything the donor has no bone for (unique hair, tails, accessories).
-  const matched = new Set(order.filter((m) => m.src).map((m) => m.t.name));
   const idle = ["Cafe_Idle", "Normal_Idle", "Formation_Idle"].map((n) => model.clips.find((c) => c.name === n)).find(Boolean)
     ?? model.clips[0];
-  let idleClip = null;
-  if (idle) {
-    const tracks = idle.tracks.filter((t) => {
-      const { nodeName, propertyName } = THREE.PropertyBinding.parseTrackName(t.name);
-      return propertyName !== "morphTargetInfluences" && !matched.has(nodeName);
-    });
-    idleClip = new THREE.AnimationClip("__idle", idle.duration, tracks);
-    model.mixer.clipAction(idleClip).play();
-  }
+  const sharedTraits = order.filter((m) => m.src && idle && nodesOf(idle).has(m.t.name) && isEarOrTail(m.t, model));
 
   // Props: hide the model's, show only the donor's props (the donor's body stays hidden).
   for (const o of model.props) o.visible = false;
@@ -1190,7 +1194,37 @@ function bindSwap(model, donor) {
     }
   }
   const lids = buildLids(model, donor);
-  return { donor, ratio, order, idleClip, mouths, lids };
+  return { donor, ratio, order, idle, idleClip: null, sharedTraits, mouths, lids };
+}
+
+// Keep the model's idle for unmatched bones, and for shared ear/tail joints that this
+// particular donor clip doesn't key. Even a single authored hold belongs to the donor.
+function setSwapIdle(model, swap, clip) {
+  if (!swap.idle) return;
+  const driven = clip && nodesOf(clip);
+  let changed = !swap.idleClip;
+  for (const m of swap.sharedTraits) {
+    const ownIdle = !!clip && !driven.has(m.src.name);
+    if (ownIdle !== m.ownIdle) changed = true;
+    m.ownIdle = ownIdle;
+  }
+  if (!changed) return;
+  let time = 0;
+  if (swap.idleClip) {
+    time = model.mixer.existingAction(swap.idleClip).time;
+    model.mixer.uncacheClip(swap.idleClip);
+  }
+  // A previous donor clip may have posed channels the model's idle never writes.
+  for (const m of swap.sharedTraits) if (m.ownIdle) {
+    m.t.position.copy(m.tr.p); m.t.quaternion.copy(m.tr.q); m.t.scale.copy(m.tr.s);
+  }
+  const matched = new Set(swap.order.filter((m) => m.src && !m.ownIdle).map((m) => m.t.name));
+  const tracks = swap.idle.tracks.filter((t) => {
+    const { nodeName, propertyName } = THREE.PropertyBinding.parseTrackName(t.name);
+    return propertyName !== "morphTargetInfluences" && !matched.has(nodeName);
+  });
+  swap.idleClip = new THREE.AnimationClip("__idle", swap.idle.duration, tracks);
+  model.mixer.clipAction(swap.idleClip).play().time = time;
 }
 
 // ---------- eyelids ----------
@@ -1356,7 +1390,7 @@ function applySwap(model, swap) {
     const t = m.t;
     let parentWQ = wq.get(t.parent);
     if (!parentWQ) { parentWQ = t.parent.getWorldQuaternion(new THREE.Quaternion()); wq.set(t.parent, parentWQ); }
-    if (!m.src) { wq.set(t, parentWQ.clone().multiply(t.quaternion)); continue; }
+    if (!m.src || m.ownIdle) { wq.set(t, parentWQ.clone().multiply(t.quaternion)); continue; }
     // rotation: donor's world-space change from rest, applied to the model's rest orientation
     const w = m.src.getWorldQuaternion(new THREE.Quaternion()).multiply(m.delta);
     wq.set(t, w);
@@ -1697,6 +1731,7 @@ function playClip(name) {
   if (action) action.stop();
   action = null;
   const clip = d.clips.find((c) => c.name === name);
+  if (swap) setSwapIdle(model, swap, clip);
   $("anim").value = clip ? name : "";
   if (clip) {
     action = d.mixer.clipAction(clip);
@@ -2384,7 +2419,11 @@ function placeMain(pos, yaw) { placeAt(model, pos, yaw); if (swap) placeAt(swap.
 function attachOther(o) {
   for (const p of otherPuppets(o)) placeAt(p, o.slot.anchor?.position, o.slot.anchor?.yaw);
   if (o.shown === o.donor) scene.add(o.donor.root);
-  else { scene.add(o.shown.root); o.swap = bindSwap(o.shown, o.donor); } // bindSwap adds the (hidden) donor
+  else {
+    scene.add(o.shown.root);
+    o.swap = bindSwap(o.shown, o.donor); // adds the (hidden) donor
+    setSwapIdle(o.shown, o.swap, o.action.getClip());
+  }
   applyOtherHalo(o);
 }
 function applyOtherHalo(o) {
