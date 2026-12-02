@@ -79,6 +79,8 @@ h1 { font-size: 16px; margin: 0; }
   background: none; text-align: left; cursor: pointer;
 }
 #list button.item:hover { background: var(--bg); }
+#list button.item:disabled { opacity: 0.4; cursor: not-allowed; }
+#list button.item:disabled:hover { background: none; }
 #list button.item[aria-selected="true"] { background: var(--accent-soft); }
 #list .thumb {
   width: 36px; height: 36px; flex: none;
@@ -90,6 +92,7 @@ h1 { font-size: 16px; margin: 0; }
 #list .meta.cached { color: var(--accent); }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; background: var(--bg); border-radius: 10px; }
 .tabs button { border: 0; border-radius: 8px; padding: 6px; background: none; cursor: pointer; color: var(--muted); font-weight: 600; }
+.tabs button:disabled { opacity: 0.45; cursor: not-allowed; }
 .tabs button[aria-selected="true"] { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .hint { margin: 0; font-size: 12px; color: var(--muted); }
 #sidebar.motion-mode .tabs button[aria-selected="true"] { color: var(--accent); }
@@ -129,6 +132,8 @@ h1 { font-size: 16px; margin: 0; }
 .chips { gap: 6px; }
 .chip { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 46%; padding: 3px 10px 3px 3px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); cursor: pointer; text-align: left; }
 .chip:hover { border-color: var(--accent); }
+.chip:disabled { cursor: not-allowed; }
+.chip:disabled:hover { border-color: var(--line); }
 .chip img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: var(--line); flex: none; }
 .chip img:not([src]) { visibility: hidden; }
 .chip-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }

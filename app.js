@@ -93,10 +93,16 @@ async function refreshCacheState() {
 // ---------- selection state ----------
 let current = null;      // model entry being shown
 let motionSrc = null;    // model entry whose animations are used (null = the model's own)
+// Models without the students' humanoid skeleton: Rio's Bot (a robot dog's bones) and Kei (Prototype) (no
+// bones at all). Their motions can't drive anyone else and nobody else's can drive them, so they never swap:
+// not as model or motion, and not in another participant's part of an interaction.
+const OWN_RIG = new Set(["Rio's Bot", "Kei (Prototype)"]);
+const canPair = (a, b) => !a || !b || a === b || (!OWN_RIG.has(a.name) && !OWN_RIG.has(b.name));
 let pickMode = "model";  // what a click in the list picks: "model", "motion" or "part:<i>" (a furniture participant)
 const partIndex = () => (pickMode.startsWith("part:") ? Number(pickMode.slice(5)) : -1);
 
 function setPickMode(mode) {
+  if (mode === "motion" && OWN_RIG.has(current?.name)) mode = "model";
   pickMode = mode;
   $("tab-model").setAttribute("aria-selected", String(mode === "model"));
   $("tab-motion").setAttribute("aria-selected", String(mode === "motion"));
@@ -191,6 +197,11 @@ function renderList() {
     b.setAttribute("role", "option");
     b.setAttribute("aria-selected", String(selected === m && !(pickMode === "motion" && !motionSrc) && !(part && part.entry === part.orig)));
     b.dataset.name = m.name;
+    const partner = part ? part.orig : pickMode === "motion" ? current : null;
+    if (!canPair(m, partner)) {
+      b.disabled = true;
+      b.title = OWN_RIG.has(m.name) ? `${title(m)} can't swap motions with anyone` : `${title(partner)} can't swap motions with anyone`;
+    }
     let thumb;
     if (iconUrl(m)) {
       thumb = document.createElement("img");
@@ -1656,6 +1667,12 @@ async function load(modelEntry, motionEntry, wantAnim) {
     wantAnim = undefined;
   }
   if (motionEntry === modelEntry) motionEntry = null;
+  if (!canPair(modelEntry, motionEntry)) {
+    // e.g. picking Rio's Bot as the model while another student's motion (or interaction part) is in use
+    motionEntry = null;
+    keepCafe = null;
+    wantAnim = undefined;
+  }
   wantAnim ??= action?.getClip().name;
   const token = ++loadToken;
   abortCtl?.abort();
@@ -1752,6 +1769,9 @@ function updateChips() {
   setChip("chip-motion", motionSrc ?? current, motionSrc ? title(motionSrc) : "Own motions");
   $("reset-motion").classList.toggle("hidden", !motionSrc);
   $("swap-pair").disabled = !motionSrc;
+  const fixed = OWN_RIG.has(current?.name);
+  $("chip-motion").disabled = $("tab-motion").disabled = fixed;
+  $("chip-motion").title = fixed ? `${title(current)} can't swap motions with anyone` : "Change motion source";
 }
 
 function syncMxUi() {
@@ -2226,7 +2246,7 @@ $("export-btn").addEventListener("click", async () => {
 function randomPick() {
   const shown = [...document.querySelectorAll("#list button.item")].map((b) => byName.get(b.dataset.name));
   const all = models.filter((m) => !m.mergedInto);
-  const pool = (shown.length ? shown : all).filter((m) => m !== current && m !== motionSrc);
+  const pool = (shown.length ? shown : all).filter((m) => m !== current && m !== motionSrc && (pickMode !== "motion" || canPair(m, current)));
   if (!pool.length) return;
   const pick = pool[Math.floor(Math.random() * pool.length)];
   if (pickMode === "motion" && current) load(current, pick);
@@ -2610,9 +2630,12 @@ function syncCafeOptions() {
 function syncCafeWith() {
   const box = $("cafe-with");
   box.replaceChildren();
-  box.classList.toggle("hidden", !cafe?.others.length);
+  // a part nobody else can play (Rio's Bot under Seia) gets no chip: there'd be nothing to pick, nor halo/props to set
+  const shown = (cafe?.others ?? []).filter((o) => !OWN_RIG.has(o.orig.name));
+  box.classList.toggle("hidden", !shown.length);
   if (partIndex() >= 0 && !cafe?.others[partIndex()]) setPickMode("model");
   for (const [i, o] of (cafe?.others ?? []).entries()) {
+    if (!shown.includes(o)) continue;
     const chip = document.createElement("button");
     chip.className = "chip";
     chip.title = `Change who plays ${title(o.orig)}'s part`;
@@ -2675,7 +2698,7 @@ function syncCafeWith() {
 async function setParticipant(i, entry) {
   if (!cafe || !entry) return;
   const c = cafe, o = c.others[i];
-  if (o.entry === entry) return;
+  if (o.entry === entry || !canPair(o.orig, entry)) return;
   $("bar-fill").style.width = "0";
   show("loading");
   try {
@@ -2745,7 +2768,8 @@ async function loadCafe(id, picks = new Map()) {
     for (const slot of it.studentSlots) {
       if (slot === mainSlot) continue;
       if (!byFile.get(slot.studentGlb)) { console.warn(`[cafe] no model for ${slot.studentGlb}`); continue; }
-      others.push(await buildOther(it, clipName, slot, await motions(slot), picks.get(slot.trackName)));
+      const pick = picks.get(slot.trackName);
+      others.push(await buildOther(it, clipName, slot, await motions(slot), canPair(byFile.get(slot.studentGlb), pick) ? pick : undefined));
     }
     if (token !== cafeToken || driver() !== host) throw Object.assign(new Error("superseded"), { name: "AbortError" });
 
