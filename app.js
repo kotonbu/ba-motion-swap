@@ -2526,6 +2526,7 @@ addEventListener("keydown", (e) => {
     t: cycleTheme,
     n: randomPick,
     p: () => setPreviewsOpen(!previewsOpen()),
+    d: () => togglePerf(),
   }[k] ?? (model && {
     " ": togglePlay,
     ArrowLeft: () => stepFrames(e.shiftKey ? -10 : -1),
@@ -3430,7 +3431,7 @@ function drawPreviews(now) {
     const r = t.view.getBoundingClientRect();
     return r.bottom > lr.top && r.top < lr.bottom && r.width > 0;
   });
-  // every tile in view animates; the frame budget below keeps the main view smooth
+  perf.inView = visible.length; // every tile in view animates; the frame budget below keeps the main view smooth
   // interactions in view that aren't built yet: start loading one; they're drawn once ready
   const ready = (t) => t.kind === "clip" || previewInteractions.get(t.it.id)?.it;
   const waiting = visible.find((t) => !ready(t) && !previewInteractions.has(t.it.id));
@@ -3479,6 +3480,7 @@ function drawPreviews(now) {
     restore();
     t.drawnAt = now;
     drawn++;
+    if (perf.on) perf.tiles.push({ now, v: 1 });
   }
   resumeCafe(real);
   outlineUniforms.uRes.value.copy(savedRes);
@@ -3490,12 +3492,52 @@ function drawPreviews(now) {
   freshSkeletons(); // and its bone matrices, for the main view's render right after
 }
 
+// ---------- performance overlay (D) ----------
+// Frame rate and where the time goes over the last second: the main view (posing + drawing it) and the previews
+// panel (posing + drawing tiles). Times are CPU time on this thread; GPU work they queue isn't included, but
+// shows up as a lower frame rate.
+const PERF_KEY = "ba-viewer-perf";
+const perf = { on: false, frames: [], main: [], previews: [], tiles: [], inView: 0, shown: 0, calls: 0, triangles: 0 };
+// Off by default; D turns it on or off, and that's remembered.
+function togglePerf(on = !perf.on) {
+  perf.on = on;
+  $("perf").classList.toggle("hidden", !on);
+  try { on ? localStorage.setItem(PERF_KEY, "1") : localStorage.removeItem(PERF_KEY); } catch {}
+}
+let perfSaved = null;
+try { perfSaved = localStorage.getItem(PERF_KEY); } catch {}
+togglePerf(perfSaved === "1");
+// no D key on phones: tapping the time readout toggles it too (it isn't otherwise interactive)
+$("time").addEventListener("click", () => togglePerf());
+const lastSecond = (arr, now) => { while (arr.length && now - arr[0].now > 1000) arr.shift(); return arr; };
+function perfFrame(now, mainMs, previewsMs) {
+  if (!perf.on) return;
+  perf.frames.push({ now, v: 0 });
+  perf.main.push({ now, v: mainMs });
+  perf.previews.push({ now, v: previewsMs });
+  for (const a of [perf.frames, perf.main, perf.previews, perf.tiles]) lastSecond(a, now);
+  if (now - perf.shown < 250) return; // refresh the text 4 times a second
+  perf.shown = now;
+  const f = perf.frames, n = f.length;
+  const gaps = f.slice(1).map((x, i) => x.now - f[i].now);
+  const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+  const ms = (a) => avg(a.map((x) => x.v)).toFixed(1);
+  const fps = n > 1 ? ((n - 1) * 1000) / Math.max(1, f[n - 1].now - f[0].now) : 0;
+  const lines = [
+    `${fps.toFixed(0).padStart(3)} fps   frame ${avg(gaps).toFixed(1)} ms, slowest ${Math.max(0, ...gaps).toFixed(1)} ms`,
+    `main      ${ms(perf.main)} ms/frame   ${perf.calls} draws, ${(perf.triangles / 1000).toFixed(0)}k tris`,
+  ];
+  if (previewsOpen()) lines.push(`previews  ${ms(perf.previews)} ms/frame   ${perf.tiles.length} tiles/s   ${perf.inView} in view`);
+  $("perf").textContent = lines.join("\n");
+}
+
 // ---------- render loop ----------
 const clock = new THREE.Clock();
 let uiTick = 0;
 renderer.setAnimationLoop(() => {
   if (exporting) return;
   const dt = clock.getDelta();
+  const t0 = performance.now();
   if (model) {
     if (playing && !scrubbing) step(dt * Number($("speed").value));
     if (action && ++uiTick % 4 === 0) {
@@ -3506,7 +3548,9 @@ renderer.setAnimationLoop(() => {
     }
   }
   controls.update();
-  drawPreviews(performance.now()); // poses tiles in turn, then restores the main pose
+  const t1 = performance.now();
+  drawPreviews(t1); // poses tiles in turn, then restores the main pose
+  const t2 = performance.now();
   // the main view: the stage left of the previews panel (all of it when the panel is closed); on narrow screens an
   // open panel covers the stage, so the main view isn't drawn under it
   if (!(previewsOpen() && narrowStage())) {
@@ -3516,7 +3560,11 @@ renderer.setAnimationLoop(() => {
     renderer.setScissor(0, 0, w, h);
     withSelectedMouth(() => renderer.render(scene, camera));
     renderer.setScissorTest(false);
+    perf.calls = renderer.info.render.calls;
+    perf.triangles = renderer.info.render.triangles;
   }
+  const t3 = performance.now();
+  perfFrame(t3, t1 - t0 + (t3 - t2), t2 - t1);
 });
 
 await refreshCacheState();

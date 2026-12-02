@@ -275,7 +275,7 @@ input[type="color"] { width: 28px; height: 22px; padding: 0; border: 1px solid v
 .swap-btn:disabled { opacity: .35; cursor: default; }
 .transport { display: inline-flex; align-items: center; gap: 4px; flex: none; }
 .step-btn { display: inline-grid; place-items: center; width: 30px; padding: 6px 0; }
-#time { min-width: 92px; }
+#time { min-width: 92px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; } /* tap: performance overlay */
 
 /* ---------- shortcuts dialog ---------- */
 #shortcuts-dialog {
@@ -402,5 +402,13 @@ kbd {
   .previews { width: 100%; border-left: 0; }
   #controls { left: 8px; max-width: none; }
   /* the open panel covers the stage: hide what's under it */
-  #stage.previews-on > :not(#canvas):not(#previews):not(.overlay) { visibility: hidden; }
+  #stage.previews-on > :not(#canvas):not(#previews):not(.overlay):not(.perf) { visibility: hidden; }
+  #stage.previews-on > .perf { top: auto; bottom: 8px; z-index: 6; } /* over the panel, out of its header */
+}
+/* performance overlay (D) */
+.perf {
+  position: absolute; top: 56px; left: 12px; z-index: 5; margin: 0; padding: 6px 8px; pointer-events: none;
+  max-width: calc(100% - 24px); white-space: pre-wrap; /* wrap rather than run off a phone screen */
+  font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text);
+  background: color-mix(in srgb, var(--panel) 85%, transparent); border: 1px solid var(--line); border-radius: 8px;
 }
