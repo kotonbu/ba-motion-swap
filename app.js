@@ -564,6 +564,29 @@ function makePuppet(gltf, entry) {
     }
     p.optional.push({ mesh: o, targets });
   }
+  // A prop with bones of its own that a clip doesn't animate sits wherever the file left it: Otogi's bag, bullets
+  // and drone on the floor in her Enemy_* clips, Saki's book at her feet in her battle clips, Niko's lunchbox by her
+  // head in her Appear clip. Those clips weren't made with the prop, so it becomes optional too and shows only in
+  // clips that move one of its own bones. (Props with no bones of their own, like most weapons, are left alone.)
+  // Accessories made from a prop (the strap part of Otogi's bag) go with it; parts cut from a body mesh don't.
+  const looseParts = [...p.props, ...p.accessories.filter((o) => o.userData.fromProp)];
+  const bodyBones = new Set();
+  for (const o of meshes) {
+    if (o.isSkinnedMesh && !looseParts.includes(o) && !MOUTH.test(o.name) && !o.userData.isOutline) for (const b of bonesUsedBy(o)) bodyBones.add(b);
+  }
+  const trunk = new Set(); // body bones and everything above them (Bip001, bone_root, ...): every clip moves these
+  for (const b of bodyBones) for (let a = b; a && a !== root && !trunk.has(a); a = a.parent) trunk.add(a);
+  const already = new Set(p.optional.map((x) => x.mesh));
+  for (const o of looseParts) {
+    if (already.has(o) || o.userData.alternate) continue;
+    const targets = new Set();
+    for (const start of o.isSkinnedMesh ? bonesUsedBy(o) : [o]) {
+      for (let a = start; a && a !== root && !trunk.has(a); a = a.parent) if (a.name) targets.add(a.name);
+    }
+    if (!targets.size) continue;
+    const used = p.clips.filter((c) => { const n = nodesOf(c); for (const t of targets) if (n.has(t)) return true; return false; }).length;
+    if (used > 0 && used < p.clips.length) p.optional.push({ mesh: o, targets });
+  }
   p.squash = meshes.map(squashSwitch).filter(Boolean);
   p.switchParts = buildSwitchParts(root, meshes);
   p.switchDefaults = new Map();
@@ -987,17 +1010,19 @@ function applyOptionalProps() {
 function propsFor(d, model, swap, mode, clip) {
   const nodes = clip ? nodesOf(clip) : new Set();
   const optional = new Set(d.optional.map((x) => x.mesh));
+  const unused = new Set(); // optional parts the playing clip doesn't move
   for (const o of d.props) if (!optional.has(o)) o.visible = mode !== "none" && !o.userData.switchHidden;
   for (const { mesh, targets } of d.optional) {
     const allowed = (!swap || d.props.includes(mesh)) && !(mode === "none" && d.props.includes(mesh));
     let hit = false;
     for (const n of targets) if (nodes.has(n)) { hit = true; break; }
+    if (!hit) unused.add(mesh);
     mesh.visible = allowed && hit && !mesh.userData.switchHidden;
   }
   // the other student's motion can't hold the model's props, so prop-made accessories go with them;
   // the motion student's own prop-made accessories (Serina (Christmas)'s gift bag) come with its props
-  for (const o of model.accessories) o.visible = mode === "all" && !o.userData.switchHidden && !(swap && o.userData.fromProp);
-  if (swap) for (const o of swap.donor.accessories) o.visible = mode === "all" && !!o.userData.fromProp && !o.userData.switchHidden;
+  for (const o of model.accessories) o.visible = mode === "all" && !o.userData.switchHidden && !(swap && o.userData.fromProp) && !unused.has(o);
+  if (swap) for (const o of swap.donor.accessories) o.visible = mode === "all" && !!o.userData.fromProp && !o.userData.switchHidden && !unused.has(o);
 }
 
 // Eye bones (eyelids, eye shapes): their movement is mapped through head space and scaled by eye size.
