@@ -275,7 +275,7 @@ input[type="color"] { width: 28px; height: 22px; padding: 0; border: 1px solid v
 .swap-btn:disabled { opacity: .35; cursor: default; }
 .transport { display: inline-flex; align-items: center; gap: 4px; flex: none; }
 .step-btn { display: inline-grid; place-items: center; width: 30px; padding: 6px 0; }
-#time { min-width: 92px; }
+#time { min-width: 92px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; } /* tap: performance overlay */
 
 /* ---------- shortcuts dialog ---------- */
 #shortcuts-dialog {
@@ -350,3 +350,65 @@ kbd {
 @media (prefers-reduced-motion: reduce) { .filter-btn .chevron { transition: none; } }
 .filter-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .filter-select { font: inherit; font-size: 12px; padding: 1px 4px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+
+/* ---------- animation previews (issue #3) ----------
+   Each tile has its own canvas, filled by drawPreviews in app.js; the panel covers a scratch corner of the main
+   canvas where tiles are rendered before being copied, so it must stay opaque. */
+#stage { --previews-w: 0px; }
+.previews {
+  position: absolute; top: 0; right: 0; bottom: 0; z-index: 4;
+  width: 300px; display: flex; flex-direction: column;
+  border-left: 1px solid var(--line); background: var(--panel);
+}
+.previews-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 12px; }
+.previews-head h3 { margin: 0; font-size: 13px; font-weight: 700; flex: 1; min-width: 0; }
+.previews-head h3 .muted { font-weight: 400; }
+.previews-head .icon-btn { color: var(--muted); }
+.previews-head .icon-btn:hover { color: var(--text); }
+.previews-filters { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 10px 8px 12px; }
+.previews-filters button {
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--muted);
+  font-size: 11px; padding: 2px 8px; cursor: pointer;
+}
+.previews-filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.previews-list {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px 12px 12px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start;
+}
+.preview-tile {
+  /* no overflow clipping: it would let the grid row shrink below the square view (grid min-size rules) */
+  display: flex; flex-direction: column; padding: 0; border: 1px solid var(--line); border-radius: 8px;
+  background: none; color: var(--text); cursor: pointer; text-align: left; font: inherit; min-width: 0;
+}
+.preview-tile:hover { border-color: var(--accent); }
+.preview-tile[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.preview-tile .preview-view { display: block; flex: none; aspect-ratio: 1; width: 100%; border-radius: 7px 7px 0 0; position: relative; }
+.preview-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: inherit; background: var(--bg); }
+.preview-status {
+  position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; color: var(--muted); pointer-events: none;
+}
+.preview-status:empty { display: none; }
+.preview-tile .preview-name {
+  display: block; flex: none; font-size: 11px; line-height: 16px; padding: 2px 6px;
+  background: var(--panel); border-top: 1px solid var(--line); border-radius: 0 0 7px 7px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.previews-note { margin: 0; padding: 12px; font-size: 12px; }
+.previews-btn { position: absolute; top: 12px; right: calc(12px + var(--previews-w)); z-index: 5; }
+#stage.previews-on .previews-btn { display: none; }
+.mx-panel { right: calc(12px + var(--previews-w)); }
+#controls { left: calc((100% - var(--previews-w)) / 2); max-width: calc(100% - 24px - var(--previews-w)); }
+@media (max-width: 720px) {
+  .previews { width: 100%; border-left: 0; }
+  #controls { left: 8px; max-width: none; }
+  /* the open panel covers the stage: hide what's under it */
+  #stage.previews-on > :not(#canvas):not(#previews):not(.overlay):not(.perf) { visibility: hidden; }
+  #stage.previews-on > .perf { top: auto; bottom: 8px; z-index: 6; } /* over the panel, out of its header */
+}
+/* performance overlay (D) */
+.perf {
+  position: absolute; top: 56px; left: 12px; z-index: 5; margin: 0; padding: 6px 8px; pointer-events: none;
+  max-width: calc(100% - 24px); white-space: pre-wrap; /* wrap rather than run off a phone screen */
+  font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text);
+  background: color-mix(in srgb, var(--panel) 85%, transparent); border: 1px solid var(--line); border-radius: 8px;
+}

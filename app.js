@@ -402,21 +402,36 @@ outlineMaterial.onBeforeCompile = (shader) => {
       if (dot(cN, cN) > 1e-8) gl_Position.xy += normalize(cN) * (2.0 * uWidth / uRes) * gl_Position.w;`);
 };
 
+// The main view: the stage, minus the animation previews panel on its right while that's open (on narrow screens
+// the panel covers the stage instead). The canvas always covers the whole stage; the main view is its left part.
+function mainSize() {
+  const stage = $("stage");
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const side = previewsOpen() && !narrowStage() ? $("previews").offsetWidth : 0;
+  return { w: Math.max(1, w - side), h: Math.max(1, h) };
+}
+const narrowStage = () => matchMedia("(max-width: 720px)").matches;
+const previewsOpen = () => !$("previews").classList.contains("hidden");
 function resize() {
-  const { clientWidth: w, clientHeight: h } = $("stage");
+  const { clientWidth: sw, clientHeight: sh } = $("stage");
+  const { w, h } = mainSize();
   const panel = $("controls");
   const ph = panel.offsetHeight ? panel.offsetHeight + 12 : 0; // 0 while hidden
   camera.setViewOffset(w, h, 0, Math.round(ph / 2), w, h);
-  renderer.setSize(w, h, false);
+  renderer.setSize(sw, sh, false);
   camera.aspect = w / Math.max(h, 1);
   camera.updateProjectionMatrix();
   const pr = renderer.getPixelRatio();
   outlineUniforms.uRes.value.set(w * pr, h * pr);
   outlineUniforms.uWidth.value = 1.3 * pr;
+  $("stage").style.setProperty("--previews-w", `${sw - w}px`);
+  previewsDirty = true;
 }
+let previewsDirty = true; // the previews panel needs a full repaint
 const ro = new ResizeObserver(resize);
 ro.observe($("stage"));
 ro.observe($("controls"));
+ro.observe($("previews"));
 resize();
 
 // ---------- downloading ----------
@@ -1757,6 +1772,7 @@ function setClips(wantAnim) {
   sel.disabled = !clips.length;
   const pick = [wantAnim, "Cafe_Idle", "Normal_Idle", "Formation_Idle"].find((n) => n && clips.some((c) => c.name === n));
   playClip(pick ?? clips[0]?.name);
+  rebuildPreviews();
   if (model.needsFraming) {
     if (!framedOnce || !$("keep-cam").checked) frameModel();
     framedOnce = true;
@@ -1898,6 +1914,7 @@ function playClip(name) {
   applyAlternates();
   syncPlayButton();
   updateHash();
+  markCurrentPreview(true);
 }
 function onFinished() { playing = false; syncPlayButton(); }
 
@@ -2055,7 +2072,7 @@ function cropWindowFor(c0, padding) {
 // there (over every exported frame), so a close-up of the head exports just the head. Windows are in the
 // screen camera's NDC; the visible part is the canvas above the controls panel.
 function visibleNdc() {
-  const h = Math.max(1, $("stage").clientHeight);
+  const { h } = mainSize();
   const ph = $("controls").offsetHeight ? $("controls").offsetHeight + 12 : 0;
   return { x0: -1, x1: 1, y0: 1 - (2 * Math.max(1, h - ph)) / h, y1: 1 };
 }
@@ -2088,7 +2105,7 @@ function viewCropFor(times, padding, shadow) {
     viewCropCache = { key, ndc, vis };
   }
   const { ndc, vis } = viewCropCache;
-  const w = Math.max(1, $("stage").clientWidth), h = Math.max(1, $("stage").clientHeight);
+  const { w, h } = mainSize();
   let win;
   if (ndc.isEmpty()) win = { ...vis }; // nothing of the model in view: the whole visible area
   else {
@@ -2171,7 +2188,7 @@ function framePosedModel(moveCamera, steady) {
   const center = box.getCenter(new THREE.Vector3());
   const h = Math.max(size.y, size.x * 0.8, 0.1);
   const panel = $("controls").offsetHeight ? $("controls").offsetHeight + 12 : 0;
-  const usable = Math.max(0.35, 1 - panel / Math.max($("stage").clientHeight, 1));
+  const usable = Math.max(0.35, 1 - panel / mainSize().h);
   const dist = (h / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.15 / usable;
   const last = lastFraming, tol = last && last.dist * 0.002;
   const untouched = last && camera.position.distanceTo(last.position) < tol && controls.target.distanceTo(last.target) < tol;
@@ -2342,7 +2359,6 @@ let exporting = false;
 const exportRenderer = {
   info() {
     const clip = action?.getClip();
-    const stage = $("stage");
     const motion = motionSrc ? ` + ${title(motionSrc)}` : "";
     return {
       ready: !!model,
@@ -2350,7 +2366,7 @@ const exportRenderer = {
       duration: clip?.duration ?? 0,
       time: action ? action.time % (clip.duration || 1) : 0,
       speed: Number($("speed").value) || 1,
-      viewportAspect: stage.clientWidth / Math.max(1, stage.clientHeight),
+      viewportAspect: mainSize().w / mainSize().h,
       base: `${title(current) ?? "model"}${motion}${clip ? " - " + clip.name : ""}`,
     };
   },
@@ -2378,7 +2394,7 @@ const exportRenderer = {
     if (crop === "view") {
       // the screen camera as it is, its view offset narrowed to the window: full frame = the canvas, scaled
       const { win } = viewCropFor(times, padding, shadow);
-      const sw = Math.max(1, $("stage").clientWidth), sh = Math.max(1, $("stage").clientHeight), v = camera.view;
+      const { w: sw, h: sh } = mainSize(), v = camera.view;
       const k = height / (((win.y1 - win.y0) / 2) * sh);
       cam.aspect = camera.aspect;
       cam.setViewOffset(v.fullWidth * k, v.fullHeight * k, (v.offsetX + ((win.x0 + 1) / 2) * sw) * k, (v.offsetY + ((1 - win.y1) / 2) * sh) * k, width, height);
@@ -2509,6 +2525,8 @@ addEventListener("keydown", (e) => {
     h: () => setControls($("app").classList.contains("controls-hidden")),
     t: cycleTheme,
     n: randomPick,
+    p: () => setPreviewsOpen(!previewsOpen()),
+    d: () => togglePerf(),
   }[k] ?? (model && {
     " ": togglePlay,
     ArrowLeft: () => stepFrames(e.shiftKey ? -10 : -1),
@@ -2951,6 +2969,7 @@ function fillAnimOptions() {
   const clips = driver().clips;
   $("anim").replaceChildren(...clips.map((c) => new Option(c.name, c.name)));
   $("anim").value = action ? action.getClip().name : "";
+  rebuildPreviews();
 }
 function clearCafe() {
   if (!cafe) return false;
@@ -3071,12 +3090,454 @@ function stepCafe(dt) {
 }
 $("cafe").addEventListener("change", (e) => loadCafe(e.target.value));
 
+// ---------- animation previews (issue #3) ----------
+// A panel of live previews, one tile per clip of whoever drives the motion (so a motion swap previews the
+// borrowed motion on this model). Nothing is pre-rendered and nothing is loaded twice: just before a tile is
+// drawn the same puppet is posed to that tile's clip and time through the normal step(), rendered by the main
+// renderer and copied into the tile's own canvas, then the main pose is put back. Only the tiles that are due
+// are redrawn each frame, within a time budget.
+const PREVIEWS_KEY = "ba-viewer-previews";
+const PREVIEW_FPS = 15, PREVIEW_BUDGET_MS = 5;
+const PREVIEW_FAMILIES = [
+  ["all", "All", () => true],
+  ["cafe", "Cafe", (n) => /^(Cafe|Field|Public|Lobby)/i.test(n)],
+  ["battle", "Battle", (n) => /^(Normal|Stand|Kneel|Move|Enemy|Sit|Ground|Fly|Ride|Riding)_/i.test(n)],
+  ["ex", "EX", (n) => /^Exs/i.test(n)],
+  ["victory", "Victory", (n) => /^(Victory|Formation)/i.test(n)],
+  ["vital", "Vital", (n) => /^Vital/i.test(n)],
+];
+const previewFamily = (name) => PREVIEW_FAMILIES.slice(1).find(([, , test]) => test(name))?.[0] ?? "other";
+// Interactions (furniture, victory, field) come after the animations in All, and have their own filter. Each one
+// needs its furniture, motion file and partner students, so it's only built (in the background, hidden) once its
+// tile is in view, one at a time, and kept until the model or motion changes.
+let previewTiles = [];       // { kind: "clip" | "it", key, clip | it, el, view, status, drawnAt }
+const previewInteractions = new Map(); // interaction id -> built preview | { loading } | { error }
+let previewFilter = "all";
+let previewFramingKey = "";  // model + motion the cached framings belong to
+const previewFraming = new Map(); // clip name -> { center, dist }
+const previewCam = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
+const previewStart = performance.now();
+try {
+  if (localStorage.getItem(PREVIEWS_KEY) === "1") { $("previews").classList.remove("hidden"); $("stage").classList.add("previews-on"); }
+} catch {}
+$("previews-btn").setAttribute("aria-expanded", String(previewsOpen()));
+resize(); // the panel may have been restored open
+
+function setPreviewsOpen(open) {
+  $("previews").classList.toggle("hidden", !open);
+  $("stage").classList.toggle("previews-on", open);
+  $("previews-btn").setAttribute("aria-expanded", String(open));
+  try { open ? localStorage.setItem(PREVIEWS_KEY, "1") : localStorage.removeItem(PREVIEWS_KEY); } catch {}
+  resize();
+  rebuildPreviews();
+  if (open) markCurrentPreview(true, "instant"); // straight to what's playing (picked while the panel was closed)
+}
+$("previews-btn").addEventListener("click", () => setPreviewsOpen(true));
+$("previews-close").addEventListener("click", () => setPreviewsOpen(false));
+$("previews-list").addEventListener("click", (e) => {
+  const tile = e.target.closest(".preview-tile");
+  if (!tile || !model) return;
+  if (tile.dataset.interaction) { if (tile.dataset.interaction !== cafe?.it.id) loadCafe(tile.dataset.interaction); }
+  else playClip(tile.dataset.clip);
+});
+$("previews-filters").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-family]");
+  if (!b) return;
+  previewFilter = b.dataset.family;
+  rebuildPreviews();
+});
+// anything that changes how the model looks (shader, outlines, halo, props, background, MX sliders, theme)
+const lookChanged = () => {
+  previewsDirty = true;
+  for (const pc of previewInteractions.values()) if (pc.it) pc.lookStale = true;
+};
+for (const id of ["controls", "mx-panel"]) {
+  $(id).addEventListener("input", lookChanged);
+  $(id).addEventListener("change", lookChanged);
+}
+new MutationObserver(() => { previewsDirty = true; }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { previewsDirty = true; });
+document.addEventListener("visibilitychange", () => { previewsDirty = true; });
+queueMicrotask(rebuildPreviews); // after the rest of the module has set up (the empty-state note)
+
+// Rebuild the tiles for the current clip list (after loading, a motion change, or entering/leaving an interaction).
+function rebuildPreviews() {
+  const list = $("previews-list"), note = $("previews-note");
+  previewsDirty = true;
+  if (!previewsOpen()) return;
+  const key = `${current?.name}|${motionSrc?.name}`;
+  const newList = key !== previewFramingKey; // another model or motion
+  if (newList) {
+    previewFramingKey = key;
+    previewFraming.clear();
+    disposePreviewInteractions();
+  }
+  // during an interaction the driver's clips include its spliced timeline: that one's an interaction tile instead
+  const clips = model ? driver().clips.filter((c) => c.name !== cafe?.clipName) : [];
+  const src = motionSrc ?? current; // like the Interaction menu: with a motion swap, the motion student's
+  const its = model ? (cafeByFile.get(src?.file) ?? []) : [];
+  const why = !model ? "Pick a student to preview their animations." : !clips.length && !its.length ? "No animations." : "";
+  note.textContent = why;
+  note.classList.toggle("hidden", !why);
+  // filter chips: only the kinds this clip list has
+  const families = new Set(clips.map((c) => previewFamily(c.name)));
+  if (its.length) families.add("interactions");
+  if (previewFilter !== "all" && !families.has(previewFilter)) previewFilter = "all";
+  const chips = [...PREVIEW_FAMILIES.map(([id, label]) => [id, label]), ["other", "Other"], ["interactions", `Interactions (${its.length})`]]
+    .filter(([id]) => id === "all" || families.has(id));
+  $("previews-filters").replaceChildren(...(clips.length ? chips : []).map(([id, label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.family = id;
+    b.textContent = label;
+    b.setAttribute("aria-pressed", String(id === previewFilter));
+    return b;
+  }));
+  const itItems = its.map((it) => ({ kind: "it", key: `it:${it.id}`, it, label: `${it.kind === "victory" ? "🏆" : "☕"} ${cafeLabel(it, src.file)}` }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  const clipItems = clips.filter((c) => previewFilter === "all" || previewFamily(c.name) === previewFilter)
+    .map((clip) => ({ kind: "clip", key: clip.name, clip, label: clip.name }));
+  const items = previewFilter === "interactions" ? itItems : previewFilter === "all" ? [...clipItems, ...itItems] : clipItems;
+  const total = clips.length + its.length;
+  $("previews-count").textContent = clips.length || its.length ? `${items.length}${items.length !== total ? ` of ${total}` : ""}` : "";
+  previewTiles = items.map((item) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "preview-tile";
+    if (item.kind === "clip") el.dataset.clip = item.clip.name;
+    else el.dataset.interaction = item.it.id;
+    el.title = item.kind === "clip" ? `Play ${item.label}` : `Open ${item.label}`;
+    const view = document.createElement("span");
+    view.className = "preview-view";
+    const cv = document.createElement("canvas");
+    const status = document.createElement("span");
+    status.className = "preview-status";
+    view.append(cv, status);
+    const name = document.createElement("span");
+    name.className = "preview-name";
+    name.textContent = item.label;
+    el.append(view, name);
+    return { ...item, el, view, canvas: cv, ctx: cv.getContext("2d"), status, drawnAt: -Infinity };
+  });
+  list.replaceChildren(...previewTiles.map((t) => t.el));
+  markCurrentPreview(newList, "instant"); // a new model's list opens on what's playing
+}
+// Highlight the playing animation's tile; reveal: also scroll it into view — when the animation changes (e.g. from
+// the Animation menu), the model or motion changes, or the panel opens (on phones it covers that menu, so it's
+// closed while picking). Not on other rebuilds (a filter change keeps the scroll position).
+function markCurrentPreview(reveal = false, behavior = "smooth") {
+  const name = action?.getClip().name;
+  let cur = null;
+  for (const t of previewTiles) {
+    const on = t.kind === "clip" ? t.clip.name === name : cafe?.it.id === t.it.id;
+    t.el.setAttribute("aria-current", String(on));
+    if (on) cur = t;
+  }
+  if (!reveal || !cur || !previewsOpen()) return;
+  const list = $("previews-list"), lr = list.getBoundingClientRect(), r = cur.el.getBoundingClientRect();
+  if (r.top >= lr.top && r.bottom <= lr.bottom) return; // already in view
+  // centre it in the list (only the list scrolls, never the page)
+  list.scrollTo({ top: list.scrollTop + (r.top - lr.top) - (lr.height - r.height) / 2, behavior });
+}
+
+// Build an interaction for previewing: the same parts loadCafe builds (the student's part spliced onto whoever
+// drives the motion, the furniture's animation, the other students), added to the scene but hidden. Nothing
+// global changes; enterPreviewInteraction makes it the current interaction only while its tile is drawn.
+async function buildPreviewInteraction(it) {
+  const host = driver(), file = host.entry.file;
+  const mainSlot = it.studentSlots.find((sl) => sl.studentGlb === file);
+  if (!mainSlot) throw new Error("not this student's interaction");
+  const motions = async (slot) => (slot.motionGlb ? (await new GLTFLoader().parseAsync(await fetchAsset(slot.motionGlb), "")).animations : null);
+  const clipName = `preview: ${it.id}`;
+  let furn = null;
+  const others = [];
+  try {
+    const mainAnims = (await motions(mainSlot)) ?? [...host.clips];
+    if (it.furnitureGlb) furn = furniturePuppet(await new GLTFLoader().parseAsync(await fetchAsset(it.furnitureGlb), ""), it.furnitureId);
+    for (const slot of it.studentSlots) {
+      if (slot === mainSlot || !byFile.get(slot.studentGlb)) continue;
+      others.push(await buildOther(it, clipName, slot, await motions(slot)));
+    }
+    const clip = new THREE.AnimationClip(clipName, it.duration,
+      [...toTracks(spliceTracks(mainAnims, mainSlot.segments, fitsUnder(host.root))), ...(it.kind === "victory" || it.kind === "field" ? [] : mouthTracks(host, mainSlot))]);
+    let furnRun = null;
+    if (furn) {
+      const acc = new Map(), fits = fitsUnder(furn.root);
+      for (const tr of it.furnitureTracks) spliceTracks(furn.clips, tr.segments, fits, acc);
+      const a = furn.mixer.clipAction(new THREE.AnimationClip(it.furnitureId, it.duration, toTracks(acc)));
+      a.setLoop(THREE.LoopRepeat, Infinity);
+      a.play();
+      scene.add(furn.root);
+      furnRun = { p: furn, action: a };
+    }
+    others.forEach(attachOther);
+    const pc = { it, host, clipName, clip, mainSlot, furn: furnRun, others, lookStale: true };
+    pc.roots = [furnRun?.p.root, ...others.flatMap(otherPuppets).map((p) => p.root)].filter(Boolean);
+    for (const r of pc.roots) r.visible = false;
+    return pc;
+  } catch (e) {
+    if (furn) disposePuppet(furn);
+    others.forEach(disposeOther);
+    throw e;
+  }
+}
+// Make pc the current interaction (its parts shown, the student at its slot); returns the undo.
+function enterPreviewInteraction(pc) {
+  const saved = cafe;
+  cafe = pc;
+  for (const r of pc.roots) r.visible = true;
+  if (pc.furn) pc.furn.p.root.visible = !["nofurn", "none"].includes($("props").value);
+  placeMain(pc.mainSlot.anchor?.position, pc.mainSlot.anchor?.yaw);
+  if (pc.lookStale) { applyLook(); pc.lookStale = false; } // shader / outlines / halo on its parts
+  return () => {
+    for (const r of pc.roots) r.visible = false;
+    placeMain(null);
+    cafe = saved;
+  };
+}
+function disposePreviewInteractions() {
+  for (const pc of previewInteractions.values()) {
+    if (!pc.it) continue; // still loading (it's dropped when it finishes) or failed
+    if (pc.furn) disposePuppet(pc.furn.p);
+    pc.others.forEach(disposeOther);
+  }
+  previewInteractions.clear();
+}
+// Load one interaction at a time, for a tile in view; its tile is redrawn when it's ready.
+let previewLoading = false;
+function loadPreviewInteraction(tile) {
+  if (previewLoading || previewInteractions.has(tile.it.id)) return;
+  previewLoading = true;
+  const key = previewFramingKey, id = tile.it.id;
+  previewInteractions.set(id, { loading: true });
+  tile.status.textContent = "Loading…";
+  buildPreviewInteraction(tile.it).then((pc) => {
+    if (key !== previewFramingKey || previewInteractions.get(id)?.loading !== true) {
+      // the model or motion changed meanwhile
+      if (pc.furn) disposePuppet(pc.furn.p);
+      pc.others.forEach(disposeOther);
+      return;
+    }
+    previewInteractions.set(id, pc);
+    for (const t of previewTiles) if (t.kind === "it" && t.it.id === id) { t.status.textContent = ""; t.drawnAt = -Infinity; }
+  }, (e) => {
+    console.warn(`[previews] ${id}: ${e.message}`);
+    if (key === previewFramingKey) previewInteractions.set(id, { error: true });
+    for (const t of previewTiles) if (t.kind === "it" && t.it.id === id) t.status.textContent = "Couldn't load";
+  }).finally(() => { previewLoading = false; });
+}
+// While an interaction is open in the main view, tiles are drawn without it: its parts are hidden and the student
+// is back at the origin for the tiles, then everything is put back for the main view.
+function suspendCafe() {
+  if (!cafe) return null;
+  const roots = cafeLook().puppets.map((p) => p.root);
+  const s = { cafe, roots, visible: roots.map((r) => r.visible), pos: model.root.position.toArray(), yaw: model.root.rotation.y };
+  for (const r of roots) r.visible = false;
+  placeMain(null);
+  cafe = null;
+  return s;
+}
+function resumeCafe(s) {
+  if (!s) return;
+  cafe = s.cafe;
+  s.roots.forEach((r, i) => { r.visible = s.visible[i]; });
+  placeMain(s.pos, s.yaw);
+}
+// Pose a tile (a clip, or a built interaction) at time t; returns the undo (then step(0) re-poses the main view).
+function poseTile(tile, t) {
+  if (tile.kind === "clip") return posePreview(tile.clip, t);
+  const pc = previewInteractions.get(tile.it.id);
+  const leave = enterPreviewInteraction(pc);
+  const restore = posePreview(pc.clip, t);
+  return () => { restore(); leave(); };
+}
+const tileDuration = (tile) => (tile.kind === "clip" ? tile.clip.duration : tile.it.duration) || 0;
+
+// Pose everything (model, motion donor, borrowed props, mouths) as clip at time t; returns a function that puts
+// the main animation back (call step(0) afterwards to re-pose it).
+function posePreview(clip, t) {
+  const main = action;
+  const saved = main && { time: main.time, enabled: main.enabled, paused: main.paused };
+  const tileAction = driver().mixer.clipAction(clip);
+  if (tileAction !== main) {
+    if (main) main.enabled = false;
+    tileAction.setLoop(THREE.LoopRepeat, Infinity);
+    tileAction.play();
+    tileAction.setEffectiveWeight(1);
+  }
+  tileAction.enabled = true;
+  tileAction.paused = false;
+  tileAction.time = t;
+  action = tileAction;
+  step(0);
+  return () => {
+    if (tileAction !== main) tileAction.enabled = false;
+    action = main;
+    if (main) Object.assign(main, saved);
+  };
+}
+// Front view framing a tile's whole motion (sampled at a few points), like Reset camera's straight-on view.
+function previewFramingFor(tile) {
+  let f = previewFraming.get(tile.key);
+  if (f) return f;
+  // the student only, like Reset camera: props are left out (some clips park a hidden weapon tens of metres
+  // away, e.g. Hoshino's Victory clips)
+  const box = new THREE.Box3(), dur = tileDuration(tile), v = new THREE.Vector3();
+  const shown = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
+  for (const s of dur > 0 ? [0, 0.2, 0.4, 0.6, 0.8, 0.97] : [0]) {
+    const restore = poseTile(tile, dur * s);
+    // interactions: the other students and furniture too
+    const puppets = [model, ...(swap ? [swap.donor] : []), ...cafeLook().puppets];
+    const props = new Set(puppets.flatMap((p) => p.props ?? []));
+    const body = (o) => o.isMesh && !o.userData.isOutline && !props.has(o) && o.layers.test(camera.layers)
+      && !(o.morphTargetInfluences?.length === 1 && o.morphTargetInfluences[0] > 0.999) && shown(o);
+    for (const root of [model.root, ...cafeLook().puppets.map((p) => p.root)]) root.traverse((o) => {
+      if (!body(o)) return;
+      const pos = o.geometry.attributes.position, stride = Math.max(1, Math.floor(pos.count / 800));
+      for (let i = 0; i < pos.count; i += stride) {
+        v.fromBufferAttribute(pos, i);
+        if (o.isSkinnedMesh) o.applyBoneTransform(i, v);
+        box.expandByPoint(v.applyMatrix4(o.matrixWorld));
+      }
+    });
+    restore();
+  }
+  if (box.isEmpty()) box.setFromObject(model.root);
+  const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
+  const tan = Math.tan(THREE.MathUtils.degToRad(previewCam.fov / 2));
+  const dist = (Math.max(size.y, size.x, 0.1) / 2 / tan) * 1.12 + size.z / 2;
+  f = { center, dist };
+  previewFraming.set(tile.key, f);
+  return f;
+}
+function freshSkeletons() {
+  const done = new Set();
+  for (const p of [model, ...(swap ? [swap.donor] : []), ...cafeLook().puppets]) {
+    p.root.traverse((o) => {
+      if (o.isSkinnedMesh && !done.has(o.skeleton)) { o.skeleton.update(); done.add(o.skeleton); }
+    });
+  }
+}
+// Draw the panel's tiles: called every frame before the main view is drawn; leaves the main pose as it found it.
+// Each tile has its own small 2D canvas inside the panel, so tiles scroll with the panel natively (on phones the
+// browser scrolls it without waiting for the page). A tile is rendered by the main renderer into a scratch corner
+// of the main canvas that the (solid) panel covers, then copied into the tile's canvas. Scrolling draws nothing.
+function drawPreviews(now) {
+  if (!previewsOpen() || exporting || document.hidden) return;
+  if (previewsDirty) { for (const t of previewTiles) t.drawnAt = -Infinity; previewsDirty = false; } // redraw them all
+  if (!model || !previewTiles.length) return;
+  const lr = $("previews-list").getBoundingClientRect();
+  const visible = previewTiles.filter((t) => {
+    const r = t.view.getBoundingClientRect();
+    return r.bottom > lr.top && r.top < lr.bottom && r.width > 0;
+  });
+  perf.inView = visible.length; // every tile in view animates; the frame budget below keeps the main view smooth
+  // interactions in view that aren't built yet: start loading one; they're drawn once ready
+  const ready = (t) => t.kind === "clip" || previewInteractions.get(t.it.id)?.it;
+  const waiting = visible.find((t) => !ready(t) && !previewInteractions.has(t.it.id));
+  if (waiting) loadPreviewInteraction(waiting);
+  // never-drawn tiles first (just scrolled into view), then the most overdue
+  const due = visible.filter((t) => ready(t) && (t.drawnAt === -Infinity || now - t.drawnAt >= 1000 / PREVIEW_FPS))
+    .sort((a, b) => a.drawnAt - b.drawnAt);
+  if (!due.length) return;
+  const cr = canvas.getBoundingClientRect(), pr = $("previews").getBoundingClientRect();
+  const savedRes = outlineUniforms.uRes.value.clone(), savedWidth = outlineUniforms.uWidth.value;
+  const savedGround = ground.visible, savedShadowUpdate = renderer.shadowMap.autoUpdate;
+  ground.visible = false;                // no ground shadow in the tiles,
+  renderer.shadowMap.autoUpdate = false; // and no shadow pass per tile
+  const speed = Number($("speed").value) || 1, px = renderer.getPixelRatio();
+  renderer.setScissorTest(true);
+  const start = performance.now();
+  const real = suspendCafe();
+  let drawn = 0;
+  for (const t of due) {
+    if (drawn && performance.now() - start > PREVIEW_BUDGET_MS) break; // the rest next frame
+    const vr = t.view.getBoundingClientRect(), w = vr.width, h = vr.height;
+    const cw = Math.max(1, Math.round(w * px)), ch = Math.max(1, Math.round(h * px));
+    if (t.canvas.width !== cw || t.canvas.height !== ch) { t.canvas.width = cw; t.canvas.height = ch; }
+    const dur = tileDuration(t);
+    const time = dur > 0 ? (((now - previewStart) / 1000) * speed) % dur : 0;
+    const f = previewFramingFor(t);
+    const restore = poseTile(t, time);
+    // scratch box: the panel's top-left corner of the main canvas (canvas px from the bottom for the viewport)
+    const x = pr.left - cr.left, top = pr.top - cr.top, y = cr.height - top - h;
+    renderer.setViewport(x, y, w, h);
+    renderer.setScissor(x, y, w, h);
+    previewCam.aspect = w / Math.max(1, h);
+    previewCam.near = f.dist / 100;
+    previewCam.far = f.dist * 20;
+    previewCam.position.set(f.center.x, f.center.y + f.dist * 0.04, f.center.z + f.dist);
+    previewCam.lookAt(f.center);
+    previewCam.updateProjectionMatrix();
+    outlineUniforms.uRes.value.set(w * px, h * px);
+    outlineUniforms.uWidth.value = savedWidth * 0.75;
+    // three.js refreshes a skeleton's bone matrices at most once per render frame it counts, and the main
+    // view's render (with its shadow pass) can leave them marked fresh with the main pose: without this the
+    // first tile drawn after it showed the main animation. Refresh them for this tile's pose.
+    freshSkeletons();
+    withSelectedMouth(() => renderer.render(scene, previewCam));
+    t.ctx.drawImage(canvas, x * px, top * px, w * px, h * px, 0, 0, cw, ch);
+    restore();
+    t.drawnAt = now;
+    drawn++;
+    if (perf.on) perf.tiles.push({ now, v: 1 });
+  }
+  resumeCafe(real);
+  outlineUniforms.uRes.value.copy(savedRes);
+  outlineUniforms.uWidth.value = savedWidth;
+  ground.visible = savedGround;
+  renderer.shadowMap.autoUpdate = savedShadowUpdate;
+  renderer.setScissorTest(false);
+  step(0); // the main pose back
+  freshSkeletons(); // and its bone matrices, for the main view's render right after
+}
+
+// ---------- performance overlay (D) ----------
+// Frame rate and where the time goes over the last second: the main view (posing + drawing it) and the previews
+// panel (posing + drawing tiles). Times are CPU time on this thread; GPU work they queue isn't included, but
+// shows up as a lower frame rate.
+const PERF_KEY = "ba-viewer-perf";
+const perf = { on: false, frames: [], main: [], previews: [], tiles: [], inView: 0, shown: 0, calls: 0, triangles: 0 };
+// Off by default; D turns it on or off, and that's remembered.
+function togglePerf(on = !perf.on) {
+  perf.on = on;
+  $("perf").classList.toggle("hidden", !on);
+  try { on ? localStorage.setItem(PERF_KEY, "1") : localStorage.removeItem(PERF_KEY); } catch {}
+}
+let perfSaved = null;
+try { perfSaved = localStorage.getItem(PERF_KEY); } catch {}
+togglePerf(perfSaved === "1");
+// no D key on phones: tapping the time readout toggles it too (it isn't otherwise interactive)
+$("time").addEventListener("click", () => togglePerf());
+const lastSecond = (arr, now) => { while (arr.length && now - arr[0].now > 1000) arr.shift(); return arr; };
+function perfFrame(now, mainMs, previewsMs) {
+  if (!perf.on) return;
+  perf.frames.push({ now, v: 0 });
+  perf.main.push({ now, v: mainMs });
+  perf.previews.push({ now, v: previewsMs });
+  for (const a of [perf.frames, perf.main, perf.previews, perf.tiles]) lastSecond(a, now);
+  if (now - perf.shown < 250) return; // refresh the text 4 times a second
+  perf.shown = now;
+  const f = perf.frames, n = f.length;
+  const gaps = f.slice(1).map((x, i) => x.now - f[i].now);
+  const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+  const ms = (a) => avg(a.map((x) => x.v)).toFixed(1);
+  const fps = n > 1 ? ((n - 1) * 1000) / Math.max(1, f[n - 1].now - f[0].now) : 0;
+  const lines = [
+    `${fps.toFixed(0).padStart(3)} fps   frame ${avg(gaps).toFixed(1)} ms, slowest ${Math.max(0, ...gaps).toFixed(1)} ms`,
+    `main      ${ms(perf.main)} ms/frame   ${perf.calls} draws, ${(perf.triangles / 1000).toFixed(0)}k tris`,
+  ];
+  if (previewsOpen()) lines.push(`previews  ${ms(perf.previews)} ms/frame   ${perf.tiles.length} tiles/s   ${perf.inView} in view`);
+  $("perf").textContent = lines.join("\n");
+}
+
 // ---------- render loop ----------
 const clock = new THREE.Clock();
 let uiTick = 0;
 renderer.setAnimationLoop(() => {
   if (exporting) return;
   const dt = clock.getDelta();
+  const t0 = performance.now();
   if (model) {
     if (playing && !scrubbing) step(dt * Number($("speed").value));
     if (action && ++uiTick % 4 === 0) {
@@ -3087,7 +3548,23 @@ renderer.setAnimationLoop(() => {
     }
   }
   controls.update();
-  withSelectedMouth(() => renderer.render(scene, camera));
+  const t1 = performance.now();
+  drawPreviews(t1); // poses tiles in turn, then restores the main pose
+  const t2 = performance.now();
+  // the main view: the stage left of the previews panel (all of it when the panel is closed); on narrow screens an
+  // open panel covers the stage, so the main view isn't drawn under it
+  if (!(previewsOpen() && narrowStage())) {
+    const { w, h } = mainSize();
+    renderer.setScissorTest(true);
+    renderer.setViewport(0, 0, w, h);
+    renderer.setScissor(0, 0, w, h);
+    withSelectedMouth(() => renderer.render(scene, camera));
+    renderer.setScissorTest(false);
+    perf.calls = renderer.info.render.calls;
+    perf.triangles = renderer.info.render.triangles;
+  }
+  const t3 = performance.now();
+  perfFrame(t3, t1 - t0 + (t3 - t2), t2 - t1);
 });
 
 await refreshCacheState();
