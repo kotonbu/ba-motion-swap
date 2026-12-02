@@ -530,6 +530,13 @@ function makePuppet(gltf, entry) {
     const faceDetail = src.alphaTest > 0 || src.transparent || /eye|mouth|brow|halo/i.test(src.name + " " + o.name);
     if (!faceDetail) p.outlines.push(addOutline(o, src, mxPart));
   }
+  // A model made of nothing but "props" (Rio's Bot's one mesh, UnderCover_InteractionObject_RiosBot; the Genbu Store
+  // and Genryumon mobs, whose bodies are named Cook_GenbuStore_AR etc.): its biggest mesh is the character itself.
+  // Keep that in framing and don't hide it with Props: None or in a motion swap; its weapons stay props.
+  if (p.props.length && meshes.every((o) => p.props.includes(o) || MOUTH.test(o.name) || underHalo(o) || o.userData.isOutline)) {
+    const body = p.props.reduce((a, b) => (b.geometry.attributes.position.count > a.geometry.attributes.position.count ? b : a));
+    p.props.splice(p.props.indexOf(body), 1);
+  }
   // Several mouth sets: each belongs to the body skinned to the same skeleton. The set on the shown body is the
   // main one (mouth menu, motion swap); the others follow the animation too and are hidden with their body.
   p.mouthExtras = [];
