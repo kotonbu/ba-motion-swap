@@ -1910,26 +1910,189 @@ function step(dt) {
   if (swap) { swap.donor.root.updateMatrixWorld(true); hideCollapsedOutlines(swap.donor); }
 }
 
-// Bounding box of everything currently shown (model, borrowed props/halo), using posed vertices.
-function shownBox(box = new THREE.Box3()) {
+// Posed vertices (world space) of everything currently shown (model, borrowed props/halo), a sample of each mesh.
+// withScene: also the other students and furniture of an interaction
+function forShownPoints(fn, perMesh = 1500, withScene = false) {
   const v = new THREE.Vector3();
   const shown = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
-  const roots = [model.root, ...(swap ? [swap.donor.root] : [])];
+  const roots = [model.root, ...(swap ? [swap.donor.root] : []), ...(withScene ? cafeLook().puppets.map((p) => p.root) : [])];
   for (const root of roots) {
     root.updateMatrixWorld(true);
     root.traverse((o) => {
       if (!o.isMesh || o.userData.isOutline || !o.layers.test(camera.layers) || !shown(o)) return;
       if (o.morphTargetInfluences?.length === 1 && o.morphTargetInfluences[0] > 0.999) return; // collapsed mouth
       const pos = o.geometry.attributes.position;
-      const stride = Math.max(1, Math.floor(pos.count / 1500));
+      const stride = Math.max(1, Math.floor(pos.count / perMesh));
       for (let i = 0; i < pos.count; i += stride) {
         v.fromBufferAttribute(pos, i);
         if (o.isSkinnedMesh) o.applyBoneTransform(i, v);
-        box.expandByPoint(v.applyMatrix4(o.matrixWorld));
+        fn(v.applyMatrix4(o.matrixWorld));
       }
     });
   }
+}
+// Bounding box of everything currently shown.
+function shownBox(box = new THREE.Box3()) {
+  forShownPoints((p) => box.expandByPoint(p));
   return box;
+}
+
+// ---------- export: crop to the model ----------
+// The "Model" aspect: the image is exactly the model's outline as the camera sees it (over every exported
+// frame), plus its outline and padding. The camera keeps its angle; a view offset crops its projection to that
+// window. Measuring every vertex of every frame would be slow, so: a sample of frames and vertices aims the
+// camera; every frame (up to CROP_FRAMES) with a sample of vertices finds the frames that reach furthest out
+// on each side; and only those frames are measured with every vertex.
+const CROP_SAMPLES = 60, CROP_FRAMES = 480;
+const spread = (times, n) => (times.length ? times.filter((_, i) => i % Math.max(1, Math.ceil(times.length / n)) === 0) : [null]);
+// Calls fn with the shown vertices at each of the given clip times (null: as posed now), and where they cast a
+// shadow on the ground; onFrame(t) runs before each time's vertices.
+function forCropPoints(picks, shadow, perMesh, fn, onFrame) {
+  const sunDir = sun.position.clone().sub(sun.target.position).normalize();
+  const groundY = ground.position.y, q = new THREE.Vector3();
+  const add = (p) => {
+    fn(p);
+    if (shadow && sunDir.y > 0.05) fn(q.copy(p).addScaledVector(sunDir, -(p.y - groundY) / sunDir.y));
+  };
+  for (const t of picks) {
+    if (t != null && action) { action.paused = false; action.enabled = true; action.time = t; }
+    step(0);
+    onFrame?.(t);
+    withSelectedMouth(() => forShownPoints(add, perMesh, true));
+  }
+}
+// The crop for the current view: camera placement plus the window in that square frame's NDC.
+let cropCache = null;
+function cropFor(times, padding, shadow) {
+  const key = JSON.stringify([current?.name, motionSrc?.name, action?.getClip().name, times.length, times[0], times.at(-1),
+    shadow, camera.matrixWorld.elements, outlineUniforms.uWidth.value, outlineUniforms.uRes.value.y, $("outline").checked, $("shader").value]);
+  if (cropCache?.key !== key) cropCache = { key, ...measureCrop(times, shadow) };
+  return cropWindowFor(cropCache, padding);
+}
+// the slow part, independent of padding: aim the camera and measure the window the model covers
+function measureCrop(times, shadow) {
+  const savedTime = action?.time;
+  const cam = camera.clone();
+  cam.clearViewOffset();
+  cam.aspect = 1;
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld(true);
+  const right = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3();
+  cam.matrixWorld.extractBasis(right, up, fwd);
+  fwd.negate(); // camera looks down -Z
+  const pts = [];
+  forCropPoints(spread(times, CROP_SAMPLES), shadow, 1500, (p) => pts.push(p.clone()));
+  const center = new THREE.Box3().setFromPoints(pts).getCenter(new THREE.Vector3());
+  const tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), r = new THREE.Vector3();
+  let d = 0;
+  for (const p of pts) {
+    r.copy(p).sub(center);
+    d = Math.max(d, Math.max(Math.abs(r.dot(up)), Math.abs(r.dot(right))) / tan - r.dot(fwd));
+  }
+  d = d * 1.25 + 1e-3; // room for vertices the light pass skipped
+  cam.position.copy(center).addScaledVector(fwd, -d);
+  cam.near = Math.max(0.001, d / 100);
+  cam.far = d * 50;
+  cam.updateMatrixWorld(true);
+  cam.updateProjectionMatrix();
+  const ndc = new THREE.Box3(), q = new THREE.Vector3();
+  // every frame, a sample of vertices: keep the two frames reaching furthest on each side
+  const frames = [];
+  let cur = null;
+  forCropPoints(spread(times, CROP_FRAMES), shadow, 300, (p) => { q.copy(p).project(cam); ndc.expandByPoint(q); cur.box.expandByPoint(q); },
+    (t) => frames.push((cur = { t, box: new THREE.Box3() })));
+  const extremes = new Set();
+  for (const [k, sign] of [["x", -1], ["x", 1], ["y", -1], ["y", 1]]) {
+    const edge = (f) => (sign < 0 ? -f.box.min[k] : f.box.max[k]);
+    for (const f of [...frames].sort((a, b) => edge(b) - edge(a)).slice(0, 2)) extremes.add(f.t);
+  }
+  // those frames, every vertex
+  forCropPoints([...extremes], shadow, Infinity, (p) => ndc.expandByPoint(q.copy(p).project(cam)));
+  if (action && savedTime != null) action.time = savedTime;
+  step(0);
+  return { ndc, d, tan, cam: { position: cam.position.clone(), near: cam.near, far: cam.far } };
+}
+// the MX outline pushes each part out by at most uOutlineWidth * uOutlineScale * 0.1 * uModelScale (world units)
+function mxOutlineWorld() {
+  let w = 0;
+  for (const l of [...model.outlines, ...(swap ? swap.donor.outlines : []), ...cafeLook().outlines]) {
+    const u = l.userData.mxMat?.uniforms;
+    if (u?.uOutlineWidth) w = Math.max(w, u.uOutlineWidth.value * u.uOutlineScale.value * 0.1 * Math.max(0.01, mxSharedUniforms.uModelScale.value));
+  }
+  return w;
+}
+function cropWindowFor(c0, padding) {
+  const { ndc, d, tan } = c0;
+  // outlines are drawn uWidth px outside the vertices (uWidth scales with the image height), plus a pixel of
+  // anti-aliasing; as a share of the image height that's f, the same NDC margin on every side
+  const lines = $("outline").checked;
+  const mx = $("shader").value === "mx";
+  const f = (lines && !mx ? outlineUniforms.uWidth.value / Math.max(1, outlineUniforms.uRes.value.y) : 0) + 0.004;
+  const size = ndc.getSize(new THREE.Vector3()), c = ndc.getCenter(new THREE.Vector3());
+  const hy = size.y / (1 - 2 * f);
+  let m = (hy - size.y) / 2;
+  if (lines && mx) m += (mxOutlineWorld() / (d * tan)) * 1.2; // NDC spans 2 over the frame height 2 * d * tan at distance d
+  const grow = 1 / Math.max(0.05, 1 - padding);
+  const sx = ((size.x + 2 * m) * grow) / 2, sy = (hy * grow) / 2;
+  return { win: { x0: c.x - sx, x1: c.x + sx, y0: c.y - sy, y1: c.y + sy }, cam: c0.cam,
+    aspect: Math.max(0.1, Math.min(10, sx / Math.max(1e-6, sy))) };
+}
+
+// "What's in view": the camera stays exactly as on screen and the image is the part of the model visible
+// there (over every exported frame), so a close-up of the head exports just the head. Windows are in the
+// screen camera's NDC; the visible part is the canvas above the controls panel.
+function visibleNdc() {
+  const h = Math.max(1, $("stage").clientHeight);
+  const ph = $("controls").offsetHeight ? $("controls").offsetHeight + 12 : 0;
+  return { x0: -1, x1: 1, y0: 1 - (2 * Math.max(1, h - ph)) / h, y1: 1 };
+}
+let viewCropCache = null;
+function viewCropFor(times, padding, shadow) {
+  const key = JSON.stringify([current?.name, motionSrc?.name, action?.getClip().name, times.length, times[0], times.at(-1),
+    shadow, camera.matrixWorld.elements, camera.projectionMatrix.elements, visibleNdc()]);
+  if (viewCropCache?.key !== key) {
+    const savedTime = action?.time;
+    camera.updateMatrixWorld(true);
+    const vis = visibleNdc(), ndc = new THREE.Box3(), q = new THREE.Vector3(), vz = new THREE.Vector3();
+    const frames = [];
+    let cur = null;
+    const take = (box) => (p) => {
+      if (vz.copy(p).applyMatrix4(camera.matrixWorldInverse).z > -camera.near) return; // behind the camera
+      q.copy(p).project(camera);
+      if (q.x < vis.x0 || q.x > vis.x1 || q.y < vis.y0 || q.y > vis.y1) return; // off screen
+      ndc.expandByPoint(q);
+      box?.expandByPoint(q);
+    };
+    forCropPoints(spread(times, CROP_FRAMES), shadow, 300, (p) => take(cur.box)(p), (t) => frames.push((cur = { t, box: new THREE.Box3() })));
+    const extremes = new Set();
+    for (const [k, sign] of [["x", -1], ["x", 1], ["y", -1], ["y", 1]]) {
+      const edge = (f) => (f.box.isEmpty() ? -Infinity : sign < 0 ? -f.box.min[k] : f.box.max[k]);
+      for (const f of [...frames].sort((a, b) => edge(b) - edge(a)).slice(0, 2)) extremes.add(f.t);
+    }
+    forCropPoints([...extremes], shadow, Infinity, take(null));
+    if (action && savedTime != null) action.time = savedTime;
+    step(0);
+    viewCropCache = { key, ndc, vis };
+  }
+  const { ndc, vis } = viewCropCache;
+  const w = Math.max(1, $("stage").clientWidth), h = Math.max(1, $("stage").clientHeight);
+  let win;
+  if (ndc.isEmpty()) win = { ...vis }; // nothing of the model in view: the whole visible area
+  else {
+    // outline (screen px) and anti-aliasing margin, then padding; never past the edges of the view
+    const lines = $("outline").checked, mx = $("shader").value === "mx";
+    const px = (lines && !mx ? outlineUniforms.uWidth.value / renderer.getPixelRatio() : 0) + 1.5;
+    // MX outlines are a world-space width: in NDC, about w / (distance * tan(fov / 2)) at the model
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.zoom;
+    const mxNdc = lines && mx ? (mxOutlineWorld() / (camera.position.distanceTo(controls.target) * tan)) * 1.2 : 0;
+    const mx0 = (2 * px) / w + mxNdc * (h / w), my0 = (2 * px) / h + mxNdc;
+    const c = ndc.getCenter(new THREE.Vector3()), sz = ndc.getSize(new THREE.Vector3());
+    const grow = 1 / Math.max(0.05, 1 - padding);
+    const hx = ((sz.x / 2 + mx0) * grow), hy = ((sz.y / 2 + my0) * grow);
+    win = { x0: Math.max(vis.x0, c.x - hx), x1: Math.min(vis.x1, c.x + hx), y0: Math.max(vis.y0, c.y - hy), y1: Math.min(vis.y1, c.y + hy) };
+  }
+  const aspect = ((win.x1 - win.x0) * w) / Math.max(1e-6, (win.y1 - win.y0) * h);
+  return { win, aspect: Math.max(0.1, Math.min(10, aspect)) };
 }
 
 // Keep the camera's viewing angle, but centre on the model and move in/out so that its bounds over the
@@ -2175,7 +2338,12 @@ const exportRenderer = {
       base: `${title(current) ?? "model"}${motion}${clip ? " - " + clip.name : ""}`,
     };
   },
-  begin({ width, height, transparent, shadow, fit = false, padding = 0.08, times = [] }) {
+  // width / height for the "Model" aspect
+  cropAspect({ times = [], padding = 0.08, shadow = true, crop = "model" }) {
+    if (!model) return 1;
+    return (crop === "view" ? viewCropFor(times, padding, shadow) : cropFor(times, padding, shadow)).aspect;
+  },
+  begin({ width, height, transparent, shadow, fit = false, crop = false, padding = 0.08, times = [] }) {
     exporting = true;
     const saved = {
       playing, time: action?.time, background: scene.background, ground: ground.visible,
@@ -2190,10 +2358,29 @@ const exportRenderer = {
     cam.clearViewOffset();
     cam.aspect = width / height;
     cam.updateProjectionMatrix();
-    if (fit) fitCamera(cam, times, padding);
+    let lineScale = height / Math.max(1, saved.uRes.y); // outline px: same share of the image height as on screen
+    if (crop === "view") {
+      // the screen camera as it is, its view offset narrowed to the window: full frame = the canvas, scaled
+      const { win } = viewCropFor(times, padding, shadow);
+      const sw = Math.max(1, $("stage").clientWidth), sh = Math.max(1, $("stage").clientHeight), v = camera.view;
+      const k = height / (((win.y1 - win.y0) / 2) * sh);
+      cam.aspect = camera.aspect;
+      cam.setViewOffset(v.fullWidth * k, v.fullHeight * k, (v.offsetX + ((win.x0 + 1) / 2) * sw) * k, (v.offsetY + ((1 - win.y1) / 2) * sh) * k, width, height);
+      cam.updateProjectionMatrix();
+      lineScale = k / renderer.getPixelRatio(); // keep outlines as thick, relative to the model, as on screen
+    } else if (crop) {
+      // square frustum aimed at the model; the view offset renders just the model's window of it
+      const { win, cam: at } = cropFor(times, padding, shadow);
+      cam.aspect = 1;
+      cam.position.copy(at.position); cam.near = at.near; cam.far = at.far;
+      cam.updateMatrixWorld(true);
+      const full = height / ((win.y1 - win.y0) / 2);
+      cam.setViewOffset(full, full, ((win.x0 + 1) / 2) * full, ((1 - win.y1) / 2) * full, width, height);
+      cam.updateProjectionMatrix();
+    } else if (fit) fitCamera(cam, times, padding);
     // keep outlines the same thickness relative to the image as on screen
     outlineUniforms.uRes.value.set(width, height);
-    outlineUniforms.uWidth.value = saved.uWidth * (height / Math.max(1, saved.uRes.y));
+    outlineUniforms.uWidth.value = saved.uWidth * lineScale;
     if (transparent) { scene.background = null; renderer.setClearColor(0x000000, 0); }
     ground.visible = shadow;
     this.state = { saved, rt, cam, width, height, transparent, buf: new Uint8Array(width * height * 4) };

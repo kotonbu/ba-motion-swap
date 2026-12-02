@@ -12,13 +12,14 @@ const FORMATS = [
   { id: "webm", label: "WebM", sub: "Video", anim: true, ext: "webm" },
 ];
 const SIZES = [512, 768, 1024, 1440, 1920, 2560, 3840];
-const ASPECTS = [["viewport", "Viewport"], ["1:1", "1:1"], ["4:5", "4:5"], ["9:16", "9:16"], ["16:9", "16:9"]];
+// "model": the image takes the model's own shape, cropped to it (over every exported frame) plus padding
+const ASPECTS = [["viewport", "Viewport"], ["model", "Model (crop)"], ["1:1", "1:1"], ["4:5", "4:5"], ["9:16", "9:16"], ["16:9", "16:9"]];
 const ASPECT_VALUE = { "1:1": 1, "4:5": 4 / 5, "9:16": 9 / 16, "16:9": 16 / 9 };
 const FPS = [10, 12, 15, 24, 30, 60];
 
 const DEFAULTS = {
   format: "png", sizeStill: 1920, sizeAnim: 1024, aspect: "viewport", transparent: false, shadow: true,
-  framing: "fit", padding: 8,
+  framing: "fit", padding: 8, crop: "model",
   fps: 24, quality: 80, colors: 256,
 };
 
@@ -110,13 +111,20 @@ function renderForm() {
       <label class="field">Aspect
         <select name="aspect">${ASPECTS.map(([v, l]) => `<option value="${v}" ${v === settings.aspect ? "selected" : ""}>${l}</option>`).join("")}</select>
       </label>
+      ${settings.aspect === "model" ? `
+      <label class="field">Crop to
+        <select name="crop">
+          <option value="model" ${settings.crop !== "view" ? "selected" : ""}>Whole model</option>
+          <option value="view" ${settings.crop === "view" ? "selected" : ""}>What's in view</option>
+        </select>
+      </label>` : `
       <label class="field">Framing
         <select name="framing">
           <option value="fit" ${settings.framing === "fit" ? "selected" : ""}>Fit to model</option>
           <option value="view" ${settings.framing === "view" ? "selected" : ""}>Current view</option>
         </select>
-      </label>
-      ${settings.framing === "fit" ? `
+      </label>`}
+      ${settings.framing === "fit" || settings.aspect === "model" ? `
       <label class="field">Padding
         <select name="padding">${[0, 4, 8, 15, 25].map((v) => `<option value="${v}" ${v === settings.padding ? "selected" : ""}>${v}%</option>`).join("")}</select>
       </label>` : ""}
@@ -172,6 +180,7 @@ function readForm() {
   s.shadow = f.elements.shadow.checked;
   s.framing = fd.get("framing") || s.framing;
   if (fd.has("padding")) s.padding = Number(fd.get("padding"));
+  if (fd.has("crop")) s.crop = fd.get("crop");
   if (fd.has("start")) {
     const d = lastInfo.duration;
     range.start = clamp(Number(fd.get("start")) || 0, 0, d);
@@ -182,9 +191,12 @@ function readForm() {
 }
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+const cropOptions = (s, fmt) => ({ times: fmt.anim ? frameTimes(s) : [lastInfo.time], padding: s.padding / 100, shadow: s.shadow, crop: s.crop === "view" ? "view" : "model" });
 function outputSize(s, fmt) {
   const long = fmt.anim ? s.sizeAnim : s.sizeStill;
-  const aspect = s.aspect === "viewport" ? lastInfo.viewportAspect : ASPECT_VALUE[s.aspect];
+  const aspect = s.aspect === "viewport" ? lastInfo.viewportAspect
+    : s.aspect === "model" ? renderer.cropAspect(cropOptions(s, fmt))
+    : ASPECT_VALUE[s.aspect];
   let w = aspect >= 1 ? long : Math.round(long * aspect);
   let h = aspect >= 1 ? Math.round(long / aspect) : long;
   if (fmt.id === "webm") { w -= w % 2; h -= h % 2; }
@@ -218,11 +230,13 @@ function bindForm() {
   const f = dialog.querySelector("form");
   f.addEventListener("change", (e) => {
     if (e.target.name === "format") { settings.format = e.target.value; saveSettings(settings); renderForm(); return; }
-    if (e.target.name === "framing") { readForm(); renderForm(); return; }
+    if (e.target.name === "framing" || e.target.name === "aspect") { readForm(); renderForm(); return; }
     updateSummary();
   });
   f.addEventListener("input", (e) => {
     if (e.target.name === "quality") dialog.querySelector(".q-val").textContent = e.target.value;
+    // the Model crop re-measures the clip for a new time range: wait until the field is done (its change event)
+    if (settings.aspect === "model" && (e.target.name === "start" || e.target.name === "end")) return;
     if (e.target.type !== "radio") updateSummary();
   });
   f.addEventListener("submit", (e) => { e.preventDefault(); run("save"); });
@@ -272,7 +286,7 @@ async function run(mode) {
   const fitTimes = fmt.anim ? frameTimes(s) : [lastInfo.time];
   renderer.begin({
     width: w, height: h, transparent, shadow: s.shadow,
-    fit: s.framing === "fit", padding: s.padding / 100, times: fitTimes,
+    fit: s.framing === "fit", crop: s.aspect === "model" && (s.crop === "view" ? "view" : "model"), padding: s.padding / 100, times: fitTimes,
   });
   let blob = null;
   try {
