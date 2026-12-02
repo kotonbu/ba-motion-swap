@@ -431,7 +431,12 @@ function isProp(o) {
   const mats = [o.material].flat().map((m) => m?.name ?? "").join(" ");
   if (MOUTH.test(o.name) || /halo/i.test(o.name)) return false;
   if (PROP_NAME.test(o.name) && !/body|face|hair/i.test(o.name)) return true;
-  return !BODY_NAME.test(o.name + " " + mats);
+  if (BODY_NAME.test(o.name + " " + mats)) return false;
+  // a whole character mesh named only "<Name>_Mesh" (Masked Kyogeki): the material name follows the mesh name above,
+  // so "_Mesh" isn't at the end there. Props named "..._Mesh" (Tsumugi's guitar, Iroha (Swimsuit)'s suitcase) never
+  // move with the head, so only a mesh skinned to the head counts as body.
+  if (/_mesh$/i.test(o.name) && o.isSkinnedMesh && bonesUsedBy(o).some((b) => /head$/i.test(b.name))) return false;
+  return true;
 }
 
 // Some meshes have triangles wound against their own vertex normals (e.g. much of Saori (Dress)'s skirt).
