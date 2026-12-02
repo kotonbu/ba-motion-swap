@@ -1731,12 +1731,26 @@ function syncHaloOptions() {
 }
 
 // Mouth shapes are separate quads collapsed by a morph weight: 1 = hidden, 0 = shown.
-// "Animated" leaves them to the animation; picking one shows only that shape.
-function forceMouth() {
-  const v = $("mouth").value;
-  if (!v || !model) return;
-  const list = swap?.mouths.length ? swap.mouths.map((m) => [m.code, m.mesh]) : [...model.mouths, ...model.mouthExtras];
-  for (const [code, mesh] of list) mesh.morphTargetInfluences[0] = code === v ? 0 : 1;
+// Present the selected shape without changing the pose that the animation mixer will see next.
+// A mixer may skip writing a weight if its sampled value hasn't changed.
+function withSelectedMouth(readScene) {
+  const selected = $("mouth").value;
+  if (!selected || !model) return readScene();
+  const borrowed = swap?.mouths.length;
+  const mouths = borrowed ? swap.mouths.map(({ code, mesh }) => [code, mesh]) : [...model.mouths, ...model.mouthExtras];
+  const saved = mouths.map(([, mesh]) => [mesh, mesh.morphTargetInfluences[0], mesh.visible]);
+  try {
+    for (const [code, mesh] of mouths) {
+      mesh.morphTargetInfluences[0] = code === selected ? 0 : 1;
+      if (borrowed) mesh.visible = code === selected;
+    }
+    return readScene();
+  } finally {
+    for (const [mesh, weight, visible] of saved) {
+      mesh.morphTargetInfluences[0] = weight;
+      mesh.visible = visible;
+    }
+  }
 }
 // With several mouth sets, a set is shown only while its own body is (and never during a motion swap,
 // where the borrowed mouths take over).
@@ -1789,7 +1803,6 @@ function step(dt) {
     model.mixer.update(dt);
   }
   stepCafe(dt);
-  forceMouth();
   syncMouthVisibility();
   applyOptionalProps();
   updateAlternates();
@@ -1831,7 +1844,7 @@ function fitCamera(cam, times, padding) {
   for (const t of picks) {
     if (t != null && action) { action.paused = false; action.enabled = true; action.time = t; }
     step(0);
-    shownBox(box);
+    withSelectedMouth(() => shownBox(box));
   }
   if (box.isEmpty()) return;
   const center = box.getCenter(new THREE.Vector3());
@@ -1858,6 +1871,9 @@ function fitCamera(cam, times, padding) {
 function frameModel(moveCamera = true) {
   if (!model) return;
   step(0);
+  withSelectedMouth(() => framePosedModel(moveCamera));
+}
+function framePosedModel(moveCamera) {
   model.root.updateMatrixWorld(true);
   const box = new THREE.Box3();
   const v = new THREE.Vector3();
@@ -2082,7 +2098,7 @@ const exportRenderer = {
     step(0);
     renderer.setRenderTarget(rt);
     renderer.clear();
-    renderer.render(scene, cam);
+    withSelectedMouth(() => renderer.render(scene, cam));
     renderer.readRenderTargetPixels(rt, 0, 0, w, h, buf);
     renderer.setRenderTarget(null);
     const out = new Uint8ClampedArray(w * h * 4);
@@ -2715,7 +2731,7 @@ renderer.setAnimationLoop(() => {
     }
   }
   controls.update();
-  renderer.render(scene, camera);
+  withSelectedMouth(() => renderer.render(scene, camera));
 });
 
 await refreshCacheState();
