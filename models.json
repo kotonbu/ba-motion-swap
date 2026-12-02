@@ -1,6 +1,6 @@
 {
  "repo": "kotonbu/BlueArchiveModels",
- "commit": "279a6f0ccdb11871a9d64ee4a6ba6e20818208d6",
+ "commit": "fa32a4716f11012d594f01f42d31126abb3dd683",
  "models": [
   {
    "name": "Airi",
@@ -16,8 +16,8 @@
    "base": "Airi",
    "variant": "Band",
    "file": "Airi (Band).glb",
-   "size": 9480116,
-   "sha": "42542afdb7692a6cf788a03899e1f2793e055dd6",
+   "size": 9913288,
+   "sha": "09de8e7314a8c5075e023c149c50875797f6bb11",
    "icon": 16015
   },
   {
@@ -75,12 +75,21 @@
    "icon": "npc_akemi"
   },
   {
+   "name": "Akira",
+   "base": "Akira",
+   "variant": "",
+   "file": "Akira.glb",
+   "size": 8168452,
+   "sha": "f8b957eb68c922b89cfd63d5406b3d47f55e812e",
+   "icon": "npc_akira"
+  },
+  {
    "name": "Ako",
    "base": "Ako",
    "variant": "",
    "file": "Ako.glb",
-   "size": 2006752,
-   "sha": "a0aae3bcd6e9518eb8fa5a671333e1189a843e50",
+   "size": 2309056,
+   "sha": "e534464b8c3ad723c80a6b281595ea5ddd0b973f",
    "icon": 20008
   },
   {
@@ -521,6 +530,69 @@
    "icon": 10128
   },
   {
+   "name": "Genbu Store Food Truck",
+   "base": "Genbu Store Food Truck",
+   "variant": "",
+   "file": "Genbu Store Food Truck.glb",
+   "size": 4136188,
+   "sha": "d0c364171127001f8539c8f409e8fc2c4b5932d2",
+   "icon": "npc_genbu_store_food_truck"
+  },
+  {
+   "name": "Genbu Store Mob (AR)",
+   "base": "Genbu Store Mob",
+   "variant": "AR",
+   "file": "Genbu Store Mob (AR).glb",
+   "size": 3189876,
+   "sha": "7be0d76100dc1c81d849158ace71c9cc4ccf7df4",
+   "icon": "npc_genbu_store_mob_ar"
+  },
+  {
+   "name": "Genbu Store Mob (MG)",
+   "base": "Genbu Store Mob",
+   "variant": "MG",
+   "file": "Genbu Store Mob (MG).glb",
+   "size": 2103848,
+   "sha": "f4fda4cf5f4e4f3f9c76edefa90ed4988e6e7e8d",
+   "icon": "npc_genbu_store_mob_mg"
+  },
+  {
+   "name": "Genbu Store Mob (SG)",
+   "base": "Genbu Store Mob",
+   "variant": "SG",
+   "file": "Genbu Store Mob (SG).glb",
+   "size": 1787012,
+   "sha": "d2596694868a95329c76e48e0972fb95e8873871",
+   "icon": "npc_genbu_store_mob_sg"
+  },
+  {
+   "name": "Genryumon Mob (AR)",
+   "base": "Genryumon Mob",
+   "variant": "AR",
+   "file": "Genryumon Mob (AR).glb",
+   "size": 2140852,
+   "sha": "85fe0a1734d0292855fecb0f5aaffcf25727372a",
+   "icon": "npc_genryumon_mob_ar"
+  },
+  {
+   "name": "Genryumon Mob (HG)",
+   "base": "Genryumon Mob",
+   "variant": "HG",
+   "file": "Genryumon Mob (HG).glb",
+   "size": 1587284,
+   "sha": "36b173a7f5cb21a64bec0d9bda8e2953b70d762f",
+   "icon": "npc_genryumon_mob_hg"
+  },
+  {
+   "name": "Genryumon Mob (MG)",
+   "base": "Genryumon Mob",
+   "variant": "MG",
+   "file": "Genryumon Mob (MG).glb",
+   "size": 2727872,
+   "sha": "ef80634e0320225c0dfe5f88bada020325710d39",
+   "icon": "npc_genryumon_mob_mg"
+  },
+  {
    "name": "Hanae",
    "base": "Hanae",
    "variant": "",
@@ -741,8 +813,8 @@
    "base": "Hina",
    "variant": "",
    "file": "Hina.glb",
-   "size": 6712016,
-   "sha": "c174e4e8a3507165cb3795e9273d0af8b691dc95",
+   "size": 8302876,
+   "sha": "d0dc314e9dde46c236bb566f8fc0109d7ce821f3",
    "icon": 10004
   },
   {
@@ -750,9 +822,18 @@
    "base": "Hina",
    "variant": "Dress",
    "file": "Hina (Dress).glb",
-   "size": 11640728,
-   "sha": "9e3a45e3bbc107f52322c22b1086e79734a9e61f",
+   "size": 14590252,
+   "sha": "81286563e0855052999e987b4b87911cbf9acf96",
    "icon": 10086
+  },
+  {
+   "name": "Hina (Pajama)",
+   "base": "Hina",
+   "variant": "Pajama",
+   "file": "Hina (Pajama).glb",
+   "size": 5626116,
+   "sha": "a26ff82be83d18bb3d119f5876d9b23ad3efc68f",
+   "icon": "hina_pajama"
   },
   {
    "name": "Hina (Swimsuit)",
@@ -1394,8 +1475,8 @@
    "base": "Kurumi",
    "variant": "",
    "file": "Kurumi.glb",
-   "size": 9159240,
-   "sha": "566bf343386f1a5ce71122d76609cd65ba230573",
+   "size": 11785936,
+   "sha": "18dacc1832a443c5ab71d0f98f53c1164303f503",
    "icon": 10140
   },
   {
@@ -1448,8 +1529,8 @@
    "base": "Malkuth",
    "variant": "Raid",
    "file": "Malkuth (Raid).glb",
-   "size": 13464752,
-   "sha": "1655d71a3f8cb04d76389ee3e6a50c5e97b74b1e",
+   "size": 19875596,
+   "sha": "eaff1106137f658a3fb18b067dddb3723d45fa49",
    "icon": "npc_malkuth_raid"
   },
   {
@@ -1523,6 +1604,15 @@
    "size": 2297024,
    "sha": "35f841c4cbbcd8f83a4a5e66bf33b3d2b1d684a3",
    "icon": 20004
+  },
+  {
+   "name": "Masked Kyogeki",
+   "base": "Masked Kyogeki",
+   "variant": "",
+   "file": "Masked Kyogeki.glb",
+   "size": 4467576,
+   "sha": "4d6fe5dbbf170dcb9f78c13c911360f8d758438b",
+   "icon": "npc_masked_kyogeki"
   },
   {
    "name": "Material Development Club Member",
@@ -1790,8 +1880,8 @@
    "base": "Momoi",
    "variant": "Battle",
    "file": "Momoi (Battle).glb",
-   "size": 1205444,
-   "sha": "c80b44bb8011cc38d7f5c5930d25d5a2da97347b",
+   "size": 1583680,
+   "sha": "f7b99f5b49e6cc3984e671773cef2966ee53eae9",
    "icon": 13011
   },
   {
@@ -1925,8 +2015,8 @@
    "base": "Neru",
    "variant": "School Uniform",
    "file": "Neru (School Uniform).glb",
-   "size": 11185928,
-   "sha": "b1fddc33ab048ade4bd1dac0fda7dae6e874caf1",
+   "size": 11872368,
+   "sha": "87b5493697d9a44917ca25a97df51c69a718fe2b",
    "icon": 10111
   },
   {
@@ -1934,9 +2024,18 @@
    "base": "Niko",
    "variant": "",
    "file": "Niko.glb",
-   "size": 7022848,
-   "sha": "ef9b50a915ba6df880afc831b6f36554cb3f9cee",
+   "size": 7899252,
+   "sha": "3c01f590d5889ec58d99eb75181e5662ff3ed717",
    "icon": 10139
+  },
+  {
+   "name": "Niko (Field)",
+   "base": "Niko",
+   "variant": "Field",
+   "file": "Niko (Field).glb",
+   "size": 10085972,
+   "sha": "9b94c73a0d0d6d063e9792622766cdc11b3de4ca",
+   "icon": "niko_field"
   },
   {
    "name": "Niya",
@@ -2024,8 +2123,8 @@
    "base": "Otogi",
    "variant": "",
    "file": "Otogi.glb",
-   "size": 13654796,
-   "sha": "c19c18a0f8f0d1f0436bfc17e589039704b42578",
+   "size": 16592392,
+   "sha": "535fd8e4a25888183b53d045219358a0bf78483f",
    "icon": 16020
   },
   {
@@ -2171,6 +2270,15 @@
    "icon": 10133
   },
   {
+   "name": "Rio's Bot",
+   "base": "Rio's Bot",
+   "variant": "",
+   "file": "Rio's Bot.glb",
+   "size": 1840064,
+   "sha": "2d90ea5401c54f6b7f62b15461d23237f2697b48",
+   "icon": "npc_rios_bot"
+  },
+  {
    "name": "Ritsu",
    "base": "Ritsu",
    "variant": "",
@@ -2193,8 +2301,8 @@
    "base": "Saki",
    "variant": "",
    "file": "Saki.glb",
-   "size": 3669176,
-   "sha": "553e5ef84e1b04513d04e61c2da833d1bdcebd72",
+   "size": 5702952,
+   "sha": "24c50a750b462a1c99953a6c7771ec980150a576",
    "icon": 20014
   },
   {
@@ -2310,8 +2418,8 @@
    "base": "Seia",
    "variant": "",
    "file": "Seia.glb",
-   "size": 10024732,
-   "sha": "7e7ee2ad8d87f0c61b1d7be8505b7d496d2954f1",
+   "size": 25511160,
+   "sha": "7814c2ed966c0902f14eec26b59f674dc8a6920c",
    "icon": 10110
   },
   {
@@ -2445,8 +2553,8 @@
    "base": "Shiroko＊Terror",
    "variant": "",
    "file": "Shiroko＊Terror.glb",
-   "size": 9503684,
-   "sha": "3ba0dd8fa275456d639903bbb6c965d4c87ef653",
+   "size": 10569852,
+   "sha": "e8c587653c2544063d25c4d3b671650d525ab686",
    "icon": 10100
   },
   {
@@ -2594,6 +2702,15 @@
    "size": 16495192,
    "sha": "da9b179f4b680dd127c4d8df452da850e22e3c30",
    "icon": 10062
+  },
+  {
+   "name": "Toki (Abi-Eshuh)",
+   "base": "Toki",
+   "variant": "Abi-Eshuh",
+   "file": "Toki (Abi-Eshuh).glb",
+   "size": 8430364,
+   "sha": "b21258b900801cd56b934d918a29ec38c41fbbeb",
+   "icon": "toki_abi_eshuh"
   },
   {
    "name": "Toki (Battle)",
@@ -2792,12 +2909,21 @@
    "icon": 10033
   },
   {
+   "name": "Wakamo (Hovercraft)",
+   "base": "Wakamo",
+   "variant": "Hovercraft",
+   "file": "Wakamo (Hovercraft).glb",
+   "size": 35335540,
+   "sha": "8f64115fb5c2a1e8bd431e593ac4a27babc3492a",
+   "icon": 10043
+  },
+  {
    "name": "Wakamo (Swimsuit)",
    "base": "Wakamo",
    "variant": "Swimsuit",
    "file": "Wakamo (Swimsuit).glb",
-   "size": 10320852,
-   "sha": "5fb2fff39851b48e0f31243fd94464cbcd11fdd7",
+   "size": 13908620,
+   "sha": "acfeb13bf993411e53c38c99ade8e69d943c176b",
    "icon": 10043
   },
   {
