@@ -46,13 +46,22 @@ DISPLAY = {
     "Shun (Swimsuit) (1)": {"display": "Shun (Swimsuit)", "variant": "Swimsuit"},
     "Shun (Swimsuit) (2)": {"display": "Shun (Swimsuit) (Kid)", "variant": "Swimsuit (Kid)", "icon": "Shunling (Swimsuit)"},
 }
-# Characters SchaleDB has no student icon for (bosses, NPCs, mobs): icon file saved by hand from the Blue Archive
-# wiki (https://bluearchive.fandom.com), cropped square and sized 120 px like the SchaleDB icons.
+# Characters and outfits SchaleDB has no student icon for (bosses, NPCs, mobs, unplayable outfits): icon file saved
+# by hand from the Blue Archive wiki (https://bluearchive.fandom.com), cropped square and sized 120 px like the
+# SchaleDB icons. Mobs with no wiki icon use a crop of their sprite (Genbu Store Cook, Genryumon Mafia) or
+# portrait (Masked Kyogeki: Peking Opera Club Student 2). The wiki has no image of Rio's Bot: its icon is a render
+# from this viewer (on a green background, keyed out).
 WIKI_ICONS = {
-    "Akemi": "npc_akemi", "Asuka": "npc_asuka", "Ayame": "npc_ayame", "Ayame (Corrupted)": "npc_ayame_corrupted",
-    "Hoshino (Terror)": "npc_hoshino_terror", "JTF Mob": "npc_jtf_mob", "Kai": "npc_kai", "Malkuth": "npc_malkuth",
-    "Malkuth (Raid)": "npc_malkuth_raid", "Material Development Club Member": "npc_material_dev_member",
-    "Ohr": "npc_ohr", "Suou": "npc_suou", "Trinity Mob": "npc_trinity_mob", "Yukino": "npc_yukino",
+    "Akemi": "npc_akemi", "Akira": "npc_akira", "Asuka": "npc_asuka", "Ayame": "npc_ayame",
+    "Ayame (Corrupted)": "npc_ayame_corrupted", "Genbu Store Food Truck": "npc_genbu_store_food_truck",
+    "Genbu Store Mob (AR)": "npc_genbu_store_mob_ar", "Genbu Store Mob (MG)": "npc_genbu_store_mob_mg",
+    "Genbu Store Mob (SG)": "npc_genbu_store_mob_sg", "Genryumon Mob (AR)": "npc_genryumon_mob_ar",
+    "Genryumon Mob (HG)": "npc_genryumon_mob_hg", "Genryumon Mob (MG)": "npc_genryumon_mob_mg",
+    "Hina (Pajama)": "hina_pajama", "Hoshino (Terror)": "npc_hoshino_terror", "JTF Mob": "npc_jtf_mob",
+    "Kai": "npc_kai", "Malkuth": "npc_malkuth", "Malkuth (Raid)": "npc_malkuth_raid",
+    "Masked Kyogeki": "npc_masked_kyogeki", "Material Development Club Member": "npc_material_dev_member",
+    "Niko (Field)": "niko_field", "Ohr": "npc_ohr", "Rio's Bot": "npc_rios_bot", "Suou": "npc_suou",
+    "Toki (Abi-Eshuh)": "toki_abi_eshuh", "Trinity Mob": "npc_trinity_mob", "Yukino": "npc_yukino",
 }
 # Outfits SchaleDB has no icon for, shown with another student's icon (the SchaleDB name) instead of the
 # base student's: Wakamo rides the hovercraft in her swimsuit.
