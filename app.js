@@ -940,8 +940,9 @@ const ACCESSORY_BONES = {
 };
 function splitAccessories(o, equipmentOnly = false, extra = null) {
   if (!o.isSkinnedMesh) return null;
-  // clothing can also hang off the root (dress panels, coats, scarves, shoes): never treat it as an accessory
-  const CLOTHING = /dress|coat|scarf|shoe|skirt|cloth|cape|ribbon|tail|sleeve|hair|hood|collar|tie/i;
+  // clothing can also hang off the root (dress panels, coats, scarves, shoes): never treat it as an accessory.
+  // bone_Hand_L/R_Acc_01 carry wrist wear (Seia (Swimsuit)'s sleeves, Kasumi's and Ibuki's cuffs).
+  const CLOTHING = /dress|coat|scarf|shoe|skirt|cloth|cape|ribbon|tail|sleeve|hair|hood|collar|tie|hand_[lr]_acc/i;
   // equipment worn on the body: bags/backpacks, a back rig like Arisu (Battle)'s gear (wings, cannons),
   // or Himari's wheelchair (bone_wheelchair, bone_wheel_L/R)
   const EQUIPMENT = /gearbody|backpack|bag|jetpack|wheel/i;
