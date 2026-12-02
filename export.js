@@ -1,19 +1,21 @@
 // Export dialog: PNG (still), APNG, GIF, animated WebP and WebM, rendered frame by frame off screen.
 // Loaded on demand by app.js; talks to the viewer only through the `renderer` bridge it is given.
 
+import { t, onLangChange } from "./i18n.js";
+
 const GIFENC = "https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm";
 const STORE_KEY = "ba-viewer-export";
 
 const FORMATS = [
-  { id: "png", label: "PNG", sub: "Image", anim: false, ext: "png" },
-  { id: "apng", label: "APNG", sub: "Animated", anim: true, ext: "png" },
-  { id: "gif", label: "GIF", sub: "Animated", anim: true, ext: "gif" },
-  { id: "webp", label: "WebP", sub: "Animated", anim: true, ext: "webp" },
-  { id: "webm", label: "WebM", sub: "Video", anim: true, ext: "webm" },
+  { id: "png", label: "PNG", subKey: "export.subImage", anim: false, ext: "png" },
+  { id: "apng", label: "APNG", subKey: "export.subAnimated", anim: true, ext: "png" },
+  { id: "gif", label: "GIF", subKey: "export.subAnimated", anim: true, ext: "gif" },
+  { id: "webp", label: "WebP", subKey: "export.subAnimated", anim: true, ext: "webp" },
+  { id: "webm", label: "WebM", subKey: "export.subVideo", anim: true, ext: "webm" },
 ];
 const SIZES = [512, 768, 1024, 1440, 1920, 2560, 3840];
 // "model": the image takes the model's own shape, cropped to it (over every exported frame) plus padding
-const ASPECTS = [["viewport", "Viewport"], ["model", "Model (crop)"], ["1:1", "1:1"], ["4:5", "4:5"], ["9:16", "9:16"], ["16:9", "16:9"]];
+const ASPECTS = [["viewport", "export.aspectViewport"], ["model", "export.aspectModel"], ["1:1", null], ["4:5", null], ["9:16", null], ["16:9", null]];
 const ASPECT_VALUE = { "1:1": 1, "4:5": 4 / 5, "9:16": 9 / 16, "16:9": 16 / 9 };
 const FPS = [10, 12, 15, 24, 30, 60];
 
@@ -50,9 +52,9 @@ function detectCaps() {
   return capsPromise;
 }
 const unsupportedReason = (id, caps) => ({
-  webp: !caps.webp && "This browser can't encode WebP images.",
-  apng: !caps.apng && "This browser can't compress PNG data.",
-  webm: !caps.webm && "This browser can't encode video (needs WebCodecs).",
+  webp: !caps.webp && t("export.unsupWebp"),
+  apng: !caps.apng && t("export.unsupApng"),
+  webm: !caps.webm && t("export.unsupWebm"),
 })[id] || "";
 const alphaSupport = (id, caps) => (id === "webm" ? caps.webmAlpha : true); // GIF: 1-bit
 
@@ -82,6 +84,10 @@ export async function openExport(bridge) {
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+onLangChange(() => {
+  if (dialog?.open && !abortCtl && dialog.querySelector("form")) renderForm();
+});
+
 function renderForm() {
   const fmt = FORMATS.find((f) => f.id === settings.format);
   const info = lastInfo;
@@ -90,75 +96,75 @@ function renderForm() {
   dialog.innerHTML = `
   <form method="dialog" class="export-form">
     <header class="export-head">
-      <h2 id="export-title">Export</h2>
-      <button type="button" class="icon-btn" data-act="close" aria-label="Close">✕</button>
+      <h2 id="export-title">${esc(t("export.title"))}</h2>
+      <button type="button" class="icon-btn" data-act="close" aria-label="${esc(t("common.close"))}">✕</button>
     </header>
     <p class="export-sub">${esc(info.base)}</p>
     <fieldset class="export-formats">
-      <legend class="sr-only">Format</legend>
+      <legend class="sr-only">${esc(t("export.formatLegend"))}</legend>
       ${FORMATS.map((f) => {
         const why = unsupportedReason(f.id, caps);
         return `<label class="export-format${why ? " disabled" : ""}" title="${esc(why)}">
           <input type="radio" name="format" value="${f.id}" ${f.id === fmt.id ? "checked" : ""} ${why ? "disabled" : ""}>
-          <span class="fmt-name">${f.label}</span><span class="fmt-sub">${why ? "Not supported here" : f.sub}</span>
+          <span class="fmt-name">${f.label}</span><span class="fmt-sub">${esc(why ? t("export.notSupported") : t(f.subKey))}</span>
         </label>`;
       }).join("")}
     </fieldset>
     <div class="export-grid">
-      <label class="field">Size (longest side)
+      <label class="field">${esc(t("export.size"))}
         <select name="size">${SIZES.map((v) => `<option value="${v}" ${v === settings[sizeKey] ? "selected" : ""}>${v} px</option>`).join("")}</select>
       </label>
-      <label class="field">Aspect
-        <select name="aspect">${ASPECTS.map(([v, l]) => `<option value="${v}" ${v === settings.aspect ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <label class="field">${esc(t("export.aspect"))}
+        <select name="aspect">${ASPECTS.map(([v, k]) => `<option value="${v}" ${v === settings.aspect ? "selected" : ""}>${esc(k ? t(k) : v)}</option>`).join("")}</select>
       </label>
       ${settings.aspect === "model" ? `
-      <label class="field">Crop to
+      <label class="field">${esc(t("export.cropTo"))}
         <select name="crop">
-          <option value="model" ${settings.crop !== "view" ? "selected" : ""}>Whole model</option>
-          <option value="view" ${settings.crop === "view" ? "selected" : ""}>What's in view</option>
+          <option value="model" ${settings.crop !== "view" ? "selected" : ""}>${esc(t("export.cropModel"))}</option>
+          <option value="view" ${settings.crop === "view" ? "selected" : ""}>${esc(t("export.cropView"))}</option>
         </select>
       </label>` : `
-      <label class="field">Framing
+      <label class="field">${esc(t("export.framing"))}
         <select name="framing">
-          <option value="fit" ${settings.framing === "fit" ? "selected" : ""}>Fit to model</option>
-          <option value="view" ${settings.framing === "view" ? "selected" : ""}>Current view</option>
+          <option value="fit" ${settings.framing === "fit" ? "selected" : ""}>${esc(t("export.framingFit"))}</option>
+          <option value="view" ${settings.framing === "view" ? "selected" : ""}>${esc(t("export.framingView"))}</option>
         </select>
       </label>`}
       ${settings.framing === "fit" || settings.aspect === "model" ? `
-      <label class="field">Padding
+      <label class="field">${esc(t("export.padding"))}
         <select name="padding">${[0, 4, 8, 15, 25].map((v) => `<option value="${v}" ${v === settings.padding ? "selected" : ""}>${v}%</option>`).join("")}</select>
       </label>` : ""}
       ${fmt.anim ? `
-      <label class="field">Frame rate
-        <select name="fps">${FPS.map((v) => `<option value="${v}" ${v === settings.fps ? "selected" : ""}>${v} fps</option>`).join("")}</select>
+      <label class="field">${esc(t("export.fps"))}
+        <select name="fps">${FPS.map((v) => `<option value="${v}" ${v === settings.fps ? "selected" : ""}>${esc(t("export.fpsUnit", { v }))}</option>`).join("")}</select>
       </label>` : ""}
       ${fmt.id === "gif" ? `
-      <label class="field">Colours
+      <label class="field">${esc(t("export.colors"))}
         <select name="colors">${[256, 128, 64].map((v) => `<option value="${v}" ${v === settings.colors ? "selected" : ""}>${v}</option>`).join("")}</select>
       </label>` : ""}
       ${fmt.id === "webp" || fmt.id === "webm" ? `
-      <label class="field">Quality <span class="q-val">${settings.quality}</span>
+      <label class="field"><span>${esc(t("export.quality"))} <span class="q-val">${settings.quality}</span></span>
         <input type="range" name="quality" min="10" max="100" step="5" value="${settings.quality}">
       </label>` : ""}
     </div>
     ${fmt.anim ? `
     <div class="export-range">
-      <label class="field">Start (s)<input type="number" name="start" min="0" max="${info.duration.toFixed(2)}" step="0.01" value="${range.start.toFixed(2)}"></label>
-      <label class="field">End (s)<input type="number" name="end" min="0" max="${info.duration.toFixed(2)}" step="0.01" value="${range.end.toFixed(2)}"></label>
-      <button type="button" class="btn subtle small" data-act="whole">Whole clip</button>
-    </div>` : `<p class="export-note">Captures the current frame (${info.time.toFixed(2)} s of ${esc(info.clip || "the pose")}).</p>`}
+      <label class="field">${esc(t("export.start"))}<input type="number" name="start" min="0" max="${info.duration.toFixed(2)}" step="0.01" value="${range.start.toFixed(2)}"></label>
+      <label class="field">${esc(t("export.end"))}<input type="number" name="end" min="0" max="${info.duration.toFixed(2)}" step="0.01" value="${range.end.toFixed(2)}"></label>
+      <button type="button" class="btn subtle small" data-act="whole">${esc(t("export.wholeClip"))}</button>
+    </div>` : `<p class="export-note">${esc(t("export.captureNote", { time: info.time.toFixed(2), clip: info.clip || t("export.thePose") }))}</p>`}
     <div class="export-checks">
-      <label class="check ${alphaOk ? "" : "disabled"}" title="${alphaOk ? "" : "This browser can't encode transparent video."}">
+      <label class="check ${alphaOk ? "" : "disabled"}" title="${alphaOk ? "" : esc(t("export.unsupAlphaVideo"))}">
         <input type="checkbox" name="transparent" ${settings.transparent && alphaOk ? "checked" : ""} ${alphaOk ? "" : "disabled"}>
-        Transparent background${fmt.id === "gif" ? " <small>(1-bit)</small>" : ""}
+        ${esc(t("export.transparent"))}${fmt.id === "gif" ? ` <small>${esc(t("export.oneBit"))}</small>` : ""}
       </label>
-      <label class="check"><input type="checkbox" name="shadow" ${settings.shadow ? "checked" : ""}> Ground shadow</label>
+      <label class="check"><input type="checkbox" name="shadow" ${settings.shadow ? "checked" : ""}> ${esc(t("export.shadow"))}</label>
     </div>
     <p class="export-summary" aria-live="polite"></p>
     <footer class="export-actions">
-      <button type="button" class="btn subtle" data-act="close">Cancel</button>
-      ${fmt.id === "png" && navigator.clipboard?.write && window.ClipboardItem ? `<button type="button" class="btn subtle" data-act="copy">Copy image</button>` : ""}
-      <button type="submit" class="btn" data-act="save">Save</button>
+      <button type="button" class="btn subtle" data-act="close">${esc(t("export.cancel"))}</button>
+      ${fmt.id === "png" && navigator.clipboard?.write && window.ClipboardItem ? `<button type="button" class="btn subtle" data-act="copy">${esc(t("export.copy"))}</button>` : ""}
+      <button type="submit" class="btn" data-act="save">${esc(t("export.save"))}</button>
     </footer>
   </form>`;
   bindForm();
@@ -218,9 +224,9 @@ function updateSummary() {
   let text = `${w} × ${h} px`;
   if (fmt.anim) {
     const n = frameTimes(s).length;
-    text += ` · ${n} frame${n === 1 ? "" : "s"} · ${(n / s.fps).toFixed(2)} s`;
-    if (lastInfo.speed !== 1) text += ` (at ${lastInfo.speed}× speed)`;
-    if (range.end <= range.start) text = "End must be after start.";
+    text = range.end <= range.start
+      ? t("export.endBeforeStart")
+      : t("export.summaryAnim", { w, h, n, sec: (n / s.fps).toFixed(2), speed: lastInfo.speed });
   }
   dialog.querySelector(".export-summary").textContent = text;
   dialog.querySelector('[data-act="save"]').disabled = fmt.anim && range.end <= range.start;
@@ -256,11 +262,11 @@ function bindForm() {
 function showProgress(text) {
   dialog.innerHTML = `
   <div class="export-progress">
-    <h2 id="export-title">Exporting…</h2>
+    <h2 id="export-title">${esc(t("export.exporting"))}</h2>
     <p class="export-sub">${esc(lastInfo.base)}</p>
     <div class="bar"><div class="export-bar-fill"></div></div>
     <p class="export-status">${esc(text)}</p>
-    <footer class="export-actions"><button type="button" class="btn subtle" data-act="abort">Cancel</button></footer>
+    <footer class="export-actions"><button type="button" class="btn subtle" data-act="abort">${esc(t("export.cancel"))}</button></footer>
   </div>`;
   dialog.querySelector('[data-act="abort"]').addEventListener("click", () => abortCtl?.abort());
 }
@@ -281,7 +287,7 @@ async function run(mode) {
   const transparent = s.transparent && alphaSupport(fmt.id, caps);
   abortCtl = new AbortController();
   const signal = abortCtl.signal;
-  showProgress("Preparing…");
+  showProgress(t("export.preparing"));
   await nextFrame();
   const fitTimes = fmt.anim ? frameTimes(s) : [lastInfo.time];
   renderer.begin({
@@ -291,7 +297,7 @@ async function run(mode) {
   let blob = null;
   try {
     if (fmt.id === "png") {
-      setProgress(0.5, "Rendering…");
+      setProgress(0.5, t("export.rendering"));
       blob = await rgbaToBlob(renderer.frame(lastInfo.time), w, h, "image/png");
     } else {
       const times = frameTimes(s);
@@ -303,9 +309,9 @@ async function run(mode) {
     abortCtl = null;
     if (e.name === "AbortError") { renderForm(); return; }
     console.error(e);
-    dialog.innerHTML = `<div class="export-progress"><h2 id="export-title">Export failed</h2>
+    dialog.innerHTML = `<div class="export-progress"><h2 id="export-title">${esc(t("export.failed"))}</h2>
       <p class="export-status">${esc(e.message || e)}</p>
-      <footer class="export-actions"><button type="button" class="btn" data-act="back">Back</button></footer></div>`;
+      <footer class="export-actions"><button type="button" class="btn" data-act="back">${esc(t("export.back"))}</button></footer></div>`;
     dialog.querySelector('[data-act="back"]').addEventListener("click", renderForm);
     return;
   }
@@ -314,19 +320,19 @@ async function run(mode) {
   if (mode === "copy") {
     try {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      setProgress(1, "Copied to clipboard.");
+      setProgress(1, t("export.copiedMsg"));
     } catch (e) {
-      setProgress(1, `Couldn't copy: ${e.message}`);
+      setProgress(1, t("export.copyFailed", { err: e.message }));
     }
   } else {
     download(blob, `${lastInfo.base}.${fmt.ext}`);
-    setProgress(1, `Saved ${fmtSize(blob.size)}.`);
+    setProgress(1, t("export.savedMsg", { size: fmtSize(blob.size) }));
   }
   const actions = dialog.querySelector(".export-actions");
-  actions.innerHTML = `<button type="button" class="btn subtle" data-act="again">Export another</button><button type="button" class="btn" data-act="done">Done</button>`;
+  actions.innerHTML = `<button type="button" class="btn subtle" data-act="again">${esc(t("export.again"))}</button><button type="button" class="btn" data-act="done">${esc(t("export.done"))}</button>`;
   actions.querySelector('[data-act="again"]').addEventListener("click", renderForm);
   actions.querySelector('[data-act="done"]').addEventListener("click", () => dialog.close());
-  dialog.querySelector("#export-title").textContent = mode === "copy" ? "Copied" : "Exported";
+  dialog.querySelector("#export-title").textContent = mode === "copy" ? t("export.copiedTitle") : t("export.exportedTitle");
 }
 
 const fmtSize = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
@@ -350,11 +356,11 @@ function rgbaToBlob(px, w, h, type, quality) {
 }
 
 // render every frame, reporting progress; calls onFrame(rgba, index)
-async function renderFrames(times, signal, onFrame, from = 0, share = 1, label = "Rendering frame") {
+async function renderFrames(times, signal, onFrame, from = 0, share = 1, labelKey = "export.renderingFrame") {
   for (let i = 0; i < times.length; i++) {
     aborted(signal);
     await onFrame(renderer.frame(times[i]), i);
-    setProgress(from + (share * (i + 1)) / times.length, `${label} ${i + 1} / ${times.length}`);
+    setProgress(from + (share * (i + 1)) / times.length, t(labelKey, { i: i + 1, n: times.length }));
     await nextFrame();
   }
 }
@@ -421,7 +427,7 @@ async function encodeAPNG({ times, w, h, s, signal }) {
 
 // ---------- GIF (gifenc) ----------
 async function encodeGIF({ times, w, h, s, transparent, signal }) {
-  setProgress(0, "Loading GIF encoder…");
+  setProgress(0, t("export.loadingGif"));
   const { GIFEncoder, quantize } = await import(GIFENC);
   const format = transparent ? "rgba4444" : "rgb565";
   // one shared palette from ~16 frames across the clip, so colours don't flicker between frames
@@ -435,7 +441,7 @@ async function encodeGIF({ times, w, h, s, transparent, signal }) {
       const i = (y * w + x) * 4;
       samples.push(px[i], px[i + 1], px[i + 2], px[i + 3]);
     }
-  }, 0, 0.15, "Building palette");
+  }, 0, 0.15, "export.buildingPalette");
   const palette = quantize(new Uint8Array(samples), s.colors, { format, oneBitAlpha: transparent, clearAlpha: transparent });
   const transparentIndex = transparent ? Math.max(0, palette.findIndex((c) => c[3] === 0)) : 0;
   const gif = GIFEncoder();
@@ -586,7 +592,7 @@ async function encodeWebM({ times, w, h, s, transparent, signal }) {
       }
       while (enc.encodeQueueSize > 4 || (encA && encA.encodeQueueSize > 4)) await new Promise((r) => setTimeout(r, 5));
     });
-    setProgress(1, "Finishing video…");
+    setProgress(1, t("export.finishingVideo"));
     await enc.flush();
     await encA?.flush();
     if (failure) throw failure;

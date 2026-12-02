@@ -11,6 +11,15 @@ import {
   createMxOutlineMaterial,
   isSharedMxTexture,
 } from "./mx-shaders.js";
+import {
+  LANGUAGES,
+  getLang,
+  getLangMeta,
+  setLang,
+  onLangChange,
+  applyDomTranslations,
+  t,
+} from "./i18n.js";
 
 const CACHE_NAME = "ba-models-v1";
 const $ = (id) => document.getElementById(id);
@@ -47,22 +56,102 @@ function requestPersist() {
   try { navigator.storage?.persist?.(); } catch {}
 }
 
+// ---------- language menu & initial static i18n ----------
+applyDomTranslations(document);
+const langBtn = $("lang-btn");
+const langMenu = $("lang-menu");
+const langCodeEl = $("lang-code");
+
+function syncLangMenuUi() {
+  const cur = getLang();
+  langCodeEl.textContent = getLangMeta(cur).short;
+  for (const opt of langMenu.querySelectorAll(".lang-opt")) {
+    opt.setAttribute("aria-checked", String(opt.dataset.lang === cur));
+  }
+}
+
+function setLangMenuOpen(open) {
+  langMenu.hidden = !open;
+  langBtn.setAttribute("aria-expanded", String(open));
+}
+
+for (const l of LANGUAGES) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "lang-opt";
+  b.setAttribute("role", "menuitemradio");
+  b.dataset.lang = l.code;
+  const name = document.createElement("span");
+  name.textContent = l.label;
+  const check = document.createElement("span");
+  check.className = "lang-check";
+  check.setAttribute("aria-hidden", "true");
+  check.textContent = "✓";
+  b.append(name, check);
+  b.addEventListener("click", () => {
+    setLang(l.code);
+    setLangMenuOpen(false);
+  });
+  langMenu.append(b);
+}
+syncLangMenuUi();
+onLangChange(syncLangMenuUi);
+
+langBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  setLangMenuOpen(langMenu.hidden);
+});
+langBtn.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    setLangMenuOpen(true);
+    (langMenu.querySelector('[aria-checked="true"]') ?? langMenu.querySelector(".lang-opt"))?.focus();
+  }
+});
+langMenu.addEventListener("keydown", (e) => {
+  const opts = [...langMenu.querySelectorAll(".lang-opt")];
+  const idx = opts.indexOf(document.activeElement);
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    opts[(idx + 1) % opts.length]?.focus();
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    opts[(idx - 1 + opts.length) % opts.length]?.focus();
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    e.stopPropagation();
+    setLangMenuOpen(false);
+    langBtn.focus();
+  }
+});
+document.addEventListener("click", (e) => {
+  if (!langMenu.hidden && !e.target.closest(".lang-wrap")) setLangMenuOpen(false);
+});
+
 // ---------- theme: system / light / dark (the 3D background colour is separate) ----------
 const THEME_KEY = "ba-viewer-theme";
 const THEMES = ["system", "light", "dark"];
 const THEME_ICON = { system: "◐", light: "☀", dark: "☾" };
 let theme = "system";
-function setTheme(t, save = true) {
-  theme = THEMES.includes(t) ? t : "system";
+function setTheme(nextTheme, save = true) {
+  theme = THEMES.includes(nextTheme) ? nextTheme : "system";
   if (theme === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = theme;
   $("theme-toggle").textContent = THEME_ICON[theme];
-  $("theme-toggle").title = `Theme: ${theme} (T)`;
+  $("theme-toggle").title = t("theme.title", { theme: t(`theme.${theme}`) });
   if (save) try { theme === "system" ? localStorage.removeItem(THEME_KEY) : localStorage.setItem(THEME_KEY, theme); } catch {}
 }
 try { setTheme(localStorage.getItem(THEME_KEY) || "system", false); } catch { setTheme("system", false); }
 const cycleTheme = () => setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]);
 $("theme-toggle").addEventListener("click", cycleTheme);
+onLangChange(() => setTheme(theme, false));
+
+// phones / touch-only: no keyboard, so drop the "(/)" hint from the search box
+const noKeyboard = matchMedia("(max-width: 720px), (hover: none) and (pointer: coarse)");
+const syncKeyHints = () => { $("search").placeholder = noKeyboard.matches ? t("search.placeholder") : t("search.placeholderKey"); };
+noKeyboard.addEventListener?.("change", syncKeyHints);
+syncKeyHints();
+onLangChange(syncKeyHints);
 
 // ---------- manifest ----------
 const manifest = await fetch("./models.json").then((r) => r.json());
@@ -76,17 +165,23 @@ const title = (m) => m?.display ?? m?.name; // shown name (a few entries are ren
 const iconUrl = (m) => (m?.icon != null ? `./icons/${m.icon}.webp` : null);
 
 const cached = new Set(); // model names fully downloaded
+let lastStorageUsage = null;
+
+function syncStorageText() {
+  let text = t("storage.downloaded", { n: cached.size });
+  if (lastStorageUsage != null) text += ` · ${fmtMB(lastStorageUsage)}`;
+  $("storage").textContent = text;
+}
 
 async function refreshCacheState() {
   const urls = new Set(await cachedUrls());
   cached.clear();
   for (const m of models) if (urls.has(modelUrl(m))) cached.add(m.name);
-  let text = `${cached.size} downloaded`;
   try {
     const est = await navigator.storage?.estimate?.();
-    if (est?.usage != null) text += ` · ${fmtMB(est.usage)}`;
+    if (est?.usage != null) lastStorageUsage = est.usage;
   } catch {}
-  $("storage").textContent = text;
+  syncStorageText();
   renderList();
 }
 
@@ -99,7 +194,16 @@ let motionSrc = null;    // model entry whose animations are used (null = the mo
 const OWN_RIG = new Set(["Rio's Bot", "Kei (Prototype)"]);
 const canPair = (a, b) => !a || !b || a === b || (!OWN_RIG.has(a.name) && !OWN_RIG.has(b.name));
 let pickMode = "model";  // what a click in the list picks: "model", "motion" or "part:<i>" (a furniture participant)
+let cafe = null;         // { it, host, clipName, furn: {p, action} | null, others: [participant] }
 const partIndex = () => (pickMode.startsWith("part:") ? Number(pickMode.slice(5)) : -1);
+
+function syncPickHint() {
+  const part = pickMode.startsWith("part:") ? cafe?.others[Number(pickMode.slice(5))] : null;
+  $("pick-hint").textContent = part ? t("hint.pickPart", { name: title(part.orig) })
+    : pickMode === "model" ? t("hint.pickModel")
+    : current ? t("hint.pickMotion", { name: title(current) })
+    : t("hint.pickMotionGeneric");
+}
 
 function setPickMode(mode) {
   if (mode === "motion" && OWN_RIG.has(current?.name)) mode = "model";
@@ -107,10 +211,7 @@ function setPickMode(mode) {
   $("tab-model").setAttribute("aria-selected", String(mode === "model"));
   $("tab-motion").setAttribute("aria-selected", String(mode === "motion"));
   $("sidebar").classList.toggle("motion-mode", mode === "motion");
-  const part = mode.startsWith("part:") ? cafe?.others[Number(mode.slice(5))] : null;
-  $("pick-hint").textContent = part ? `Pick who plays ${title(part.orig)}'s part.`
-    : mode === "model" ? "Pick the student to show."
-    : `Pick whose animations ${current ? title(current) : "the model"} should use.`;
+  syncPickHint();
   renderList();
 }
 $("tab-model").addEventListener("click", () => setPickMode("model"));
@@ -173,7 +274,7 @@ function renderList() {
     own.className = "own";
     own.dataset.own = "1";
     own.setAttribute("aria-selected", String(part ? part.entry === part.orig : !motionSrc));
-    own.textContent = part ? `Use ${title(part.orig)} (original)` : `Use ${title(current)}'s own motions`;
+    own.textContent = part ? t("list.useOriginal", { name: title(part.orig) }) : t("list.useOwnMotions", { name: title(current) });
     li.append(own);
     list.append(li);
   }
@@ -200,7 +301,7 @@ function renderList() {
     const partner = part ? part.orig : pickMode === "motion" ? current : null;
     if (!canPair(m, partner)) {
       b.disabled = true;
-      b.title = OWN_RIG.has(m.name) ? `${title(m)} can't swap motions with anyone` : `${title(partner)} can't swap motions with anyone`;
+      b.title = t("list.cantSwap", { name: title(OWN_RIG.has(m.name) ? m : partner) });
     }
     let thumb;
     if (iconUrl(m)) {
@@ -216,32 +317,32 @@ function renderList() {
     thumb.className = "thumb";
     const label = document.createElement("span");
     label.className = "label";
-    label.textContent = m.variant || "Default";
+    label.textContent = m.variant || t("list.defaultVariant");
     b.append(thumb, label);
     if (pickMode === "motion" && m === current) {
-      const t = document.createElement("span");
-      t.className = "tag";
-      t.textContent = "model";
-      b.append(t);
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = t("list.tagModel");
+      b.append(tag);
     } else if (pickMode === "model" && m === motionSrc) {
-      const t = document.createElement("span");
-      t.className = "tag";
-      t.textContent = "motion";
-      b.append(t);
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = t("list.tagMotion");
+      b.append(tag);
     }
     const meta = document.createElement("span");
     meta.className = "meta" + (cached.has(m.name) ? " cached" : "");
-    meta.textContent = cached.has(m.name) ? "saved" : fmtMB(m.size);
+    meta.textContent = cached.has(m.name) ? t("list.saved") : fmtMB(m.size);
     b.append(meta);
     group.append(b);
   }
   const shownCount = list.querySelectorAll("button.item").length;
-  $("match-count").textContent = filtered || q ? `${shownCount} shown` : `${shownCount} students`;
+  $("match-count").textContent = filtered || q ? t("list.shownCount", { n: shownCount }) : t("list.studentsCount", { n: shownCount });
   if (!shownCount) {
     const li = document.createElement("li");
     li.className = "muted";
     li.style.padding = "8px";
-    li.textContent = filters["f-downloaded"] && !q && !filtered ? "Nothing downloaded yet." : filtered ? "No students match these filters." : "No matches.";
+    li.textContent = filters["f-downloaded"] && !q && !filtered ? t("list.emptyDownloaded") : filtered ? t("list.emptyFiltered") : t("list.emptySearch");
     list.append(li);
   }
 }
@@ -1584,7 +1685,7 @@ async function parseModel(entry, signal, progress) {
     const extra = byName.get(name);
     if (!extra) continue;
     try {
-      $("loading-text").textContent = `Loading extra animations (${label})…`;
+      $("loading-text").textContent = t("loading.extraAnims", { label });
       const eb = await download(extra, null, signal);
       const eg = await new GLTFLoader().parseAsync(stripGlb(eb), "");
       const nodes = new Map();
@@ -1709,10 +1810,15 @@ async function load(modelEntry, motionEntry, wantAnim) {
   current = modelEntry;
   motionSrc = motionEntry;
   setPickMode(pickMode);
-  const progress = (label) => (got, total) => {
+  const progressModel = (label) => (got, total) => {
     if (token !== loadToken) return;
     $("bar-fill").style.width = `${Math.min(100, (got / total) * 100)}%`;
-    $("loading-text").textContent = `Downloading ${label}… ${fmtMB(got)} / ${fmtMB(total)}`;
+    $("loading-text").textContent = t("loading.downloadingProgress", { label, got: fmtMB(got), total: fmtMB(total) });
+  };
+  const progressMotion = (name) => (got, total) => {
+    if (token !== loadToken) return;
+    $("bar-fill").style.width = `${Math.min(100, (got / total) * 100)}%`;
+    $("loading-text").textContent = t("loading.downloadingMotionsProgress", { name, got: fmtMB(got), total: fmtMB(total) });
   };
   const begin = (text) => {
     $("bar-fill").style.width = "0";
@@ -1722,14 +1828,14 @@ async function load(modelEntry, motionEntry, wantAnim) {
   try {
     let newModel = null, newDonor = null;
     if (model?.entry !== modelEntry) {
-      begin(`${cached.has(modelEntry.name) ? "Loading" : "Downloading"} ${title(modelEntry)}…`);
-      newModel = makePuppet(await parseModel(modelEntry, signal, progress(title(modelEntry))), modelEntry);
+      begin(cached.has(modelEntry.name) ? t("loading.model", { name: title(modelEntry) }) : t("loading.downloading", { name: title(modelEntry) }));
+      newModel = makePuppet(await parseModel(modelEntry, signal, progressModel(title(modelEntry))), modelEntry);
       if (token !== loadToken) return disposePuppet(newModel);
     }
     const keepDonor = motionEntry && swap?.donor.entry === motionEntry;
     if (motionEntry && !keepDonor) {
-      begin(`${cached.has(motionEntry.name) ? "Loading" : "Downloading"} motions from ${title(motionEntry)}…`);
-      newDonor = makePuppet(await parseModel(motionEntry, signal, progress(`motions from ${title(motionEntry)}`)), motionEntry);
+      begin(cached.has(motionEntry.name) ? t("loading.motionsFrom", { name: title(motionEntry) }) : t("loading.downloadingMotionsFrom", { name: title(motionEntry) }));
+      newDonor = makePuppet(await parseModel(motionEntry, signal, progressMotion(title(motionEntry))), motionEntry);
       if (token !== loadToken) { disposePuppet(newModel); disposePuppet(newDonor); return; }
     }
 
@@ -1759,7 +1865,7 @@ async function load(modelEntry, motionEntry, wantAnim) {
   } catch (e) {
     if (token !== loadToken || e.name === "AbortError") return;
     console.error(e);
-    $("error").textContent = `Couldn't load: ${e.message}. Check your connection and try again.`;
+    $("error").textContent = t("error.load", { err: e.message });
     show("error");
   }
 }
@@ -1768,7 +1874,7 @@ function setClips(wantAnim) {
   const clips = driver().clips;
   const sel = $("anim");
   sel.replaceChildren(...clips.map((c) => new Option(c.name, c.name)));
-  if (!clips.length) sel.append(new Option("No animations", ""));
+  if (!clips.length) sel.append(new Option(t("controls.noAnimations"), ""));
   sel.disabled = !clips.length;
   const pick = [wantAnim, "Cafe_Idle", "Normal_Idle", "Formation_Idle"].find((n) => n && clips.some((c) => c.name === n));
   playClip(pick ?? clips[0]?.name);
@@ -1782,7 +1888,7 @@ function setClips(wantAnim) {
 
 function setupMouthMenu() {
   const codes = swap?.mouths.length ? swap.mouths.map((m) => m.code) : [...model.mouths.keys()];
-  $("mouth").replaceChildren(new Option("Animated", ""), ...codes.map((c) => new Option(c.replace("_Flipped", " (flipped)"), c)));
+  $("mouth").replaceChildren(new Option(t("mouth.animated"), ""), ...codes.map((c) => new Option(c.replace("_Flipped", ` (${t("mouth.flipped")})`), c)));
   $("mouth").disabled = !codes.length;
   $("mouth").value = "";
 }
@@ -1795,12 +1901,12 @@ function updateChips() {
     $(id).querySelector("b").textContent = text;
   };
   setChip("chip-model", current, title(current) ?? "—");
-  setChip("chip-motion", motionSrc ?? current, motionSrc ? title(motionSrc) : "Own motions");
+  setChip("chip-motion", motionSrc ?? current, motionSrc ? title(motionSrc) : t("controls.ownMotions"));
   $("reset-motion").classList.toggle("hidden", !motionSrc);
   $("swap-pair").disabled = !motionSrc;
   const fixed = OWN_RIG.has(current?.name);
   $("chip-motion").disabled = $("tab-motion").disabled = fixed;
-  $("chip-motion").title = fixed ? `${title(current)} can't swap motions with anyone` : "Change motion source";
+  $("chip-motion").title = fixed ? t("list.cantSwap", { name: title(current) }) : t("controls.changeMotion");
 }
 
 function syncMxUi() {
@@ -1851,7 +1957,7 @@ function haloFor(model, swap, mode) {
 function syncHaloOptions() {
   const opt = $("halo").querySelector('option[value="motion"]');
   opt.disabled = !swap;
-  opt.textContent = swap ? `From ${title(swap.donor.entry)}` : "From motion";
+  opt.textContent = swap ? t("halo.from", { name: title(swap.donor.entry) }) : t("halo.motion");
 }
 
 // Mouth shapes are separate quads collapsed by a morph weight: 1 = hidden, 0 = shown.
@@ -2216,7 +2322,7 @@ function framePosedModel(moveCamera, steady) {
 // ---------- controls ----------
 function syncPlayButton() {
   $("play").textContent = playing ? "❚❚" : "▶";
-  $("play").setAttribute("aria-label", playing ? "Pause" : "Play");
+  $("play").setAttribute("aria-label", playing ? t("controls.pauseAria") : t("controls.playAria"));
 }
 function togglePlay() {
   if (!action) return;
@@ -2494,17 +2600,18 @@ $("swap-pair").addEventListener("click", swapPair);
 
 // ---------- keyboard shortcuts ----------
 const shortcuts = $("shortcuts-dialog");
-// phones / touch-only: no keyboard, so drop the "(/)" hint from the search box
-const noKeyboard = matchMedia("(max-width: 720px), (hover: none) and (pointer: coarse)");
-const syncKeyHints = () => { $("search").placeholder = noKeyboard.matches ? "Search students" : "Search students (/)"; };
-noKeyboard.addEventListener?.("change", syncKeyHints);
-syncKeyHints();
 const toggleShortcuts = () => (shortcuts.open ? shortcuts.close() : shortcuts.showModal());
 $("shortcuts-btn").addEventListener("click", toggleShortcuts);
 $("close-shortcuts").addEventListener("click", () => shortcuts.close());
 shortcuts.addEventListener("click", (e) => { if (e.target === shortcuts) shortcuts.close(); });
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!langMenu.hidden && e.key === "Escape") {
+    e.preventDefault();
+    setLangMenuOpen(false);
+    langBtn.focus();
+    return;
+  }
   const tag = document.activeElement?.tagName;
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") {
     if (e.key === "Escape") document.activeElement.blur();
@@ -2692,14 +2799,15 @@ async function fetchAsset(path, signal) {
 // interactions for the same students: the BgmTrack performance and an idle loop between songs.
 const songFurniture = new Set((cafeData?.interactions ?? []).filter((it) => /__BgmTrack_/.test(it.id)).map((it) => it.furnitureId));
 function cafeLabel(it, file) {
-  let name = it.kind === "victory" ? `Victory${it.variant ? ` (${it.variant})` : ""}` : it.name ?? furnitureNames[it.furnitureId] ?? it.furnitureId.replace(/^my_/, "").replace(/_/g, " ");
-  if (/__BgmTrack_/.test(it.id)) name += " (performance)";
-  else if (songFurniture.has(it.furnitureId) && it.studentSlots.every((sl) => sl.segments.every((g) => /Idle/i.test(g.clip)))) name += " (idle)";
+  let name = it.kind === "victory" ? t("cafe.victoryName", { variant: it.variant }) : it.name ?? furnitureNames[it.furnitureId] ?? it.furnitureId.replace(/^my_/, "").replace(/_/g, " ");
+  if (/__BgmTrack_/.test(it.id)) name = t("cafe.performance", { name });
+  else if (songFurniture.has(it.furnitureId) && it.studentSlots.every((sl) => sl.segments.every((g) => /Idle/i.test(g.clip)))) name = t("cafe.idle", { name });
   const seq = it.id.match(/__seq(\d+)$/);
-  const base = seq ? `${name} (part ${Number(seq[1]) + 1})` : name;
+  const base = seq ? t("cafe.partSeq", { name, n: Number(seq[1]) + 1 }) : name;
   const others = it.studentSlots.filter((s) => s.studentGlb !== file).map((s) => title(byFile.get(s.studentGlb)) ?? s.studentGlb);
-  return others.length ? `${base} (with ${others.join(", ")})` : base;
+  return others.length ? t("cafe.withOthers", { base, others: others.join(", ") }) : base;
 }
+const cafeClipLabel = (it, file) => `${it.kind === "victory" ? "🏆" : "☕"} ${cafeLabel(it, file)}`;
 // tracks that bind to something under root (skips bones/nodes the model doesn't have)
 function fitsUnder(root) {
   const nodes = new Map();
@@ -2785,14 +2893,13 @@ function furniturePuppet(gltf, id) {
   return p;
 }
 
-let cafe = null;      // { it, host, clipName, furn: {p, action} | null, others: [participant] }
 // Props "No furniture" (and "None"): hide the piece an interaction is played on; students stay where the
 // timeline puts them. Hidden furniture isn't drawn, casts no shadow and is left out of framing and the export
 // crop. "No furniture" can only be picked while an interaction has furniture; otherwise it shows everything.
 function applyFurniture() {
   const opt = $("props").querySelector('option[value="nofurn"]');
   opt.disabled = !cafe?.furn;
-  opt.title = cafe?.furn ? "" : "Only in interactions with furniture";
+  opt.title = cafe?.furn ? "" : t("props.nofurnDisabled");
   if (cafe?.furn) cafe.furn.p.root.visible = !["nofurn", "none"].includes($("props").value);
 }
 // the Props value for the students' own props and accessories ("No furniture" leaves those all shown)
@@ -2804,12 +2911,12 @@ let cafeToken = 0;
 // when a different model is picked for the slot, that model is shown and copies the donor's pose (motion swap).
 async function buildOther(it, clipName, slot, anims, entry) {
   const orig = byFile.get(slot.studentGlb);
-  $("loading-text").textContent = `Loading ${title(orig)}…`;
+  $("loading-text").textContent = t("loading.model", { name: title(orig) });
   const donor = makePuppet(await parseModel(orig, undefined, null), orig);
   let shown = donor;
   if (entry && entry !== orig) {
     try {
-      $("loading-text").textContent = `Loading ${title(entry)}…`;
+      $("loading-text").textContent = t("loading.model", { name: title(entry) });
       shown = makePuppet(await parseModel(entry, undefined, null), entry);
     } catch (e) { disposePuppet(donor); throw e; }
   }
@@ -2866,8 +2973,8 @@ function syncCafeOptions() {
     g.append(...items.map((it) => new Option(cafeLabel(it, src.file), it.id)).sort((a, b) => a.text.localeCompare(b.text)));
     return [g];
   };
-  $("cafe").replaceChildren(new Option(list.length ? `None (${list.length} available)` : "None for this student", ""),
-    ...group("Furniture", list.filter((it) => it.kind !== "victory")), ...group("Victory", list.filter((it) => it.kind === "victory")));
+  $("cafe").replaceChildren(new Option(list.length ? t("cafe.noneAvailable", { n: list.length }) : t("cafe.noneForStudent"), ""),
+    ...group(t("cafe.groupFurniture"), list.filter((it) => it.kind !== "victory")), ...group(t("cafe.groupVictory"), list.filter((it) => it.kind === "victory")));
   $("cafe").disabled = !list.length;
   $("cafe").value = cafe?.it.id ?? "";
   syncCafeWith();
@@ -2884,14 +2991,14 @@ function syncCafeWith() {
     if (!shown.includes(o)) continue;
     const chip = document.createElement("button");
     chip.className = "chip";
-    chip.title = `Change who plays ${title(o.orig)}'s part`;
+    chip.title = t("cafe.changePartTitle", { name: title(o.orig) });
     const img = document.createElement("img");
     img.alt = "";
     if (iconUrl(o.entry)) img.src = iconUrl(o.entry);
     const text = document.createElement("span");
     text.className = "chip-text";
     const small = document.createElement("small");
-    small.textContent = o.entry === o.orig ? "With" : `As ${title(o.orig)}`;
+    small.textContent = o.entry === o.orig ? t("cafe.with") : t("cafe.asOrig", { name: title(o.orig) });
     const name = document.createElement("b");
     name.textContent = title(o.entry);
     text.append(small, name);
@@ -2901,7 +3008,7 @@ function syncCafeWith() {
     const gear = document.createElement("button");
     gear.className = "icon-btn small-icon";
     gear.textContent = "⚙";
-    gear.title = gear.ariaLabel = `Halo and props for ${title(o.entry)}`;
+    gear.title = gear.ariaLabel = t("cafe.partGear", { name: title(o.entry) });
     gear.setAttribute("aria-expanded", String(o.open));
     gear.addEventListener("click", () => { o.open = !o.open; syncCafeWith(); });
     box.append(gear);
@@ -2909,7 +3016,7 @@ function syncCafeWith() {
       const x = document.createElement("button");
       x.className = "icon-btn";
       x.textContent = "✕";
-      x.title = x.ariaLabel = `Put ${title(o.orig)} back`;
+      x.title = x.ariaLabel = t("cafe.putBack", { name: title(o.orig) });
       x.addEventListener("click", () => setParticipant(i, o.orig));
       box.append(x);
     }
@@ -2927,16 +3034,16 @@ function syncCafeWith() {
       const label = document.createElement("label");
       label.className = "field inline";
       const sel = document.createElement("select");
-      for (const [v, t, disabled] of values) { const op = new Option(t, v); op.disabled = !!disabled; sel.append(op); }
+      for (const [v, txt, disabled] of values) { const op = new Option(txt, v); op.disabled = !!disabled; sel.append(op); }
       sel.value = value;
       sel.addEventListener("change", () => onChange(sel.value));
       label.append(labelText, sel);
       return label;
     };
     row.append(who,
-      field("Halo", [["model", "Own"], ["motion", `From ${title(o.orig)}`, !o.swap], ["off", "Off"]],
+      field(t("controls.halo"), [["model", t("halo.own")], ["motion", t("halo.from", { name: title(o.orig) }), !o.swap], ["off", t("halo.off")]],
         o.halo === "motion" && !o.swap ? "model" : o.halo, (v) => { o.halo = v; applyOtherHalo(o); step(0); }),
-      field("Props", [["all", "All"], ["noacc", "No accessories"], ["none", "None"]], o.props, (v) => { o.props = v; step(0); }));
+      field(t("controls.props"), [["all", t("props.all")], ["noacc", t("props.noacc")], ["none", t("props.none")]], o.props, (v) => { o.props = v; step(0); }));
     opts.append(row);
   }
   opts.classList.toggle("hidden", !opts.childElementCount);
@@ -2960,15 +3067,21 @@ async function setParticipant(i, entry) {
     show(null);
   } catch (e) {
     console.error(e);
-    $("error").textContent = `Couldn't load ${title(entry)}: ${e.message}`;
+    $("error").textContent = t("error.loadNamed", { name: title(entry), err: e.message });
     show("error");
   }
   syncCafeWith();
 }
 function fillAnimOptions() {
   const clips = driver().clips;
-  $("anim").replaceChildren(...clips.map((c) => new Option(c.name, c.name)));
-  $("anim").value = action ? action.getClip().name : "";
+  const sel = $("anim");
+  sel.replaceChildren(...clips.map((c) => {
+    const label = cafe && c.name === cafe.clipName ? cafeClipLabel(cafe.it, cafe.host.entry.file) : c.name;
+    return new Option(label, c.name);
+  }));
+  if (!clips.length) sel.append(new Option(t("controls.noAnimations"), ""));
+  sel.disabled = !clips.length;
+  sel.value = action ? action.getClip().name : "";
   rebuildPreviews();
 }
 function clearCafe() {
@@ -3003,15 +3116,15 @@ async function loadCafe(id, picks = new Map()) {
   try {
     const motions = async (slot) => {
       if (!slot.motionGlb) return null; // victory: the student's own clips
-      $("loading-text").textContent = `Loading ${slot.motionGlb.split("/").pop()}…`;
+      $("loading-text").textContent = t("loading.model", { name: slot.motionGlb.split("/").pop() });
       return (await new GLTFLoader().parseAsync(await fetchAsset(slot.motionGlb), "")).animations;
     };
     const mainAnims = (await motions(mainSlot)) ?? [...host.clips];
     if (it.furnitureGlb) {
-      $("loading-text").textContent = `Loading ${furnitureNames[it.furnitureId] ?? it.furnitureId}…`;
+      $("loading-text").textContent = t("loading.model", { name: furnitureNames[it.furnitureId] ?? it.furnitureId });
       furn = furniturePuppet(await new GLTFLoader().parseAsync(await fetchAsset(it.furnitureGlb), ""), it.furnitureId);
     }
-    const clipName = `${it.kind === "victory" ? "🏆" : "☕"} ${cafeLabel(it, file)}`;
+    const clipName = cafeClipLabel(it, file);
     for (const slot of it.studentSlots) {
       if (slot === mainSlot) continue;
       if (!byFile.get(slot.studentGlb)) { console.warn(`[cafe] no model for ${slot.studentGlb}`); continue; }
@@ -3057,7 +3170,7 @@ async function loadCafe(id, picks = new Map()) {
     others.forEach(disposeOther);
     if (token !== cafeToken || e.name === "AbortError") return;
     console.error(e);
-    $("error").textContent = `Couldn't load the interaction: ${e.message}`;
+    $("error").textContent = t("error.loadInteraction", { err: e.message });
     show("error");
   }
 }
@@ -3099,12 +3212,12 @@ $("cafe").addEventListener("change", (e) => loadCafe(e.target.value));
 const PREVIEWS_KEY = "ba-viewer-previews";
 const PREVIEW_FPS = 15, PREVIEW_BUDGET_MS = 5;
 const PREVIEW_FAMILIES = [
-  ["all", "All", () => true],
-  ["cafe", "Cafe", (n) => /^(Cafe|Field|Public|Lobby)/i.test(n)],
-  ["battle", "Battle", (n) => /^(Normal|Stand|Kneel|Move|Enemy|Sit|Ground|Fly|Ride|Riding)_/i.test(n)],
-  ["ex", "EX", (n) => /^Exs/i.test(n)],
-  ["victory", "Victory", (n) => /^(Victory|Formation)/i.test(n)],
-  ["vital", "Vital", (n) => /^Vital/i.test(n)],
+  ["all", "previews.familyAll", () => true],
+  ["cafe", "previews.familyCafe", (n) => /^(Cafe|Field|Public|Lobby)/i.test(n)],
+  ["battle", "previews.familyBattle", (n) => /^(Normal|Stand|Kneel|Move|Enemy|Sit|Ground|Fly|Ride|Riding)_/i.test(n)],
+  ["ex", "previews.familyEx", (n) => /^Exs/i.test(n)],
+  ["victory", "previews.familyVictory", (n) => /^(Victory|Formation)/i.test(n)],
+  ["vital", "previews.familyVital", (n) => /^Vital/i.test(n)],
 ];
 const previewFamily = (name) => PREVIEW_FAMILIES.slice(1).find(([, , test]) => test(name))?.[0] ?? "other";
 // Interactions (furniture, victory, field) come after the animations in All, and have their own filter. Each one
@@ -3176,14 +3289,14 @@ function rebuildPreviews() {
   const clips = model ? driver().clips.filter((c) => c.name !== cafe?.clipName) : [];
   const src = motionSrc ?? current; // like the Interaction menu: with a motion swap, the motion student's
   const its = model ? (cafeByFile.get(src?.file) ?? []) : [];
-  const why = !model ? "Pick a student to preview their animations." : !clips.length && !its.length ? "No animations." : "";
+  const why = !model ? t("previews.emptyNoModel") : !clips.length && !its.length ? t("previews.emptyNoAnims") : "";
   note.textContent = why;
   note.classList.toggle("hidden", !why);
   // filter chips: only the kinds this clip list has
   const families = new Set(clips.map((c) => previewFamily(c.name)));
   if (its.length) families.add("interactions");
   if (previewFilter !== "all" && !families.has(previewFilter)) previewFilter = "all";
-  const chips = [...PREVIEW_FAMILIES.map(([id, label]) => [id, label]), ["other", "Other"], ["interactions", `Interactions (${its.length})`]]
+  const chips = [...PREVIEW_FAMILIES.map(([id, labelKey]) => [id, t(labelKey)]), ["other", t("previews.familyOther")], ["interactions", t("previews.familyInteractions", { n: its.length })]]
     .filter(([id]) => id === "all" || families.has(id));
   $("previews-filters").replaceChildren(...(clips.length ? chips : []).map(([id, label]) => {
     const b = document.createElement("button");
@@ -3193,25 +3306,30 @@ function rebuildPreviews() {
     b.setAttribute("aria-pressed", String(id === previewFilter));
     return b;
   }));
-  const itItems = its.map((it) => ({ kind: "it", key: `it:${it.id}`, it, label: `${it.kind === "victory" ? "🏆" : "☕"} ${cafeLabel(it, src.file)}` }))
+  const itItems = its.map((it) => ({ kind: "it", key: `it:${it.id}`, it, label: cafeClipLabel(it, src.file) }))
     .sort((a, b) => a.label.localeCompare(b.label));
   const clipItems = clips.filter((c) => previewFilter === "all" || previewFamily(c.name) === previewFilter)
     .map((clip) => ({ kind: "clip", key: clip.name, clip, label: clip.name }));
   const items = previewFilter === "interactions" ? itItems : previewFilter === "all" ? [...clipItems, ...itItems] : clipItems;
   const total = clips.length + its.length;
-  $("previews-count").textContent = clips.length || its.length ? `${items.length}${items.length !== total ? ` of ${total}` : ""}` : "";
+  $("previews-count").textContent = clips.length || its.length ? (items.length !== total ? t("previews.countOf", { shown: items.length, total }) : String(items.length)) : "";
   previewTiles = items.map((item) => {
     const el = document.createElement("button");
     el.type = "button";
     el.className = "preview-tile";
     if (item.kind === "clip") el.dataset.clip = item.clip.name;
     else el.dataset.interaction = item.it.id;
-    el.title = item.kind === "clip" ? `Play ${item.label}` : `Open ${item.label}`;
+    el.title = item.kind === "clip" ? t("previews.playTile", { label: item.label }) : t("previews.openTile", { label: item.label });
     const view = document.createElement("span");
     view.className = "preview-view";
     const cv = document.createElement("canvas");
     const status = document.createElement("span");
     status.className = "preview-status";
+    if (item.kind === "it") {
+      const state = previewInteractions.get(item.it.id);
+      if (state?.loading) status.textContent = t("previews.loading");
+      else if (state?.error) status.textContent = t("previews.loadFailed");
+    }
     view.append(cv, status);
     const name = document.createElement("span");
     name.className = "preview-name";
@@ -3310,7 +3428,7 @@ function loadPreviewInteraction(tile) {
   previewLoading = true;
   const key = previewFramingKey, id = tile.it.id;
   previewInteractions.set(id, { loading: true });
-  tile.status.textContent = "Loading…";
+  tile.status.textContent = t("previews.loading");
   buildPreviewInteraction(tile.it).then((pc) => {
     if (key !== previewFramingKey || previewInteractions.get(id)?.loading !== true) {
       // the model or motion changed meanwhile
@@ -3319,11 +3437,11 @@ function loadPreviewInteraction(tile) {
       return;
     }
     previewInteractions.set(id, pc);
-    for (const t of previewTiles) if (t.kind === "it" && t.it.id === id) { t.status.textContent = ""; t.drawnAt = -Infinity; }
+    for (const pt of previewTiles) if (pt.kind === "it" && pt.it.id === id) { pt.status.textContent = ""; pt.drawnAt = -Infinity; }
   }, (e) => {
     console.warn(`[previews] ${id}: ${e.message}`);
     if (key === previewFramingKey) previewInteractions.set(id, { error: true });
-    for (const t of previewTiles) if (t.kind === "it" && t.it.id === id) t.status.textContent = "Couldn't load";
+    for (const pt of previewTiles) if (pt.kind === "it" && pt.it.id === id) pt.status.textContent = t("previews.loadFailed");
   }).finally(() => { previewLoading = false; });
 }
 // While an interaction is open in the main view, tiles are drawn without it: its parts are hidden and the student
@@ -3565,6 +3683,25 @@ renderer.setAnimationLoop(() => {
   }
   const t3 = performance.now();
   perfFrame(t3, t1 - t0 + (t3 - t2), t2 - t1);
+});
+
+onLangChange(() => {
+  syncPickHint();
+  syncPlayButton();
+  syncStorageText();
+  renderList();
+  applyFurniture();
+  if (model) {
+    const prevMouth = $("mouth").value;
+    setupMouthMenu();
+    if ([...$("mouth").options].some((o) => o.value === prevMouth)) $("mouth").value = prevMouth;
+    syncHaloOptions();
+    updateChips();
+    fillAnimOptions();
+    syncCafeOptions();
+  } else if (previewsOpen()) {
+    rebuildPreviews();
+  }
 });
 
 await refreshCacheState();
