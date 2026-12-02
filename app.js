@@ -945,8 +945,11 @@ function splitAccessories(o, equipmentOnly = false, extra = null) {
   const CLOTHING = /dress|coat|scarf|shoe|skirt|cloth|cape|ribbon|tail|sleeve|hair|hood|collar|tie|hand_[lr]_acc/i;
   // equipment worn on the body: bags/backpacks, a back rig like Arisu (Battle)'s gear (wings, cannons),
   // or Himari's wheelchair (bone_wheelchair, bone_wheel_L/R)
-  const EQUIPMENT = /gearbody|backpack|bag|jetpack|wheel/i;
-  const equipmentBone = (n) => EQUIPMENT.test(n) || !!extra?.test(n);
+  const EQUIPMENT = /gearbody|backpack|bag|jetpack|wheelchair/i;
+  // wheels go with the equipment in the same mesh (Himari's wheelchair, Niko (Field)'s trolley bag); anywhere
+  // else they belong to the prop they're on (Seia (Swimsuit)'s car, Shiroko (Riding)'s bike, Saya (Casual)'s skateboard)
+  const wheeled = bonesUsedBy(o).some((b) => { for (let a = b; a?.isBone; a = a.parent) if (EQUIPMENT.test(a.name) || extra?.test(a.name)) return true; return false; });
+  const equipmentBone = (n) => EQUIPMENT.test(n) || !!extra?.test(n) || (wheeled && /wheel/i.test(n));
   const isEquipment = (b) => { for (let a = b; a?.isBone; a = a.parent) if (equipmentBone(a.name)) return true; return false; };
   const detached = o.skeleton.bones.map((b) => {
     if (equipmentOnly) return isEquipment(b);
