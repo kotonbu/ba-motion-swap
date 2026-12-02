@@ -54,6 +54,9 @@ WIKI_ICONS = {
     "Malkuth (Raid)": "npc_malkuth_raid", "Material Development Club Member": "npc_material_dev_member",
     "Ohr": "npc_ohr", "Suou": "npc_suou", "Trinity Mob": "npc_trinity_mob", "Yukino": "npc_yukino",
 }
+# Outfits SchaleDB has no icon for, shown with another student's icon (the SchaleDB name) instead of the
+# base student's: Wakamo rides the hovercraft in her swimsuit.
+ICON_FROM = {"Wakamo (Hovercraft)": "Wakamo (Swimsuit)"}
 # list grouping for files named differently from the student they belong to
 BASE = {"Shiroko Terror (Boss)": ("Shiroko＊Terror", "Boss")}
 # models in the repository that the viewer leaves out
@@ -117,6 +120,10 @@ def main():
             icon, exact = WIKI_ICONS[name], True
             if not (ICONS / f"{icon}.webp").exists():
                 print(f"warning: wiki icon icons/{icon}.webp for {name} is missing")
+        elif name in ICON_FROM:
+            if ICON_FROM[name] not in by_name:
+                raise SystemExit(f"ICON_FROM {ICON_FROM[name]!r} not found in SchaleDB")
+            icon, exact = by_name[ICON_FROM[name]], True
         else:
             icon, exact = resolve_icon(name, by_name)
         if icon is None:
