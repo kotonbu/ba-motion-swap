@@ -372,6 +372,19 @@ ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
 
+// Shadows: the sun's shadow map, cast on the ground plane and on furniture. Off: no shadow pass at all.
+// (Exports have their own Ground shadow option.)
+const SHADOWS_KEY = "ba-viewer-shadows";
+function applyShadows() {
+  sun.castShadow = ground.visible = $("shadows").checked;
+}
+try { if (localStorage.getItem(SHADOWS_KEY) === "0") $("shadows").checked = false; } catch {}
+applyShadows();
+$("shadows").addEventListener("change", (e) => {
+  applyShadows();
+  try { e.target.checked ? localStorage.removeItem(SHADOWS_KEY) : localStorage.setItem(SHADOWS_KEY, "0"); } catch {}
+});
+
 const gradientMap = new THREE.DataTexture(new Uint8Array([110, 185, 255]), 3, 1, THREE.RedFormat);
 gradientMap.minFilter = gradientMap.magFilter = THREE.NearestFilter;
 gradientMap.needsUpdate = true;
@@ -2346,7 +2359,7 @@ const exportRenderer = {
   begin({ width, height, transparent, shadow, fit = false, crop = false, padding = 0.08, times = [] }) {
     exporting = true;
     const saved = {
-      playing, time: action?.time, background: scene.background, ground: ground.visible,
+      playing, time: action?.time, background: scene.background, ground: ground.visible, castShadow: sun.castShadow,
       uRes: outlineUniforms.uRes.value.clone(), uWidth: outlineUniforms.uWidth.value,
       clearColor: renderer.getClearColor(new THREE.Color()), clearAlpha: renderer.getClearAlpha(),
     };
@@ -2382,7 +2395,7 @@ const exportRenderer = {
     outlineUniforms.uRes.value.set(width, height);
     outlineUniforms.uWidth.value = saved.uWidth * lineScale;
     if (transparent) { scene.background = null; renderer.setClearColor(0x000000, 0); }
-    ground.visible = shadow;
+    ground.visible = sun.castShadow = shadow;
     this.state = { saved, rt, cam, width, height, transparent, buf: new Uint8Array(width * height * 4) };
   },
   frame(t) {
@@ -2416,6 +2429,7 @@ const exportRenderer = {
     rt.dispose();
     scene.background = saved.background;
     ground.visible = saved.ground;
+    sun.castShadow = saved.castShadow;
     renderer.setClearColor(saved.clearColor, saved.clearAlpha);
     outlineUniforms.uRes.value.copy(saved.uRes);
     outlineUniforms.uWidth.value = saved.uWidth;
