@@ -2436,8 +2436,13 @@ async function fetchAsset(path, signal) {
   await cachePut(url, blob);
   return blob.arrayBuffer();
 }
+// Pieces that play a song (Hina (Dress)'s Grand Piano, Saori (Swimsuit)'s DJ table, the idol stage) have two
+// interactions for the same students: the BgmTrack performance and an idle loop between songs.
+const songFurniture = new Set((cafeData?.interactions ?? []).filter((it) => /__BgmTrack_/.test(it.id)).map((it) => it.furnitureId));
 function cafeLabel(it, file) {
-  const name = it.kind === "victory" ? `Victory${it.variant ? ` (${it.variant})` : ""}` : it.name ?? furnitureNames[it.furnitureId] ?? it.furnitureId.replace(/^my_/, "").replace(/_/g, " ");
+  let name = it.kind === "victory" ? `Victory${it.variant ? ` (${it.variant})` : ""}` : it.name ?? furnitureNames[it.furnitureId] ?? it.furnitureId.replace(/^my_/, "").replace(/_/g, " ");
+  if (/__BgmTrack_/.test(it.id)) name += " (performance)";
+  else if (songFurniture.has(it.furnitureId) && it.studentSlots.every((sl) => sl.segments.every((g) => /Idle/i.test(g.clip)))) name += " (idle)";
   const seq = it.id.match(/__seq(\d+)$/);
   const base = seq ? `${name} (part ${Number(seq[1]) + 1})` : name;
   const others = it.studentSlots.filter((s) => s.studentGlb !== file).map((s) => title(byFile.get(s.studentGlb)) ?? s.studentGlb);
