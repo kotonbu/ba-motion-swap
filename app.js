@@ -2336,7 +2336,7 @@ addEventListener("hashchange", fromHash);
 // furniture/cafe_interactions.json describes each interaction as a looping timeline: clip segments for the
 // furniture and for each student slot, plus mouth-change events. The segments are spliced into one clip per
 // puppet, so the usual play/scrub controls drive everything; furniture and other students follow the model's time.
-const cafeData = await fetch(repoUrl("furniture/cafe_interactions.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+let cafeData = await fetch(repoUrl("furniture/cafe_interactions.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const byFile = new Map(models.map((m) => [m.file, m]));
 // in-game furniture names (SchaleDB; fandom wiki for the one SchaleDB lacks), keyed by furniture id
 const furnitureNames = await fetch("./furniture-names.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
@@ -2392,6 +2392,24 @@ for (const g of victoryData) {
   (cafeData ??= { interactions: [] }).interactions.push({ id: g.id, kind: "victory", variant: g.variant ?? null, furnitureId: null, furnitureGlb: null,
     furnitureTracks: [], duration: total, loop: true, multiStudent: true, studentSlots });
 }
+// Field interactions (field-interactions.json): story-map props (Seia's gym ball, Hina (Pajama)'s bed, ...)
+// whose clips are named after the student clip they go with. Both are authored around the same origin.
+// Each entry is a list of steps played in order (Start, the Ing part repeated, End), then looped.
+const fieldData = await fetch("./field-interactions.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+for (const g of fieldData) {
+  const studentSegs = g.students.map(() => []), furnSegs = [];
+  let t = 0;
+  for (const st of g.steps) {
+    for (let k = 0; k < st.repeat; k++, t += st.duration) {
+      st.students.forEach((clip, i) => studentSegs[i].push({ clip, start: t, duration: st.duration, clipIn: 0, timeScale: 1 }));
+      if (st.furniture) furnSegs.push({ clip: st.furniture, start: t, duration: st.duration, clipIn: 0, timeScale: 1 });
+    }
+  }
+  (cafeData ??= { interactions: [] }).interactions.push({ id: g.id, kind: "field", name: g.name, furnitureId: g.furnitureId,
+    furnitureGlb: g.furnitureGlb, duration: t, loop: true, multiStudent: g.students.length > 1,
+    furnitureTracks: furnSegs.length ? [{ segments: furnSegs }] : [],
+    studentSlots: g.students.map((file, i) => ({ trackName: String(i), studentGlb: file, segments: studentSegs[i], events: [], anchor: { position: [0, 0, 0] } })) });
+}
 const cafeByFile = new Map();
 for (const it of cafeData?.interactions ?? []) {
   for (const s of it.studentSlots) {
@@ -2419,7 +2437,7 @@ async function fetchAsset(path, signal) {
   return blob.arrayBuffer();
 }
 function cafeLabel(it, file) {
-  const name = it.kind === "victory" ? `Victory${it.variant ? ` (${it.variant})` : ""}` : furnitureNames[it.furnitureId] ?? it.furnitureId.replace(/^my_/, "").replace(/_/g, " ");
+  const name = it.kind === "victory" ? `Victory${it.variant ? ` (${it.variant})` : ""}` : it.name ?? furnitureNames[it.furnitureId] ?? it.furnitureId.replace(/^my_/, "").replace(/_/g, " ");
   const seq = it.id.match(/__seq(\d+)$/);
   const base = seq ? `${name} (part ${Number(seq[1]) + 1})` : name;
   const others = it.studentSlots.filter((s) => s.studentGlb !== file).map((s) => title(byFile.get(s.studentGlb)) ?? s.studentGlb);
@@ -2526,7 +2544,7 @@ async function buildOther(it, clipName, slot, anims, entry) {
     } catch (e) { disposePuppet(donor); throw e; }
   }
   const clip = new THREE.AnimationClip(clipName, it.duration,
-    [...toTracks(spliceTracks(anims ?? donor.clips, slot.segments, fitsUnder(donor.root))), ...(it.kind === "victory" ? [] : mouthTracks(donor, slot))]);
+    [...toTracks(spliceTracks(anims ?? donor.clips, slot.segments, fitsUnder(donor.root))), ...(it.kind === "victory" || it.kind === "field" ? [] : mouthTracks(donor, slot))]);
   const a = donor.mixer.clipAction(clip);
   a.setLoop(THREE.LoopRepeat, Infinity);
   a.play();
@@ -2728,7 +2746,7 @@ async function loadCafe(id, picks = new Map()) {
 
     clearCafe();
     host.clips.push(new THREE.AnimationClip(clipName, it.duration,
-      [...toTracks(spliceTracks(mainAnims, mainSlot.segments, fitsUnder(host.root))), ...(it.kind === "victory" ? [] : mouthTracks(host, mainSlot))]));
+      [...toTracks(spliceTracks(mainAnims, mainSlot.segments, fitsUnder(host.root))), ...(it.kind === "victory" || it.kind === "field" ? [] : mouthTracks(host, mainSlot))]));
     placeMain(mainSlot.anchor?.position, mainSlot.anchor?.yaw);
     let furnRun = null;
     if (furn) {

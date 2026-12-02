@@ -1,0 +1,404 @@
+[
+ {
+  "id": "field__seia_gymball",
+  "name": "Gym Ball",
+  "furnitureId": "Prop_Field_843_Zone11_GymBall",
+  "furnitureGlb": "furniture/Prop_Field_843_Zone11_GymBall.glb",
+  "students": [
+   "Seia.glb"
+  ],
+  "steps": [
+   {
+    "duration": 4.4333,
+    "repeat": 1,
+    "furniture": "Prop_Field_843_Zone11_GymBall_CH0070_NonWeapon_Start",
+    "students": [
+     "Field_GymBall_Start"
+    ]
+   },
+   {
+    "duration": 3.8667,
+    "repeat": 3,
+    "furniture": "Prop_Field_843_Zone11_GymBall_CH0070_NonWeapon_Ing",
+    "students": [
+     "Field_GymBall_Ing"
+    ]
+   },
+   {
+    "duration": 8.2667,
+    "repeat": 1,
+    "furniture": "Prop_Field_843_Zone11_GymBall_CH0070_NonWeapon_End",
+    "students": [
+     "Field_GymBall_End"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__seia_mic",
+  "name": "Microphone",
+  "furnitureId": "Prop_Field_843_Zone01_Mic",
+  "furnitureGlb": "furniture/Prop_Field_843_Zone01_Mic.glb",
+  "students": [
+   "Seia.glb"
+  ],
+  "steps": [
+   {
+    "duration": 23.9,
+    "repeat": 1,
+    "furniture": "Prop_Field_843_Zone01_Mic_CH0070_NonWeapon_01",
+    "students": [
+     "Field_Mike"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__seia_cabinet",
+  "name": "Cabinet",
+  "furnitureId": "Prop_Field_843_Zone05_Cabinet",
+  "furnitureGlb": "furniture/Prop_Field_843_Zone05_Cabinet.glb",
+  "students": [
+   "Seia.glb"
+  ],
+  "steps": [
+   {
+    "duration": 21.1333,
+    "repeat": 1,
+    "furniture": "Prop_Field_843_Zone05_Cabinet_CH0070_NonWeapon_01",
+    "students": [
+     "Field_Cabinet"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__seia_vending1",
+  "name": "Vending Machine",
+  "furnitureId": "Prop_Field_843_Zone07_VendingMachine",
+  "furnitureGlb": "furniture/Prop_Field_843_Zone07_VendingMachine.glb",
+  "students": [
+   "Seia.glb"
+  ],
+  "steps": [
+   {
+    "duration": 24.4333,
+    "repeat": 1,
+    "furniture": "Prop_Field_843_Zone07_VendingMachine_CH0070_NonWeapon_01",
+    "students": [
+     "Field_VendingMachine1"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__seia_vending2",
+  "name": "Vending Machine (2)",
+  "furnitureId": "Prop_Field_843_Zone07_VendingMachine",
+  "furnitureGlb": "furniture/Prop_Field_843_Zone07_VendingMachine.glb",
+  "students": [
+   "Seia.glb"
+  ],
+  "steps": [
+   {
+    "duration": 26.6667,
+    "repeat": 1,
+    "furniture": "Prop_Field_843_Zone07_VendingMachine_CH0070_NonWeapon_02",
+    "students": [
+     "Field_VendingMachine2"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__seia_riosbot",
+  "name": "Riding Rio's Bot",
+  "furnitureId": null,
+  "furnitureGlb": null,
+  "students": [
+   "Seia.glb",
+   "Rio's Bot.glb"
+  ],
+  "steps": [
+   {
+    "duration": 17.8667,
+    "repeat": 1,
+    "furniture": null,
+    "students": [
+     "Field_RiosBot",
+     "Field_RiosBot_Seia"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__hina_bookshelf",
+  "name": "Bookshelf",
+  "furnitureId": "field_833_common_bookshelf_01",
+  "furnitureGlb": "furniture/field_833_common_bookshelf_01.glb",
+  "students": [
+   "Hina.glb"
+  ],
+  "steps": [
+   {
+    "duration": 8.6667,
+    "repeat": 1,
+    "furniture": "833_common_bookshelf_01_Field_Player_Hina_Original_Start",
+    "students": [
+     "Field_Cafe_833_common_bookshelf_01_Start"
+    ]
+   },
+   {
+    "duration": 4.8333,
+    "repeat": 2,
+    "furniture": "833_common_bookshelf_01_Field_Player_Hina_Original_Ing",
+    "students": [
+     "Field_Cafe_833_common_bookshelf_01_Ing"
+    ]
+   },
+   {
+    "duration": 6.3667,
+    "repeat": 1,
+    "furniture": "833_common_bookshelf_01_Field_Player_Hina_Original_End",
+    "students": [
+     "Field_Cafe_833_common_bookshelf_01_End"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__hina_piano",
+  "name": "Piano",
+  "furnitureId": "Field_05_piano_01",
+  "furnitureGlb": "furniture/Field_05_piano_01.glb",
+  "students": [
+   "Hina.glb"
+  ],
+  "steps": [
+   {
+    "duration": 5.1667,
+    "repeat": 1,
+    "furniture": null,
+    "students": [
+     "Field_Cafe_Field_05_piano_01"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__hinadress_table",
+  "name": "Table",
+  "furnitureId": "field_833_common_table_04",
+  "furnitureGlb": "furniture/field_833_common_table_04.glb",
+  "students": [
+   "Hina (Dress).glb"
+  ],
+  "steps": [
+   {
+    "duration": 4.6667,
+    "repeat": 1,
+    "furniture": "field_833_common_table_04_Field_Player_CH0230_01_Start",
+    "students": [
+     "Field_Cafe_field_833_common_table_04_01_Start"
+    ]
+   },
+   {
+    "duration": 10.0,
+    "repeat": 1,
+    "furniture": "field_833_common_table_04_Field_Player_CH0230_01_Ing",
+    "students": [
+     "Field_Cafe_field_833_common_table_04_01_Ing"
+    ]
+   },
+   {
+    "duration": 2.8333,
+    "repeat": 1,
+    "furniture": "field_833_common_table_04_Field_Player_CH0230_01_End",
+    "students": [
+     "Field_Cafe_field_833_common_table_04_01_End"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__hinapajama_windowsofa",
+  "name": "Window Sofa",
+  "furnitureId": "Prop_Field_833_Zone01_Windowsofa",
+  "furnitureGlb": "furniture/Prop_Field_833_Zone01_Windowsofa.glb",
+  "students": [
+   "Hina (Pajama).glb"
+  ],
+  "steps": [
+   {
+    "duration": 7.0,
+    "repeat": 1,
+    "furniture": "Prop_Field_833_Zone01_Windowsofa_Field_Player_NP0009_01_Start",
+    "students": [
+     "Cafe_Prop_Field_833_Zone01_Windowsofa_01_Start"
+    ]
+   },
+   {
+    "duration": 10.0,
+    "repeat": 1,
+    "furniture": "Prop_Field_833_Zone01_Windowsofa_Field_Player_NP0009_01_Ing",
+    "students": [
+     "Cafe_Prop_Field_833_Zone01_Windowsofa_01_Ing"
+    ]
+   },
+   {
+    "duration": 5.3333,
+    "repeat": 1,
+    "furniture": "Prop_Field_833_Zone01_Windowsofa_Field_Player_NP0009_01_End",
+    "students": [
+     "Cafe_Prop_Field_833_Zone01_Windowsofa_01_End"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__hinapajama_bed__seq0",
+  "name": "Bed",
+  "furnitureId": "Prop_Field_833_Zone01_Bed",
+  "furnitureGlb": "furniture/Prop_Field_833_Zone01_Bed.glb",
+  "students": [
+   "Hina (Pajama).glb"
+  ],
+  "steps": [
+   {
+    "duration": 9.4333,
+    "repeat": 1,
+    "furniture": "Prop_Field_833_Zone01_Bed_Field_Player_NP0009_Day00",
+    "students": [
+     "Cafe_Prop_Field_833_Zone01_Bed_Day00"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__hinapajama_bed__seq1",
+  "name": "Bed",
+  "furnitureId": "Prop_Field_833_Zone01_Bed",
+  "furnitureGlb": "furniture/Prop_Field_833_Zone01_Bed.glb",
+  "students": [
+   "Hina (Pajama).glb"
+  ],
+  "steps": [
+   {
+    "duration": 5.5,
+    "repeat": 1,
+    "furniture": "Prop_Field_833_Zone01_Bed_Field_Player_NP0009_Day01",
+    "students": [
+     "Cafe_Prop_Field_833_Zone01_Bed_Day01"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__hinapajama_bed__seq2",
+  "name": "Bed",
+  "furnitureId": "Prop_Field_833_Zone01_Bed",
+  "furnitureGlb": "furniture/Prop_Field_833_Zone01_Bed.glb",
+  "students": [
+   "Hina (Pajama).glb"
+  ],
+  "steps": [
+   {
+    "duration": 5.5,
+    "repeat": 1,
+    "furniture": "Prop_Field_833_Zone01_Bed_Field_Player_NP0009_Day02",
+    "students": [
+     "Cafe_Prop_Field_833_Zone01_Bed_Day02"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__hinapajama_bed__seq3",
+  "name": "Bed",
+  "furnitureId": "Prop_Field_833_Zone01_Bed",
+  "furnitureGlb": "furniture/Prop_Field_833_Zone01_Bed.glb",
+  "students": [
+   "Hina (Pajama).glb"
+  ],
+  "steps": [
+   {
+    "duration": 6.0,
+    "repeat": 1,
+    "furniture": "Prop_Field_833_Zone01_Bed_Field_Player_NP0009_Day03",
+    "students": [
+     "Cafe_Prop_Field_833_Zone01_Bed_Day03"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__nikofield_cat",
+  "name": "Cat",
+  "furnitureId": "Prop_Field_Ex2_Zone02_Cat",
+  "furnitureGlb": "furniture/Prop_Field_Ex2_Zone02_Cat.glb",
+  "students": [
+   "Niko (Field).glb"
+  ],
+  "steps": [
+   {
+    "duration": 4.0,
+    "repeat": 1,
+    "furniture": "Prop_Field_Ex2_Zone02_Cat_NP0283_NonWeapon_01_Start",
+    "students": [
+     "Prop_Field_Ex2_Zone02_Cat_01_Start"
+    ]
+   },
+   {
+    "duration": 3.0,
+    "repeat": 3,
+    "furniture": "Prop_Field_Ex2_Zone02_Cat_NP0283_NonWeapon_01_Idle",
+    "students": [
+     "Prop_Field_Ex2_Zone02_Cat_01_Ing"
+    ]
+   },
+   {
+    "duration": 9.0,
+    "repeat": 1,
+    "furniture": "Prop_Field_Ex2_Zone02_Cat_NP0283_NonWeapon_01_End",
+    "students": [
+     "Prop_Field_Ex2_Zone02_Cat_01_End"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field__nikofield_bench",
+  "name": "Bench",
+  "furnitureId": "Prop_Field_Ex2_Zone02_bench",
+  "furnitureGlb": "furniture/Prop_Field_Ex2_Zone02_bench.glb",
+  "students": [
+   "Niko (Field).glb"
+  ],
+  "steps": [
+   {
+    "duration": 8.6667,
+    "repeat": 1,
+    "furniture": "Prop_Field_Ex2_Zone02_bench_NP0283_NonWeapon_Start",
+    "students": [
+     "bench_Start"
+    ]
+   },
+   {
+    "duration": 17.3333,
+    "repeat": 1,
+    "furniture": "Prop_Field_Ex2_Zone02_bench_NP0283_NonWeapon_Ing",
+    "students": [
+     "bench_Ing"
+    ]
+   },
+   {
+    "duration": 2.5,
+    "repeat": 1,
+    "furniture": "Prop_Field_Ex2_Zone02_bench_NP0283_NonWeapon_End",
+    "students": [
+     "bench_End"
+    ]
+   }
+  ]
+ }
+]
