@@ -320,7 +320,7 @@ scene.background = new THREE.Color($("bg").value);
 const PROPS_KEY = "ba-viewer-props";
 try {
   const saved = localStorage.getItem(PROPS_KEY);
-  if (["all", "noacc", "none"].includes(saved)) $("props").value = saved;
+  if (["all", "noacc", "nofurn", "none"].includes(saved)) $("props").value = saved;
 } catch {}
 // Keep camera: switching to another student leaves the view as it is (only the first model is framed)
 const KEEP_CAM_KEY = "ba-viewer-keep-camera";
@@ -1039,7 +1039,7 @@ function nodesOf(clip) {
 function applyOptionalProps() {
   const d = driver();
   if (!d) return;
-  propsFor(d, model, swap, $("props").value, action?.getClip());
+  propsFor(d, model, swap, propsMode(), action?.getClip());
 }
 // d = the puppet playing the clip, model = the one shown (the same without a swap)
 function propsFor(d, model, swap, mode, clip) {
@@ -2155,7 +2155,7 @@ function framePosedModel(moveCamera, steady) {
   model.root.updateMatrixWorld(true);
   const box = new THREE.Box3();
   const v = new THREE.Vector3();
-  const frameRoots = [model.root, ...cafeLook().puppets.map((p) => p.root)];
+  const frameRoots = [model.root, ...cafeLook().puppets.map((p) => p.root).filter((r) => r.visible)];
   for (const fr of frameRoots) fr.traverse((o) => {
     if (!o.isMesh || o.userData.isOutline || !o.visible || model.props.includes(o)) return;
     const pos = o.geometry.attributes.position;
@@ -2319,7 +2319,10 @@ applyMxState(false);
 syncMxUi();
 $("props").addEventListener("change", (e) => {
   try { localStorage.setItem(PROPS_KEY, e.target.value); } catch {}
+  const hadFurniture = cafe?.furn?.p.root.visible;
+  applyFurniture();
   step(0);
+  if (cafe?.furn && cafe.furn.p.root.visible !== hadFurniture) frameModel(false); // refit the ground, leave the camera
 });
 function setBackground(value, save = true) {
   $("bg").value = value;
@@ -2765,6 +2768,19 @@ function furniturePuppet(gltf, id) {
 }
 
 let cafe = null;      // { it, host, clipName, furn: {p, action} | null, others: [participant] }
+// Props "No furniture" (and "None"): hide the piece an interaction is played on; students stay where the
+// timeline puts them. Hidden furniture isn't drawn, casts no shadow and is left out of framing and the export
+// crop. "No furniture" can only be picked while an interaction has furniture; otherwise it shows everything.
+function applyFurniture() {
+  const opt = $("props").querySelector('option[value="nofurn"]');
+  opt.disabled = !cafe?.furn;
+  opt.title = cafe?.furn ? "" : "Only in interactions with furniture";
+  if (cafe?.furn) cafe.furn.p.root.visible = !["nofurn", "none"].includes($("props").value);
+}
+// the Props value for the students' own props and accessories ("No furniture" leaves those all shown)
+function propsMode() {
+  return $("props").value === "nofurn" ? "all" : $("props").value;
+}
 let cafeToken = 0;
 // Other students in a shared interaction. The slot's own student (donor) always plays the slot's motion;
 // when a different model is picked for the slot, that model is shown and copies the donor's pose (motion swap).
@@ -2839,6 +2855,7 @@ function syncCafeOptions() {
   syncCafeWith();
 }
 function syncCafeWith() {
+  applyFurniture();
   const box = $("cafe-with");
   box.replaceChildren();
   // a part nobody else can play (Rio's Bot under Seia) gets no chip: there'd be nothing to pick, nor halo/props to set
@@ -3001,6 +3018,7 @@ async function loadCafe(id, picks = new Map()) {
     }
     others.forEach(attachOther);
     cafe = { it, host, clipName, furn: furnRun, others };
+    applyFurniture();
     applyLook();
     fillAnimOptions();
     playClip(clipName);
