@@ -137,6 +137,17 @@
       <p class="mx-foot">Passes: Body · Face · Hair · EyeMouth · Eyebrow · Halo</p>
     </aside>
 
+    <button id="previews-btn" class="btn previews-btn" title="Animation previews (P)" aria-controls="previews" aria-expanded="false">▦ Previews</button>
+    <aside id="previews" class="previews hidden" aria-label="Animation previews">
+      <header class="previews-head">
+        <h3>Animations <span id="previews-count" class="muted"></span></h3>
+        <button id="previews-close" type="button" class="icon-btn" aria-label="Close animation previews">✕</button>
+      </header>
+      <div id="previews-filters" class="previews-filters" role="group" aria-label="Show animations of a kind"></div>
+      <div id="previews-list" class="previews-list"></div>
+      <p id="previews-note" class="previews-note muted hidden"></p>
+    </aside>
+
     <section id="controls" class="hidden">
       <div class="row chips">
         <button id="chip-model" class="chip" title="Change model">
@@ -245,6 +256,7 @@
       <div><dt><kbd>L</kbd></dt><dd>Loop on / off</dd></div>
       <div><dt><kbd>R</kbd></dt><dd>Reset camera</dd></div>
       <div><dt><kbd>F</kbd></dt><dd>Face close-up</dd></div>
+      <div><dt><kbd>P</kbd></dt><dd>Animation previews</dd></div>
       <div><dt><kbd>X</kbd></dt><dd>Swap model and motion student</dd></div>
       <div><dt><kbd>N</kbd></dt><dd>Random student (model or motion, by tab)</dd></div>
       <div><dt><kbd>M</kbd></dt><dd>Switch Model / Motion tab</dd></div>
