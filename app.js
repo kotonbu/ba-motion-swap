@@ -1964,12 +1964,18 @@ function fitCamera(cam, times, padding) {
 }
 
 // moveCamera = false: only fit the ground, shadow and light to the scene (Keep camera)
-function frameModel(moveCamera = true) {
+// steady (the Reset camera button): the framing follows the pose on screen, so while a clip plays each click
+// would land slightly differently (breathing, a walk cycle). If the camera is still where the last framing put
+// it and the new framing is within STEADY of it, the camera stays; bigger changes (Malkuth's PhaseChange_03
+// pulling in from wide to close) still re-frame, and so does any click after the camera was moved (#4).
+const STEADY = 0.05; // of the camera's distance, for both the distance and the centre
+let lastFraming = null; // { target, position, dist } the camera was last framed to
+function frameModel(moveCamera = true, steady = false) {
   if (!model) return;
   step(0);
-  withSelectedMouth(() => framePosedModel(moveCamera));
+  withSelectedMouth(() => framePosedModel(moveCamera, steady));
 }
-function framePosedModel(moveCamera) {
+function framePosedModel(moveCamera, steady) {
   model.root.updateMatrixWorld(true);
   const box = new THREE.Box3();
   const v = new THREE.Vector3();
@@ -1991,13 +1997,17 @@ function framePosedModel(moveCamera) {
   const panel = $("controls").offsetHeight ? $("controls").offsetHeight + 12 : 0;
   const usable = Math.max(0.35, 1 - panel / Math.max($("stage").clientHeight, 1));
   const dist = (h / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.15 / usable;
-  if (moveCamera) {
+  const last = lastFraming, tol = last && last.dist * 0.002;
+  const untouched = last && camera.position.distanceTo(last.position) < tol && controls.target.distanceTo(last.target) < tol;
+  const close = untouched && Math.abs(dist / last.dist - 1) < STEADY && center.distanceTo(last.target) < STEADY * last.dist;
+  if (moveCamera && !(steady && close)) {
     controls.target.copy(center);
     camera.position.set(center.x, center.y + h * 0.05, center.z + dist);
     camera.near = dist / 100;
     camera.far = dist * 20;
     camera.updateProjectionMatrix();
     controls.update();
+    lastFraming = { target: controls.target.clone(), position: camera.position.clone(), dist };
   }
   ground.position.set(center.x, box.min.y, center.z);
   ground.scale.setScalar(h * 6);
@@ -2145,7 +2155,7 @@ function setBackground(value, save = true) {
 }
 $("bg").addEventListener("input", (e) => setBackground(e.target.value));
 $("bg-reset").addEventListener("click", () => setBackground(BG_DEFAULT, false));
-$("reset-cam").addEventListener("click", frameModel);
+$("reset-cam").addEventListener("click", () => frameModel(true, true));
 // ---------- export ----------
 // Off-screen renderer used by export.js: poses the model at exact clip times and reads frames back at any
 // size, optionally with a transparent background.
@@ -2302,7 +2312,7 @@ addEventListener("keydown", (e) => {
     ",": () => stepFrames(-1),
     ".": () => stepFrames(1),
     l: () => { $("loop").checked = !$("loop").checked; $("loop").dispatchEvent(new Event("change")); },
-    r: frameModel,
+    r: () => frameModel(true, true),
     f: frameFace,
     x: swapPair,
     e: () => $("export-btn").click(),
