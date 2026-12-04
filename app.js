@@ -781,6 +781,9 @@ function makePuppet(gltf, entry) {
   // file carries them too, and on the main body they break it (Saori (Dress)'s hips go through her dress).
   // They're dropped here; the "(Cafe)" model has them.
   if (CAFE_CLIPS_ELSEWHERE.has(entry.name)) p.clips = p.clips.filter((c) => !/^Cafe_/i.test(c.name));
+  // "Recorded", "Recorded_1", ...: Unity recorder leftovers in some files (Himari (Battle), Takane, Arisu (Battle),
+  // ...). They move no bones, only mouth shapes and the mesh node, so as animations they're a frozen rest pose.
+  p.clips = p.clips.filter((c) => !/^Recorded(_\d+)?$/i.test(c.name));
   p.switchDefaults = new Map();
   const groups = p.switchParts.map(({ plain, full }) => [...plain.meshes, ...full.meshes]);
   const members = groups.flat();
