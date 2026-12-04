@@ -676,6 +676,10 @@ function makePuppet(gltf, entry) {
   }
   p.squash = meshes.map(squashSwitch).filter(Boolean);
   p.switchParts = buildSwitchParts(root, meshes);
+  // Cafe clips that belong to a separate cafe body: the game plays them on that "(Cafe)" model, but the main
+  // file carries them too, and on the main body they break it (Saori (Dress)'s hips go through her dress).
+  // They're dropped here; the "(Cafe)" model has them.
+  if (CAFE_CLIPS_ELSEWHERE.has(entry.name)) p.clips = p.clips.filter((c) => !/^Cafe_/i.test(c.name));
   p.switchDefaults = new Map();
   const groups = p.switchParts.map(({ plain, full }) => [...plain.meshes, ...full.meshes]);
   const members = groups.flat();
@@ -1015,6 +1019,7 @@ function hideAlternateParts(root, meshes) {
 // equipment keeps the rest (Ui (Swimsuit)'s mug stays a prop, her suitcase becomes an accessory)
 // Extra bones that belong to a student's accessory though their names don't say so: Serina (Christmas)'s
 // bell sits in her gift bag but hangs off its own bone_bell, beside bone_gift_bag.
+const CAFE_CLIPS_ELSEWHERE = new Set(["Saori (Dress)"]);
 const ACCESSORY_BONES = {
   "Serina (Christmas)": /^bone_bell/i,
 };
