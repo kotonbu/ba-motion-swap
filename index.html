@@ -18,21 +18,31 @@
 <div id="app">
   <aside id="sidebar">
     <header class="side-head">
-      <h1>Model Viewer</h1>
+      <h1 data-i18n="app.heading">Model Viewer</h1>
       <span class="head-btns">
-        <button id="theme-toggle" class="icon-btn head-btn" title="Theme: system (T)" aria-label="Switch theme">◐</button>
-        <button id="shortcuts-btn" class="icon-btn head-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
-        <button id="close-side" class="icon-btn head-btn" title="Hide student list (S)" aria-label="Hide student list">«</button>
+        <div class="lang-wrap">
+          <button id="lang-btn" type="button" class="icon-btn head-btn lang-btn" aria-haspopup="menu" aria-expanded="false" data-i18n-title="lang.title" data-i18n-aria="lang.label" title="Language" aria-label="Language">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="8" r="6.25"/>
+              <path d="M1.75 8h12.5M8 1.75c1.8 1.7 2.8 3.9 2.8 6.25S9.8 12.55 8 14.25M8 1.75C6.2 3.45 5.2 5.65 5.2 8s1 4.55 2.8 6.25"/>
+            </svg>
+            <span id="lang-code" class="lang-code">EN</span>
+          </button>
+          <div id="lang-menu" class="lang-menu" role="menu" hidden></div>
+        </div>
+        <button id="theme-toggle" class="icon-btn head-btn" title="Theme: system (T)" data-i18n-aria="theme.switch" aria-label="Switch theme">◐</button>
+        <button id="shortcuts-btn" class="icon-btn head-btn" data-i18n-title="head.shortcutsTitle" data-i18n-aria="head.shortcutsAria" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+        <button id="close-side" class="icon-btn head-btn" data-i18n-title="head.hideSideTitle" data-i18n-aria="head.hideSideAria" title="Hide student list (S)" aria-label="Hide student list">«</button>
       </span>
     </header>
-    <div class="tabs" role="tablist" aria-label="What a click picks">
-      <button id="tab-model" role="tab" aria-selected="true">Model</button>
-      <button id="tab-motion" role="tab" aria-selected="false">Motion</button>
+    <div class="tabs" role="tablist" data-i18n-aria="tabs.aria" aria-label="What a click picks">
+      <button id="tab-model" role="tab" aria-selected="true" data-i18n="tabs.model">Model</button>
+      <button id="tab-motion" role="tab" aria-selected="false" data-i18n="tabs.motion">Motion</button>
     </div>
-    <p id="pick-hint" class="hint">Pick the student to show.</p>
+    <p id="pick-hint" class="hint" data-i18n="hint.pickModel">Pick the student to show.</p>
     <div class="search-row">
-      <input id="search" type="search" placeholder="Search students (/)" autocomplete="off" aria-label="Search students">
-      <button id="random-btn" class="btn subtle random-btn" title="Random pick (N)" aria-label="Pick a random student">
+      <input id="search" type="search" placeholder="Search students (/)" autocomplete="off" data-i18n-aria="search.aria" aria-label="Search students">
+      <button id="random-btn" class="btn subtle random-btn" data-i18n-title="random.title" data-i18n-aria="random.aria" title="Random pick (N)" aria-label="Pick a random student">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M1.5 4.5h2.7c1.2 0 2.2.6 2.9 1.6l1.8 3.8c.7 1 1.7 1.6 2.9 1.6h2.7M1.5 11.5h2.7c1 0 1.9-.4 2.5-1.2M14.5 4.5h-2.7c-1 0-1.9.4-2.5 1.2M12.8 2.6l1.9 1.9-1.9 1.9M12.8 9.6l1.9 1.9-1.9 1.9"/>
         </svg>
@@ -41,159 +51,159 @@
     <div class="filter-bar">
       <button id="filter-btn" class="btn subtle small filter-btn" aria-expanded="false" aria-controls="filter-pane">
         <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5h12M4.5 8h7M7 12.5h2"/></svg>
-        Filters <span id="filter-count" class="filter-count" hidden></span>
+        <span data-i18n="filter.button">Filters</span> <span id="filter-count" class="filter-count" hidden></span>
         <svg class="chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <span id="match-count" class="match-count"></span>
     </div>
     <div id="filter-pane" class="filter-pane" hidden>
       <fieldset>
-        <legend>Show only</legend>
-        <label class="check small"><input type="checkbox" id="f-downloaded"> Downloaded</label>
-        <label class="check small"><input type="checkbox" id="f-furniture"> Furniture interactions</label>
-        <label class="check small"><input type="checkbox" id="f-victory"> Victory poses</label>
+        <legend data-i18n="filter.showOnly">Show only</legend>
+        <label class="check small"><input type="checkbox" id="f-downloaded"> <span data-i18n="filter.downloaded">Downloaded</span></label>
+        <label class="check small"><input type="checkbox" id="f-furniture"> <span data-i18n="filter.furniture">Furniture interactions</span></label>
+        <label class="check small"><input type="checkbox" id="f-victory"> <span data-i18n="filter.victory">Victory poses</span></label>
         <div class="filter-row">
-          <label class="check small"><input type="checkbox" id="f-shared"> Shared interactions</label>
-          <select id="f-shared-size" class="filter-select" aria-label="Students in the shared interaction">
-            <option value="2">2+ students</option>
-            <option value="3">3+ students</option>
-            <option value="4">4 students</option>
+          <label class="check small"><input type="checkbox" id="f-shared"> <span data-i18n="filter.shared">Shared interactions</span></label>
+          <select id="f-shared-size" class="filter-select" data-i18n-aria="filter.sharedSizeAria" aria-label="Students in the shared interaction">
+            <option value="2" data-i18n="filter.shared2">2+ students</option>
+            <option value="3" data-i18n="filter.shared3">3+ students</option>
+            <option value="4" data-i18n="filter.shared4">4 students</option>
           </select>
         </div>
-        <label class="check small"><input type="checkbox" id="f-extras"> Extra animation sets</label>
+        <label class="check small"><input type="checkbox" id="f-extras"> <span data-i18n="filter.extras">Extra animation sets</span></label>
       </fieldset>
       <fieldset>
-        <legend>Type</legend>
-        <label class="check small"><input type="radio" name="f-type" id="f-type-all" value="all" checked> All</label>
-        <label class="check small"><input type="radio" name="f-type" id="f-type-student" value="student"> Students</label>
-        <label class="check small"><input type="radio" name="f-type" id="f-type-npc" value="npc"> NPCs &amp; bosses</label>
+        <legend data-i18n="filter.type">Type</legend>
+        <label class="check small"><input type="radio" name="f-type" id="f-type-all" value="all" checked> <span data-i18n="filter.typeAll">All</span></label>
+        <label class="check small"><input type="radio" name="f-type" id="f-type-student" value="student"> <span data-i18n="filter.typeStudent">Students</span></label>
+        <label class="check small"><input type="radio" name="f-type" id="f-type-npc" value="npc"> <span data-i18n="filter.typeNpc">NPCs &amp; bosses</span></label>
       </fieldset>
-      <button id="filter-clear" class="btn subtle small">Clear filters</button>
+      <button id="filter-clear" class="btn subtle small" data-i18n="filter.clear">Clear filters</button>
     </div>
-    <ul id="list" role="listbox" aria-label="Students"></ul>
+    <ul id="list" role="listbox" data-i18n-aria="list.aria" aria-label="Students"></ul>
     <footer class="side-foot">
       <div id="storage">—</div>
-      <button id="clear-all" class="btn subtle">Clear downloads</button>
+      <button id="clear-all" class="btn subtle" data-i18n="storage.clearAll">Clear downloads</button>
     </footer>
   </aside>
 
   <main id="stage">
     <canvas id="canvas"></canvas>
-    <button id="open-side" class="btn floating" aria-label="Show student list">☰ Students</button>
+    <button id="open-side" class="btn floating" data-i18n-aria="side.showAria" aria-label="Show student list">☰ <span data-i18n="side.openBtn">Students</span></button>
     <div id="empty" class="overlay">
-      <p>Pick a student to load their model.</p>
-      <p class="muted">Models are downloaded from GitHub once and kept in your browser.</p>
-      <button id="empty-random" class="btn">Random student</button>
-      <p class="muted repo-note">View the source code or report an issue on <a href="https://github.com/kotonbu/ba-motion-swap" target="_blank" rel="noopener">GitHub</a>.</p>
+      <p data-i18n="empty.pick">Pick a student to load their model.</p>
+      <p class="muted" data-i18n="empty.cachedNote">Models are downloaded from GitHub once and kept in your browser.</p>
+      <button id="empty-random" class="btn" data-i18n="empty.random">Random student</button>
+      <p class="muted repo-note" data-i18n-repo>View the source code or report an issue on <a href="https://github.com/kotonbu/ba-motion-swap" target="_blank" rel="noopener">GitHub</a>.</p>
     </div>
     <div id="loading" class="overlay hidden">
-      <p id="loading-text">Downloading…</p>
+      <p id="loading-text" data-i18n="loading.default">Downloading…</p>
       <div class="bar"><div id="bar-fill"></div></div>
     </div>
     <div id="error" class="overlay hidden" role="alert"></div>
 
-    <aside id="mx-panel" class="mx-panel hidden" aria-label="Blue Archive MX shader settings">
+    <aside id="mx-panel" class="mx-panel hidden" data-i18n-aria="mx.panelAria" aria-label="Blue Archive MX shader settings">
       <header class="mx-head">
-        <h3>Blue Archive (MX)</h3>
+        <h3 data-i18n="mx.title">Blue Archive (MX)</h3>
         <span class="mx-head-actions">
-          <button id="mx-reset" type="button" class="btn subtle small">Reset</button>
-          <button id="mx-close" type="button" class="icon-btn" aria-label="Close shader settings">✕</button>
+          <button id="mx-reset" type="button" class="btn subtle small" data-i18n="mx.reset">Reset</button>
+          <button id="mx-close" type="button" class="icon-btn" data-i18n-aria="mx.closeAria" aria-label="Close shader settings">✕</button>
         </span>
       </header>
       <div class="mx-sliders">
         <label class="mx-field">
-          <span>Light angle <b id="mx-az-val">32°</b></span>
+          <span><em data-i18n="mx.lightAngle">Light angle</em> <b id="mx-az-val">32°</b></span>
           <input type="range" id="mx-az" min="-180" max="180" step="1" value="32">
         </label>
         <label class="mx-field">
-          <span>Light height <b id="mx-el-val">48°</b></span>
+          <span><em data-i18n="mx.lightHeight">Light height</em> <b id="mx-el-val">48°</b></span>
           <input type="range" id="mx-el" min="-15" max="85" step="1" value="48">
         </label>
         <label class="mx-field">
-          <span>Shadow threshold <b id="mx-thresh-val">0.38</b></span>
+          <span><em data-i18n="mx.shadowThreshold">Shadow threshold</em> <b id="mx-thresh-val">0.38</b></span>
           <input type="range" id="mx-thresh" min="0.05" max="0.85" step="0.01" value="0.38">
         </label>
         <label class="mx-field">
-          <span>Light sharpness <b id="mx-sharp-val">0.030</b></span>
+          <span><em data-i18n="mx.lightSharpness">Light sharpness</em> <b id="mx-sharp-val">0.030</b></span>
           <input type="range" id="mx-sharp" min="0.005" max="0.25" step="0.005" value="0.03">
         </label>
         <label class="mx-field">
-          <span>Rim strength <b id="mx-rim-val">0.55</b></span>
+          <span><em data-i18n="mx.rimStrength">Rim strength</em> <b id="mx-rim-val">0.55</b></span>
           <input type="range" id="mx-rim" min="0" max="2" step="0.05" value="0.55">
         </label>
         <label class="mx-field">
-          <span>Hair specular <b id="mx-spec-val">0.18</b></span>
+          <span><em data-i18n="mx.hairSpecular">Hair specular</em> <b id="mx-spec-val">0.18</b></span>
           <input type="range" id="mx-spec" min="0" max="0.45" step="0.01" value="0.18">
         </label>
         <label class="mx-field">
-          <span>Outline scale <b id="mx-outline-val">1.00×</b></span>
+          <span><em data-i18n="mx.outlineScale">Outline scale</em> <b id="mx-outline-val">1.00×</b></span>
           <input type="range" id="mx-outline" min="0.2" max="2.5" step="0.05" value="1">
         </label>
         <label class="mx-field">
-          <span>Dither clip <b id="mx-dither-val">0.00</b></span>
+          <span><em data-i18n="mx.ditherClip">Dither clip</em> <b id="mx-dither-val">0.00</b></span>
           <input type="range" id="mx-dither" min="0" max="0.95" step="0.02" value="0">
         </label>
       </div>
-      <p class="mx-foot">Passes: Body · Face · Hair · EyeMouth · Eyebrow · Halo</p>
+      <p class="mx-foot" data-i18n="mx.passes">Passes: Body · Face · Hair · EyeMouth · Eyebrow · Halo</p>
     </aside>
 
     <pre id="perf" class="perf hidden" aria-hidden="true"></pre>
-    <button id="previews-btn" class="btn previews-btn" title="Animation previews (P)" aria-controls="previews" aria-expanded="false">▦ Previews</button>
-    <aside id="previews" class="previews hidden" aria-label="Animation previews">
+    <button id="previews-btn" class="btn previews-btn" data-i18n-title="previews.btnTitle" title="Animation previews (P)" aria-controls="previews" aria-expanded="false">▦ <span data-i18n="previews.btn">Previews</span></button>
+    <aside id="previews" class="previews hidden" data-i18n-aria="previews.panelAria" aria-label="Animation previews">
       <header class="previews-head">
-        <h3>Animations <span id="previews-count" class="muted"></span></h3>
-        <button id="previews-close" type="button" class="icon-btn" aria-label="Close animation previews">✕</button>
+        <h3><em data-i18n="previews.heading">Animations</em> <span id="previews-count" class="muted"></span></h3>
+        <button id="previews-close" type="button" class="icon-btn" data-i18n-aria="previews.closeAria" aria-label="Close animation previews">✕</button>
       </header>
-      <div id="previews-filters" class="previews-filters" role="group" aria-label="Show animations of a kind"></div>
+      <div id="previews-filters" class="previews-filters" role="group" data-i18n-aria="previews.filtersAria" aria-label="Show animations of a kind"></div>
       <div id="previews-list" class="previews-list"></div>
       <p id="previews-note" class="previews-note muted hidden"></p>
     </aside>
 
     <section id="controls" class="hidden">
       <div class="row chips">
-        <button id="chip-model" class="chip" title="Change model">
-          <img alt=""><span class="chip-text"><small>Model</small><b></b></span>
+        <button id="chip-model" class="chip" data-i18n-title="controls.changeModel" title="Change model">
+          <img alt=""><span class="chip-text"><small data-i18n="controls.modelChip">Model</small><b></b></span>
         </button>
-        <button id="swap-pair" class="icon-btn swap-btn" title="Swap model and motion student (X)" aria-label="Swap model and motion student" disabled>⇄</button>
-        <button id="chip-motion" class="chip" title="Change motion source">
-          <img alt=""><span class="chip-text"><small>Motion from</small><b></b></span>
+        <button id="swap-pair" class="icon-btn swap-btn" data-i18n-title="controls.swapTitle" data-i18n-aria="controls.swapAria" title="Swap model and motion student (X)" aria-label="Swap model and motion student" disabled>⇄</button>
+        <button id="chip-motion" class="chip" data-i18n-title="controls.changeMotion" title="Change motion source">
+          <img alt=""><span class="chip-text"><small data-i18n="controls.motionFromChip">Motion from</small><b></b></span>
         </button>
-        <button id="reset-motion" class="icon-btn hidden" title="Use the model's own motions" aria-label="Use the model's own motions">✕</button>
+        <button id="reset-motion" class="icon-btn hidden" data-i18n-title="controls.resetMotion" data-i18n-aria="controls.resetMotion" title="Use the model's own motions" aria-label="Use the model's own motions">✕</button>
         <span class="spacer"></span>
-        <button id="delete-model" class="btn subtle small">Delete download</button>
-        <button id="hide-controls" class="icon-btn panel-hide" title="Hide controls (H)" aria-label="Hide controls">
+        <button id="delete-model" class="btn subtle small" data-i18n="controls.deleteDownload">Delete download</button>
+        <button id="hide-controls" class="icon-btn panel-hide" data-i18n-title="controls.hideTitle" data-i18n-aria="controls.hideAria" title="Hide controls (H)" aria-label="Hide controls">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
       <p id="retarget-note" class="hint hidden"></p>
       <div class="row">
-        <label class="field grow">Animation
+        <label class="field grow"><span data-i18n="controls.animation">Animation</span>
           <select id="anim"></select>
         </label>
-        <label class="field">Mouth
+        <label class="field"><span data-i18n="controls.mouth">Mouth</span>
           <select id="mouth"></select>
         </label>
       </div>
       <div class="row">
-        <label class="field grow">Interaction
-          <select id="cafe" disabled><option value="">None</option></select>
+        <label class="field grow"><span data-i18n="controls.interaction">Interaction</span>
+          <select id="cafe" disabled><option value="" data-i18n="controls.none">None</option></select>
         </label>
       </div>
       <div id="cafe-with" class="row chips cafe-with hidden"></div>
       <div id="cafe-opts" class="hidden"></div>
       <div class="row">
         <span class="transport">
-          <button id="step-back" class="btn subtle step-btn" title="Previous frame (←, Shift for 10)" aria-label="Previous frame">
+          <button id="step-back" class="btn subtle step-btn" data-i18n-title="controls.stepBackTitle" data-i18n-aria="controls.stepBackAria" title="Previous frame (←, Shift for 10)" aria-label="Previous frame">
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 3v10M13 3.5L6.5 8 13 12.5z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
           </button>
-          <button id="play" class="btn" title="Play / pause (Space)" aria-label="Pause">❚❚</button>
-          <button id="step-fwd" class="btn subtle step-btn" title="Next frame (→, Shift for 10)" aria-label="Next frame">
+          <button id="play" class="btn" data-i18n-title="controls.playTitle" title="Play / pause (Space)" aria-label="Pause">❚❚</button>
+          <button id="step-fwd" class="btn subtle step-btn" data-i18n-title="controls.stepFwdTitle" data-i18n-aria="controls.stepFwdAria" title="Next frame (→, Shift for 10)" aria-label="Next frame">
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M12 3v10M3 3.5L9.5 8 3 12.5z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
           </button>
         </span>
-        <input id="scrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="Animation time">
-        <span id="time" class="mono" title="Tap for performance stats (D)">0.00s</span>
-        <label class="field inline">Speed
+        <input id="scrub" type="range" min="0" max="1" step="0.001" value="0" data-i18n-aria="controls.scrubAria" aria-label="Animation time">
+        <span id="time" class="mono" data-i18n-title="controls.timeTitle" title="Tap for performance stats (D)">0.00s</span>
+        <label class="field inline"><span data-i18n="controls.speed">Speed</span>
           <select id="speed">
             <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
             <option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
@@ -202,52 +212,52 @@
       </div>
       <div class="row wrap">
         <span class="nowrap shader-group">
-          <label class="field inline">Shader
-            <select id="shader" autocomplete="off" title="Shading pipeline">
-              <option value="mx" selected>Blue Archive (MX)</option>
-              <option value="toon">Simple Toon</option>
-              <option value="original">Standard (GLB)</option>
+          <label class="field inline"><span data-i18n="controls.shader">Shader</span>
+            <select id="shader" autocomplete="off" data-i18n-title="controls.shaderTitle" title="Shading pipeline">
+              <option value="mx" selected data-i18n="shader.mx">Blue Archive (MX)</option>
+              <option value="toon" data-i18n="shader.toon">Simple Toon</option>
+              <option value="original" data-i18n="shader.original">Standard (GLB)</option>
             </select>
           </label>
-          <button id="mx-tune-btn" type="button" class="icon-btn small-icon hidden" title="Tune Blue Archive (MX) shader" aria-label="Tune Blue Archive (MX) shader" aria-expanded="false">⚙</button>
+          <button id="mx-tune-btn" type="button" class="icon-btn small-icon hidden" data-i18n-title="controls.mxTune" data-i18n-aria="controls.mxTune" title="Tune Blue Archive (MX) shader" aria-label="Tune Blue Archive (MX) shader" aria-expanded="false">⚙</button>
         </span>
-        <label class="check"><input type="checkbox" id="outline" checked> Outlines</label>
-        <label class="check" title="Shadows on the ground and on furniture"><input type="checkbox" id="shadows" checked> Shadows</label>
-        <label class="field inline">Halo
+        <label class="check"><input type="checkbox" id="outline" checked> <span data-i18n="controls.outlines">Outlines</span></label>
+        <label class="check" data-i18n-title="controls.shadowsTitle" title="Shadows on the ground and on furniture"><input type="checkbox" id="shadows" checked> <span data-i18n="controls.shadows">Shadows</span></label>
+        <label class="field inline"><span data-i18n="controls.halo">Halo</span>
           <select id="halo" autocomplete="off">
-            <option value="model" selected>Model's</option>
-            <option value="motion" disabled>From motion</option>
-            <option value="off">Off</option>
+            <option value="model" selected data-i18n="halo.model">Model's</option>
+            <option value="motion" disabled data-i18n="halo.motion">From motion</option>
+            <option value="off" data-i18n="halo.off">Off</option>
           </select>
         </label>
-        <label class="field inline" title="Hats, masks, glasses, goggles and headsets">Headgear
+        <label class="field inline" data-i18n-title="controls.headgearTitle" title="Hats, masks, glasses, goggles and headsets"><span data-i18n="controls.headgear">Headgear</span>
           <select id="headgear" autocomplete="off">
-            <option value="model" selected>Model's</option>
-            <option value="motion" disabled>From motion</option>
-            <option value="off">Off</option>
+            <option value="model" selected data-i18n="headgear.model">Model's</option>
+            <option value="motion" disabled data-i18n="headgear.motion">From motion</option>
+            <option value="off" data-i18n="headgear.off">Off</option>
           </select>
         </label>
-        <label class="field inline">Props
+        <label class="field inline"><span data-i18n="controls.props">Props</span>
           <select id="props" autocomplete="off">
-            <option value="all" selected>All</option>
-            <option value="noacc">No accessories</option>
-            <option value="nofurn" disabled>No furniture</option>
-            <option value="none">None</option>
+            <option value="all" selected data-i18n="props.all">All</option>
+            <option value="noacc" data-i18n="props.noacc">No accessories</option>
+            <option value="nofurn" disabled data-i18n="props.nofurn">No furniture</option>
+            <option value="none" data-i18n="props.none">None</option>
           </select>
         </label>
-        <label class="check" title="Loop (L)"><input type="checkbox" id="loop" checked> Loop</label>
+        <label class="check" data-i18n-title="controls.loopTitle" title="Loop (L)"><input type="checkbox" id="loop" checked> <span data-i18n="controls.loop">Loop</span></label>
         <span class="nowrap">
-          <label class="check">Background <input type="color" id="bg" value="#dfe8f2" autocomplete="off"></label>
-          <button id="bg-reset" class="icon-btn small-icon" title="Reset background colour" aria-label="Reset background colour">↺</button>
+          <label class="check"><span data-i18n="controls.background">Background</span> <input type="color" id="bg" value="#dfe8f2" autocomplete="off"></label>
+          <button id="bg-reset" class="icon-btn small-icon" data-i18n-title="controls.bgReset" data-i18n-aria="controls.bgReset" title="Reset background colour" aria-label="Reset background colour">↺</button>
         </span>
-        <label class="check" title="Keep the camera where it is when switching students"><input type="checkbox" id="keep-cam" checked> Keep camera</label>
-        <button id="reset-cam" class="btn subtle small" title="Reset camera (R) · face close-up (F)">Reset camera</button>
-        <button id="export-btn" class="btn small" title="Export (E)">Export…</button>
+        <label class="check" data-i18n-title="controls.keepCamTitle" title="Keep the camera where it is when switching students"><input type="checkbox" id="keep-cam" checked> <span data-i18n="controls.keepCam">Keep camera</span></label>
+        <button id="reset-cam" class="btn subtle small" data-i18n="controls.resetCam" data-i18n-title="controls.resetCamTitle" title="Reset camera (R) · face close-up (F)">Reset camera</button>
+        <button id="export-btn" class="btn small" data-i18n="controls.export" data-i18n-title="controls.exportTitle" title="Export (E)">Export…</button>
       </div>
     </section>
-    <button id="show-controls" class="show-controls" title="Show controls (H)" aria-label="Show controls">
+    <button id="show-controls" class="show-controls" data-i18n-title="controls.showTitle" data-i18n-aria="controls.showAria" title="Show controls (H)" aria-label="Show controls">
       <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>Controls</span>
+      <span data-i18n="controls.showBtn">Controls</span>
     </button>
   </main>
 </div>
@@ -255,26 +265,26 @@
 <dialog id="shortcuts-dialog" aria-labelledby="shortcuts-title">
   <div class="shortcuts-body">
     <header class="export-head">
-      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
-      <button type="button" class="icon-btn" id="close-shortcuts" aria-label="Close">✕</button>
+      <h2 id="shortcuts-title" data-i18n="shortcuts.title">Keyboard shortcuts</h2>
+      <button type="button" class="icon-btn" id="close-shortcuts" data-i18n-aria="common.close" aria-label="Close">✕</button>
     </header>
     <dl class="shortcut-list">
-      <div><dt><kbd>Space</kbd></dt><dd>Play / pause</dd></div>
-      <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / next frame (<kbd>Shift</kbd> for 10)</dd></div>
-      <div><dt><kbd>L</kbd></dt><dd>Loop on / off</dd></div>
-      <div><dt><kbd>R</kbd></dt><dd>Reset camera</dd></div>
-      <div><dt><kbd>F</kbd></dt><dd>Face close-up</dd></div>
-      <div><dt><kbd>P</kbd></dt><dd>Animation previews</dd></div>
-      <div><dt><kbd>D</kbd></dt><dd>Performance overlay (FPS), or tap the time</dd></div>
-      <div><dt><kbd>X</kbd></dt><dd>Swap model and motion student</dd></div>
-      <div><dt><kbd>N</kbd></dt><dd>Random student (model or motion, by tab)</dd></div>
-      <div><dt><kbd>M</kbd></dt><dd>Switch Model / Motion tab</dd></div>
-      <div><dt><kbd>/</kbd></dt><dd>Search students</dd></div>
-      <div><dt><kbd>S</kbd></dt><dd>Show / hide student list</dd></div>
-      <div><dt><kbd>H</kbd></dt><dd>Show / hide controls</dd></div>
-      <div><dt><kbd>T</kbd></dt><dd>Theme: system / light / dark</dd></div>
-      <div><dt><kbd>E</kbd></dt><dd>Export</dd></div>
-      <div><dt><kbd>?</kbd></dt><dd>This list</dd></div>
+      <div><dt><kbd>Space</kbd></dt><dd data-i18n="shortcuts.playPause">Play / pause</dd></div>
+      <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd data-i18n-step-shortcut>Previous / next frame (<kbd>Shift</kbd> for 10)</dd></div>
+      <div><dt><kbd>L</kbd></dt><dd data-i18n="shortcuts.loop">Loop on / off</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd data-i18n="shortcuts.resetCam">Reset camera</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd data-i18n="shortcuts.face">Face close-up</dd></div>
+      <div><dt><kbd>P</kbd></dt><dd data-i18n="shortcuts.previews">Animation previews</dd></div>
+      <div><dt><kbd>D</kbd></dt><dd data-i18n="shortcuts.perf">Performance overlay (FPS), or tap the time</dd></div>
+      <div><dt><kbd>X</kbd></dt><dd data-i18n="shortcuts.swap">Swap model and motion student</dd></div>
+      <div><dt><kbd>N</kbd></dt><dd data-i18n="shortcuts.random">Random student (model or motion, by tab)</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd data-i18n="shortcuts.tab">Switch Model / Motion tab</dd></div>
+      <div><dt><kbd>/</kbd></dt><dd data-i18n="shortcuts.search">Search students</dd></div>
+      <div><dt><kbd>S</kbd></dt><dd data-i18n="shortcuts.side">Show / hide student list</dd></div>
+      <div><dt><kbd>H</kbd></dt><dd data-i18n="shortcuts.controls">Show / hide controls</dd></div>
+      <div><dt><kbd>T</kbd></dt><dd data-i18n="shortcuts.theme">Theme: system / light / dark</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd data-i18n="shortcuts.export">Export</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd data-i18n="shortcuts.help">This list</dd></div>
     </dl>
   </div>
 </dialog>
