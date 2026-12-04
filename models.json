@@ -1,6 +1,6 @@
 {
  "repo": "kotonbu/BlueArchiveModels",
- "commit": "fa32a4716f11012d594f01f42d31126abb3dd683",
+ "commit": "83b74fdd48785da5e63a3d0e2f55f36cf7b08f23",
  "models": [
   {
    "name": "Airi",
@@ -1038,8 +1038,8 @@
    "base": "JTF Mob",
    "variant": "",
    "file": "JTF Mob.glb",
-   "size": 3646932,
-   "sha": "dd9dfc26b551be3e9d1b49ad159863a85edde1d7",
+   "size": 4075860,
+   "sha": "fb2f808061af9a46db82acd5dde57f79bb06a9cb",
    "icon": "npc_jtf_mob"
   },
   {
@@ -2778,8 +2778,8 @@
    "base": "Trinity Mob",
    "variant": "",
    "file": "Trinity Mob.glb",
-   "size": 4290796,
-   "sha": "8bbca68d491be4caa7414809cf368f68a98a7d35",
+   "size": 5473088,
+   "sha": "1468019e9e327bd69b7b9f65e0aab06ab3e52104",
    "icon": "npc_trinity_mob"
   },
   {
