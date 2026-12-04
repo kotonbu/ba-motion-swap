@@ -334,6 +334,11 @@ try {
   const saved = localStorage.getItem(HALO_KEY);
   if (["model", "motion", "off"].includes(saved)) $("halo").value = saved;
 } catch {}
+const HEADGEAR_KEY = "ba-viewer-headgear";
+try {
+  const saved = localStorage.getItem(HEADGEAR_KEY);
+  if (["model", "motion", "off"].includes(saved)) $("headgear").value = saved;
+} catch {}
 const SHADER_KEY = "ba-viewer-shader";
 try {
   const saved = localStorage.getItem(SHADER_KEY);
@@ -544,6 +549,42 @@ function makePuppet(gltf, entry) {
     if (acc === o) p.accessories.push(o); // a whole mesh of equipment
     else if (acc) { meshes.push(acc); p.accessories.push(acc); }
   }
+  p.headgear = [];
+  for (const o of [...meshes]) {
+    if (MOUTH.test(o.name) || underHalo(o) || o.userData.alternate || o.userData.accessory) continue;
+    // a "prop" mesh that is all headgear is headgear (Eimi (Battle)'s goggles are CH0337_Prop_Outline)
+    const hg = splitHeadgear(o, HEADGEAR_KEEP[entry.name], isProp(o));
+    if (hg === o) p.headgear.push(o);
+    else if (hg) { meshes.push(hg); p.headgear.push(hg); }
+  }
+  // the branches of the head that carry the headgear (bone_hat, Cap_Root, ...): moved onto another student's head
+  // when that student borrows this one's headgear (see headgearFor)
+  p.headgearRoots = [];
+  for (const o of p.headgear) {
+    for (const b of bonesUsedBy(o)) {
+      let top = null, worn = false;
+      for (let a = b; a && a !== head; a = a.parent) { top = a; worn ||= isHeadgearBone(a); }
+      if (top?.parent === head && worn && !p.headgearRoots.some((r) => r.obj === top)) p.headgearRoots.push({ obj: top, parent: head });
+    }
+  }
+  p.headSize = head ? headSize(head, meshes.filter((o) => o.isSkinnedMesh && !o.userData.headgear && !o.userData.accessory
+    && !MOUTH.test(o.name) && !underHalo(o) && !isProp(o) && !o.userData.alternate)) : null;
+  // how high each piece sits above the head bone (its middle, at rest): hats sit on top of the hair
+  for (const r of p.headgearRoots) {
+    const y0 = head.getWorldPosition(new THREE.Vector3()).y, v = new THREE.Vector3();
+    const inRoot = (b) => { for (let a = b; a; a = a.parent) if (a === r.obj) return true; return false; };
+    let sum = 0, n = 0;
+    for (const o of p.headgear) {
+      const g = o.geometry, si = g.attributes.skinIndex, sel = o.skeleton.bones.map(inRoot), used = drawnVertices(g);
+      for (const i of used ?? []) {
+        if (!sel[si.getComponent(i, 0)]) continue;
+        v.fromBufferAttribute(g.attributes.position, i);
+        o.applyBoneTransform(i, v);
+        sum += v.applyMatrix4(o.matrixWorld).y - y0; n++;
+      }
+    }
+    r.height = n ? sum / n : 0;
+  }
   const mouthSets = new Map(); // "Mouth" / "Mouth2" -> code -> mesh
   for (const o of meshes) {
     o.castShadow = true;
@@ -557,7 +598,7 @@ function makePuppet(gltf, entry) {
       // distance, which put Hasumi's face over her mouth. Always draw mouths after the face.
       o.renderOrder = 1;
     }
-    else if (!o.userData.accessory && !o.userData.alternate && isProp(o)) p.props.push(o);
+    else if (!o.userData.accessory && !o.userData.headgear && !o.userData.alternate && isProp(o)) p.props.push(o);
     const src = o.material;
     const isHalo = underHalo(o) || /halo/i.test(src.name + " " + o.name);
     const mxPart = classifyMxPart(o, src, Boolean(m), isHalo);
@@ -990,11 +1031,15 @@ function splitAccessories(o, equipmentOnly = false, extra = null) {
   const wheeled = bonesUsedBy(o).some((b) => { for (let a = b; a?.isBone; a = a.parent) if (EQUIPMENT.test(a.name) || extra?.test(a.name)) return true; return false; });
   const equipmentBone = (n) => EQUIPMENT.test(n) || !!extra?.test(n) || (wheeled && /wheel/i.test(n));
   const isEquipment = (b) => { for (let a = b; a?.isBone; a = a.parent) if (equipmentBone(a.name)) return true; return false; };
+  const onHead = (b) => { for (let a = b; a; a = a.parent) if (/^Bip001_Head$/i.test(a.name)) return true; return false; };
   const detached = o.skeleton.bones.map((b) => {
     if (equipmentOnly) return isEquipment(b);
     for (let a = b; a?.isBone; a = a.parent) {
       if (equipmentBone(a.name)) return true; // first: "wheelchair" contains "hair"
       if (CLOTHING.test(a.name) || /weapon/i.test(a.name)) return false;
+      // headgear on the head is handled by splitHeadgear; a branch under a plain node (Haruna (Sportswear)'s
+      // Cap_Root, not a bone as nothing is skinned to it) would otherwise look like it hangs off the root
+      if (isHeadgearBone(a) && onHead(a)) return false;
       if (/^Bip001/i.test(a.name)) return false;
     }
     return true;
@@ -1023,6 +1068,14 @@ function splitAccessories(o, equipmentOnly = false, extra = null) {
     o.userData.accessory = true;
     return o;
   }
+  const mesh = splitOff(o, take, keep, "_accessory");
+  mesh.userData.accessory = true;
+  return mesh;
+}
+// A new skinned mesh drawing the triangles `take` of o (o keeps `keep`), on the same skeleton. It shares the
+// morph weights, so clips that switch the source mesh off (weight 1 = collapsed) switch this too.
+function splitOff(o, take, keep, suffix) {
+  const g = o.geometry;
   const part = new THREE.BufferGeometry();
   for (const [k, v] of Object.entries(g.attributes)) part.setAttribute(k, v);
   part.morphAttributes = g.morphAttributes;
@@ -1030,15 +1083,78 @@ function splitAccessories(o, equipmentOnly = false, extra = null) {
   part.setIndex(take);
   g.setIndex(keep);
   const mesh = new THREE.SkinnedMesh(part, o.material);
-  mesh.name = o.name + "_accessory";
+  mesh.name = o.name + suffix;
   mesh.bind(o.skeleton, o.bindMatrix);
   mesh.bindMode = o.bindMode;
   mesh.position.copy(o.position); mesh.quaternion.copy(o.quaternion); mesh.scale.copy(o.scale);
-  // share the morph weights, so clips that switch the source mesh off (weight 1 = collapsed) switch this too
   if (o.morphTargetInfluences) { mesh.morphTargetInfluences = o.morphTargetInfluences; mesh.morphTargetDictionary = o.morphTargetDictionary; }
-  mesh.userData.accessory = true;
   mesh.userData.source = o;
   o.parent.add(mesh);
+  return mesh;
+}
+
+// Headgear (the Headgear selector): hats, helmets, masks, glasses, goggles, headphones worn on the head. In the game
+// files each is a separate piece of geometry rigged to its own bone under the head (bone_hat, bone_Mask,
+// bone_glasses, bone_chinstrap, ...), usually inside the body mesh. A piece is cut out when its vertices largely
+// follow those bones; pieces blended into hair or clothes (hoods, Atsuko's hat, Konoka's chin mask) stay.
+// Some bones are misspelled in the game files: galasses (Kisaki (Swimsuit)), galsses (Ayane), Sunglas (Hoshino
+// (Swimsuit)).
+const HEADGEAR_WORD = /^(?:mask|helmet|hat|cap|suncap|ushanka|goggles?|swimminggoggle|glass(?:es)?|galasses|galsses|sunglass(?:es)?|sunglas|headglass|hmd|headphones?|headset|earmuffs?|visor|chinstrap)$/;
+// headgear that stays: hats whose removal leaves a hole in the head (the scalp isn't modelled under them) or
+// cut-off hair, and pieces only partly separate (most of Aoba's cap and Konoka's mask are blended into the hair)
+const HEADGEAR_KEEP = {
+  "Aoba": /cap/i,
+  "Iroha": /hat/i,
+  "Konoka": /mask/i,
+  "Makoto": /hat/i,
+  "Saki (Swimsuit)": /hat/i,
+  "Saori": /head_hat/i, // her mask still comes off
+  "Serina (Christmas)": /hat/i,
+};
+function isHeadgearBone(b) {
+  return b.name.toLowerCase().split(/[_\s\d.]+/).some((w) => HEADGEAR_WORD.test(w));
+}
+function splitHeadgear(o, keepBones = null, wholeOnly = false) {
+  if (!o.isSkinnedMesh || !o.geometry.attributes.skinIndex) return null;
+  const sel = o.skeleton.bones.map((b) => {
+    let hg = false;
+    // not only bones: a branch's top node is a plain node when no mesh is skinned to it (Eimi (Battle)'s
+    // bone_headglass_root)
+    for (let a = b; a; a = a.parent) {
+      if (isHeadgearBone(a) && !keepBones?.test(a.name)) hg = true;
+      if (/^Bip001_Head$/i.test(a.name)) return hg; // worn on the head
+    }
+    return false;
+  });
+  if (!sel.some(Boolean)) return null;
+  const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, pos = g.attributes.position, n = si.count;
+  const w = new Float32Array(n);
+  for (let i = 0; i < n; i++) for (let c = 0; c < si.itemSize; c++) if (sel[si.getComponent(i, c)]) w[i] += sw.getComponent(i, c);
+  // connected pieces: vertices joined by triangles, or at the same spot (UV seams split vertices)
+  const up = Int32Array.from({ length: n }, (_, i) => i);
+  const find = (x) => { while (up[x] !== x) { up[x] = up[up[x]]; x = up[x]; } return x; };
+  const join = (a, b) => { a = find(a); b = find(b); if (a !== b) up[a] = b; };
+  const at = new Map();
+  for (let i = 0; i < n; i++) {
+    const k = `${Math.round(pos.getX(i) * 1e5)},${Math.round(pos.getY(i) * 1e5)},${Math.round(pos.getZ(i) * 1e5)}`;
+    const j = at.get(k);
+    if (j === undefined) at.set(k, i); else join(i, j);
+  }
+  const index = g.index ? g.index.array : Uint32Array.from({ length: n }, (_, i) => i);
+  for (let t = 0; t + 2 < index.length; t += 3) { join(index[t], index[t + 1]); join(index[t], index[t + 2]); }
+  const sum = new Map(), cnt = new Map();
+  for (const v of index) { const r = find(v); sum.set(r, (sum.get(r) ?? 0) + w[v]); cnt.set(r, (cnt.get(r) ?? 0) + 1); }
+  const keep = [], take = [];
+  for (let t = 0; t + 2 < index.length; t += 3) {
+    const r = find(index[t]);
+    // 0.35, not 0.5: straps and frames are often blended half into the head (Eimi (Swimsuit)'s goggle strap,
+    // Saori's and Meru's mask edges)
+    (sum.get(r) / cnt.get(r) >= 0.35 ? take : keep).push(index[t], index[t + 1], index[t + 2]);
+  }
+  if (!take.length || (wholeOnly && keep.length)) return null;
+  if (!keep.length) { o.userData.headgear = true; return o; } // a separate mesh (Karin (Bunny Girl)'s glasses)
+  const mesh = splitOff(o, take, keep, "_headgear");
+  mesh.userData.headgear = true;
   return mesh;
 }
 const clipNodes = new WeakMap();
@@ -1055,6 +1171,7 @@ function applyOptionalProps() {
   const d = driver();
   if (!d) return;
   propsFor(d, model, swap, propsMode(), action?.getClip());
+  applyHeadgear();
 }
 // d = the puppet playing the clip, model = the one shown (the same without a swap)
 function propsFor(d, model, swap, mode, clip) {
@@ -1500,6 +1617,7 @@ function unbindSwap(model, swap) {
   setActorOffstage(swap.exit, false);
   for (const [mesh, weight] of model.switchDefaults) mesh.morphTargetInfluences[0] = weight;
   for (const { obj, parent } of swap.donor.haloRoots) if (obj.parent !== parent) parent.add(obj);
+  headgearFor(model, swap, "model");
   if (swap.idleClip) { model.mixer.uncacheAction(swap.idleClip); model.mixer.uncacheClip(swap.idleClip); }
   for (const { mesh } of swap.mouths) {
     mesh.removeFromParent();
@@ -1748,6 +1866,7 @@ async function load(modelEntry, motionEntry, wantAnim) {
     $("controls").classList.remove("hidden");
     setupMouthMenu();
     syncHaloOptions();
+    syncHeadgearOptions();
     applyLook();
     setClips(wantAnim);
     syncCafeOptions();
@@ -1847,6 +1966,90 @@ function haloFor(model, swap, mode) {
     else if (!borrowed && obj.parent !== parent) parent.add(obj);
   }
   for (const h of swap.donor.haloMeshes) h.visible = borrowed && h.parent !== null && isUnder(h, model.root);
+}
+// Headgear (hats, masks, glasses, ...; see splitHeadgear): the model's own, the motion student's, or none.
+// Borrowed headgear is the motion student's own mesh, rebound to a skeleton of its own: the headgear bones
+// move onto the model's head (keeping their head-relative offset and animation, like a borrowed halo), and the
+// few vertices also weighted to the head or hair follow the model's bones of the same name (else its head).
+function applyHeadgear() { if (model) headgearFor(model, swap, $("headgear").value); }
+function headgearFor(model, swap, mode) {
+  const borrowed = !!(swap && mode === "motion" && model.head);
+  for (const o of model.headgear) o.visible = (mode === "model" || (mode === "motion" && !borrowed)) && !o.userData.switchHidden;
+  if (!swap) return;
+  const donor = swap.donor;
+  if (borrowed && !swap.headgear) swap.headgear = borrowHeadgear(model, donor);
+  for (const r of donor.headgearRoots) {
+    const fit = swap.headgear?.fits.get(r);
+    if (fit) { if (borrowed) model.head.add(fit); else fit.removeFromParent(); }
+    const target = borrowed && fit ? fit : r.parent;
+    if (r.obj.parent !== target) target.add(r.obj);
+  }
+  for (const { mesh, own, lent } of swap.headgear?.parts ?? []) {
+    for (const o of [mesh, ...mesh.children.filter((c) => c.userData.isOutline)]) o.bind(borrowed ? lent : own, o.bindMatrix);
+    mesh.visible = borrowed && !mesh.userData.switchHidden;
+  }
+}
+// Size of the head with its hair, at rest: the part above the head bone (long hair hanging lower is left out),
+// as its width, depth and height. Borrowed headgear is scaled by the ratio, so a hat sits on bigger hair. The
+// height is where most of the hair ends (a percentile), so an ahoge, ears or horns don't count.
+function headSize(head, meshes) {
+  const inHead = (b) => { for (let a = b; a; a = a.parent) { if (a === head) return true; if (isHeadgearBone(a)) return false; } return false; };
+  const y0 = head.getWorldPosition(new THREE.Vector3()).y, box = new THREE.Box3(), v = new THREE.Vector3(), ys = [];
+  for (const o of meshes) {
+    const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+    if (!si) continue;
+    const sel = o.skeleton.bones.map(inHead), used = drawnVertices(g), count = used ? used.length : si.count;
+    const stride = Math.max(1, Math.floor(count / 4000));
+    for (let k = 0; k < count; k += stride) {
+      const i = used ? used[k] : k;
+      let w = 0;
+      for (let c = 0; c < si.itemSize; c++) if (sel[si.getComponent(i, c)]) w += sw.getComponent(i, c);
+      if (w < 0.5) continue;
+      v.fromBufferAttribute(g.attributes.position, i);
+      o.applyBoneTransform(i, v); // rest pose == bind pose at load time
+      v.applyMatrix4(o.matrixWorld);
+      if (v.y >= y0) { box.expandByPoint(v); ys.push(v.y - y0); }
+    }
+  }
+  if (box.isEmpty()) return null;
+  const size = box.getSize(new THREE.Vector3());
+  ys.sort((a, b) => a - b);
+  size.y = ys[Math.floor(ys.length * 0.9)];
+  return size;
+}
+function borrowHeadgear(model, donor) {
+  const carried = new Set();
+  for (const { obj } of donor.headgearRoots) obj.traverse((b) => carried.add(b));
+  const parts = donor.headgear.map((mesh) => {
+    const own = mesh.skeleton;
+    const bones = own.bones.map((b) => (carried.has(b) ? b : model.bones.get(b.name) ?? model.head));
+    return { mesh, own, lent: new THREE.Skeleton(bones, own.boneInverses.map((m) => m.clone())) };
+  });
+  // each headgear branch hangs off a node on the model's head, scaled to its head size; a hat (a piece in the
+  // top part of the head) is also raised or lowered to the top of the model's hair
+  const a = model.headSize, b = donor.headSize;
+  let scale = 1;
+  if (a && b) {
+    const r = (k) => (b[k] > 1e-4 ? a[k] / b[k] : 1);
+    scale = THREE.MathUtils.clamp((r("x") + r("y") + r("z")) / 3, 0.75, 1.5);
+  }
+  const rest = model.rest.get(model.head);
+  const fits = new Map(donor.headgearRoots.map((r) => {
+    const fit = new THREE.Object3D();
+    fit.name = "borrowed_headgear";
+    fit.scale.setScalar(scale);
+    if (a && b && r.height > 0.6 * b.y) {
+      const lift = new THREE.Vector3(0, a.y - b.y * scale, 0); // world up, into the head's rest space
+      fit.position.copy(lift.applyQuaternion(rest.wq.clone().invert())).divideScalar(new THREE.Vector3().setFromMatrixScale(rest.w).x || 1);
+    }
+    return [r, fit];
+  }));
+  return { parts, fits };
+}
+function syncHeadgearOptions() {
+  const opt = $("headgear").querySelector('option[value="motion"]');
+  opt.disabled = !swap;
+  opt.textContent = swap ? `From ${title(swap.donor.entry)}` : "From motion";
 }
 function syncHaloOptions() {
   const opt = $("halo").querySelector('option[value="motion"]');
@@ -1951,15 +2154,32 @@ function forShownPoints(fn, perMesh = 1500, withScene = false) {
     root.traverse((o) => {
       if (!o.isMesh || o.userData.isOutline || !o.layers.test(camera.layers) || !shown(o)) return;
       if (o.morphTargetInfluences?.length === 1 && o.morphTargetInfluences[0] > 0.999) return; // collapsed mouth
-      const pos = o.geometry.attributes.position;
-      const stride = Math.max(1, Math.floor(pos.count / perMesh));
-      for (let i = 0; i < pos.count; i += stride) {
+      const pos = o.geometry.attributes.position, used = drawnVertices(o.geometry), count = used ? used.length : pos.count;
+      const stride = Math.max(1, Math.floor(count / perMesh));
+      for (let k = 0; k < count; k += stride) {
+        const i = used ? used[k] : k;
         v.fromBufferAttribute(pos, i);
         if (o.isSkinnedMesh) o.applyBoneTransform(i, v);
         fn(v.applyMatrix4(o.matrixWorld));
       }
     });
   }
+}
+// The vertices a mesh's triangles use. Parts split off a mesh (accessories, headgear) share its vertex buffer, so
+// the whole buffer would also count the rest of the body (or, for borrowed headgear, the other student's body).
+const drawnCache = new WeakMap();
+function drawnVertices(g) {
+  if (!g.index) return null;
+  let used = drawnCache.get(g);
+  if (!used || used.version !== g.index.version || used.source !== g.index) {
+    const seen = new Uint8Array(g.attributes.position.count);
+    for (const i of g.index.array) seen[i] = 1;
+    const list = [];
+    for (let i = 0; i < seen.length; i++) if (seen[i]) list.push(i);
+    used = { list: Uint32Array.from(list), version: g.index.version, source: g.index };
+    drawnCache.set(g, used);
+  }
+  return used.list;
 }
 // Bounding box of everything currently shown.
 function shownBox(box = new THREE.Box3()) {
@@ -2175,9 +2395,10 @@ function framePosedModel(moveCamera, steady) {
   const frameRoots = [model.root, ...cafeLook().puppets.map((p) => p.root).filter((r) => r.visible)];
   for (const fr of frameRoots) fr.traverse((o) => {
     if (!o.isMesh || o.userData.isOutline || !o.visible || model.props.includes(o)) return;
-    const pos = o.geometry.attributes.position;
-    const stride = Math.max(1, Math.floor(pos.count / 2000));
-    for (let i = 0; i < pos.count; i += stride) {
+    const pos = o.geometry.attributes.position, used = drawnVertices(o.geometry), count = used ? used.length : pos.count;
+    const stride = Math.max(1, Math.floor(count / 2000));
+    for (let k = 0; k < count; k += stride) {
+      const i = used ? used[k] : k;
       v.fromBufferAttribute(pos, i);
       if (o.isSkinnedMesh) o.applyBoneTransform(i, v);
       box.expandByPoint(v.applyMatrix4(o.matrixWorld));
@@ -2278,6 +2499,10 @@ $("anim").addEventListener("change", (e) => playClip(e.target.value));
 $("mouth").addEventListener("change", () => step(0));
 $("loop").addEventListener("change", () => action && playClip(action.getClip().name));
 for (const id of ["shader", "outline", "halo"]) $(id).addEventListener("change", applyLook);
+$("headgear").addEventListener("change", (e) => {
+  try { localStorage.setItem(HEADGEAR_KEY, e.target.value); } catch {}
+  applyHeadgear();
+});
 $("shader").addEventListener("change", (e) => {
   try { localStorage.setItem(SHADER_KEY, e.target.value); } catch {}
 });
@@ -2818,7 +3043,7 @@ async function buildOther(it, clipName, slot, anims, entry) {
   const a = donor.mixer.clipAction(clip);
   a.setLoop(THREE.LoopRepeat, Infinity);
   a.play();
-  return { slot, anims, orig, entry: shown.entry, donor, shown, action: a, swap: null, halo: "model", props: "all", open: false };
+  return { slot, anims, orig, entry: shown.entry, donor, shown, action: a, swap: null, halo: "model", headgear: "model", props: "all", open: false };
 }
 // put a participant at its slot (the shown model and the hidden motion student alike)
 function placeAt(p, pos, yaw = 0) { p.root.position.fromArray(pos ?? [0, 0, 0]); p.root.rotation.set(0, yaw ?? 0, 0); p.root.updateMatrixWorld(true); }
@@ -2832,9 +3057,13 @@ function attachOther(o) {
     setSwapIdle(o.shown, o.swap, o.action.getClip());
   }
   applyOtherHalo(o);
+  applyOtherHeadgear(o);
 }
 function applyOtherHalo(o) {
   haloFor(o.shown, o.swap, o.halo === "motion" && !o.swap ? "model" : o.halo);
+}
+function applyOtherHeadgear(o) {
+  headgearFor(o.shown, o.swap, o.headgear === "motion" && !o.swap ? "model" : o.headgear);
 }
 function disposeOther(o) {
   disposePuppet(o.donor);
@@ -2936,6 +3165,8 @@ function syncCafeWith() {
     row.append(who,
       field("Halo", [["model", "Own"], ["motion", `From ${title(o.orig)}`, !o.swap], ["off", "Off"]],
         o.halo === "motion" && !o.swap ? "model" : o.halo, (v) => { o.halo = v; applyOtherHalo(o); step(0); }),
+      field("Headgear", [["model", "Own"], ["motion", `From ${title(o.orig)}`, !o.swap], ["off", "Off"]],
+        o.headgear === "motion" && !o.swap ? "model" : o.headgear, (v) => { o.headgear = v; applyOtherHeadgear(o); step(0); }),
       field("Props", [["all", "All"], ["noacc", "No accessories"], ["none", "None"]], o.props, (v) => { o.props = v; step(0); }));
     opts.append(row);
   }
@@ -2950,7 +3181,7 @@ async function setParticipant(i, entry) {
   try {
     const n = await buildOther(c.it, c.clipName, o.slot, o.anims, entry);
     if (cafe !== c) { disposeOther(n); return; }
-    Object.assign(n, { halo: o.halo, props: o.props, open: o.open });
+    Object.assign(n, { halo: o.halo, headgear: o.headgear, props: o.props, open: o.open });
     disposeOther(o);
     c.others[i] = n;
     attachOther(n);
@@ -3080,6 +3311,7 @@ function stepCafe(dt) {
       for (const { mesh } of o.swap.mouths) mesh.visible = mesh.morphTargetInfluences[0] < 0.99999;
     }
     propsFor(o.donor, o.shown, o.swap, o.props, o.action.getClip());
+    applyOtherHeadgear(o);
     if (!o.swap) syncMouthBodies(o.shown, false);
     for (const p of otherPuppets(o)) {
       applySquash(p);
@@ -3393,8 +3625,10 @@ function previewFramingFor(tile) {
       && !(o.morphTargetInfluences?.length === 1 && o.morphTargetInfluences[0] > 0.999) && shown(o);
     for (const root of [model.root, ...cafeLook().puppets.map((p) => p.root)]) root.traverse((o) => {
       if (!body(o)) return;
-      const pos = o.geometry.attributes.position, stride = Math.max(1, Math.floor(pos.count / 800));
-      for (let i = 0; i < pos.count; i += stride) {
+      const pos = o.geometry.attributes.position, used = drawnVertices(o.geometry), count = used ? used.length : pos.count;
+      const stride = Math.max(1, Math.floor(count / 800));
+      for (let k = 0; k < count; k += stride) {
+        const i = used ? used[k] : k;
         v.fromBufferAttribute(pos, i);
         if (o.isSkinnedMesh) o.applyBoneTransform(i, v);
         box.expandByPoint(v.applyMatrix4(o.matrixWorld));
