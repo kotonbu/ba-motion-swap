@@ -1,0 +1,39 @@
+name: Bug report
+description: Something in the viewer is broken or looks wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Before reporting a problem with a motion swap** (a student using another student's motion), please read the [FAQ](https://github.com/kotonbu/ba-motion-swap#faq).
+
+        Animations are made for one student's body and props, so clipping, floating props, stiff hair or tails, and similar problems are expected when they're played on someone else. With millions of possible combinations, issues that only affect one particular pairing generally won't be fixed.
+
+        Check the student with **their own** motion first. If it looks right there, it's a motion-swap limitation.
+  - type: dropdown
+    id: own-motion
+    attributes:
+      label: Does it happen with the student's own motion?
+      options:
+        - Yes, it happens with their own motion
+        - No, only when using another student's motion
+        - It isn't about animation (loading, export, controls, …)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong?
+      description: What you expected to see, and what you saw instead. Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: Copy the page address, which includes the model, motion and animation (e.g. `…#model=Yuuka&motion=Hoshino&anim=Exs`).
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: e.g. Chrome 131 on Windows

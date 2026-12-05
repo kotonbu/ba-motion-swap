@@ -27,6 +27,37 @@ A static, single-page 3D viewer for Blue Archive student models. It runs entirel
 
 three.js 0.182.0 is loaded from jsDelivr via an import map. There is no build step.
 
+## FAQ
+
+### A student looks wrong when using another student's motion. Will you fix it?
+
+Usually not, for two reasons.
+
+**1. The animations weren't made for that body.** Each animation in the game is made for one student's model: their height, body shape, hair, clothes and props. A motion swap copies one student's animation onto another student's skeleton bone by bone. When the two are built differently, you get things like:
+
+- arms or legs passing through skirts, coats, wings, tails or long hair
+- hands that don't line up with a weapon or prop, or props floating in the air
+- extra parts (wings, tails, jackets, hoods) that stay still or bend oddly, because the motion student doesn't have them
+- feet sliding or floating, or students sitting above or inside furniture, because of height differences
+- faces and mouths that don't match, since expressions are tied to each student's own model
+
+None of these are bugs in the usual sense. The viewer is doing what you asked: playing animations on a model they were never made for.
+
+**2. There are far too many combinations to check.** With over 300 students able to take each other's motions, there are:
+
+- about **8 million** single-student combinations (student × motion × animation × headgear setting)
+- about **1.8 trillion** once multi-student furniture, victory and field interactions are counted, where each slot can hold any student
+
+Fixing one pairing by hand often breaks another, and there's no way to test even a small share of them. Problems that only show up with one particular combination will generally be left as they are.
+
+**What I *will* look at:**
+
+- a student who doesn't animate correctly with **their own** motions
+- the viewer crashing, failing to load, or a model stuck in a T-pose
+- problems that affect **many** students or swaps the same way, such as a whole type of prop, hair or headgear behaving wrongly across the board
+
+If you're not sure which kind your bug is, check the student with their own motion first. If it looks right there, it's a motion-swap limitation.
+
 ## Run locally
 
 ```sh
