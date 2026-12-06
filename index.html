@@ -102,6 +102,89 @@
     </div>
     <div id="error" class="overlay hidden" role="alert"></div>
 
+    <aside id="bg-panel" class="mx-panel bg-panel hidden" data-i18n-aria="bg.panelAria" aria-label="Background settings">
+      <header class="mx-head">
+        <h3 data-i18n="bg.title">Background</h3>
+        <span class="mx-head-actions">
+          <button id="bg-close" type="button" class="icon-btn" data-i18n-aria="bg.closeAria" aria-label="Close background settings">✕</button>
+        </span>
+      </header>
+      <div class="bg-colour-row">
+        <label class="check"><span data-i18n="bg.colour">Colour</span> <input type="color" id="bg" value="#dfe8f2" autocomplete="off"></label>
+        <button id="bg-reset" class="icon-btn small-icon" data-i18n-title="controls.bgReset" data-i18n-aria="controls.bgReset" title="Reset background colour" aria-label="Reset background colour">↺</button>
+      </div>
+      <div id="bg-recent" class="bg-recent hidden" role="group" data-i18n-aria="bg.recent" aria-label="Recent colours"></div>
+      <div id="bg-grid" class="bg-grid" role="listbox" data-i18n-aria="bg.library" aria-label="Saved backgrounds"></div>
+      <div class="bg-add-row">
+        <button id="bg-add" type="button" class="btn small" data-i18n="bg.add">Add image…</button>
+        <input id="bg-file" type="file" accept="image/*" multiple hidden>
+      </div>
+      <p class="mx-foot" data-i18n="bg.hint">Photos, 360° photospheres (2:1) and skyboxes (six face images, or one cross-layout image). You can also drop images on the view. They're kept in this browser only.</p>
+      <section class="env-section" aria-labelledby="env-title">
+        <h4 id="env-title" class="bg-sub" data-i18n="env.title">3D environment</h4>
+        <div id="env-grid" class="bg-grid" role="listbox" data-i18n-aria="env.library" aria-label="Saved environments"></div>
+        <div class="bg-add-row">
+          <button id="env-add" type="button" class="btn small" data-i18n="env.add">Add GLB…</button>
+          <input id="env-file" type="file" accept=".glb,model/gltf-binary" multiple hidden>
+        </div>
+        <label class="field"><span data-i18n="env.furniture">Game furniture</span>
+          <select id="env-furn"><option value="" data-i18n="env.choose">Choose…</option></select>
+        </label>
+        <div id="env-place" class="mx-sliders hidden">
+          <label class="mx-field">
+            <span><em data-i18n="env.scale">Scale</em> <b id="env-scale-val">1×</b></span>
+            <input type="range" id="env-scale" min="-1" max="1" step="0.01" value="0">
+          </label>
+          <label class="mx-field">
+            <span><em data-i18n="bg.rotation">Rotation</em> <b id="env-rot-val">0°</b></span>
+            <input type="range" id="env-rot" min="-180" max="180" step="1" value="0">
+          </label>
+          <label class="mx-field">
+            <span><em data-i18n="env.x">Left / right</em> <b id="env-x-val">0.00 m</b></span>
+            <input type="range" id="env-x" min="-10" max="10" step="0.01" value="0">
+          </label>
+          <label class="mx-field">
+            <span><em data-i18n="env.z">Back / front</em> <b id="env-z-val">0.00 m</b></span>
+            <input type="range" id="env-z" min="-10" max="10" step="0.01" value="0">
+          </label>
+          <label class="mx-field">
+            <span><em data-i18n="env.height">Height</em> <b id="env-y-val">0.00 m</b></span>
+            <input type="range" id="env-y" min="-5" max="5" step="0.01" value="0">
+          </label>
+          <button id="env-snap" type="button" class="btn subtle small" data-i18n="env.snap" data-i18n-title="env.snapTitle" title="Move the environment up or down so the surface under the students meets their feet">Snap to floor</button>
+        </div>
+        <p class="mx-foot" data-i18n="env.hint">Add a .glb scene (or drop it on the view), or use a piece of game furniture as a set. Uploaded scenes are kept in this browser only.</p>
+      </section>
+      <div id="bg-settings" class="mx-sliders hidden">
+        <label class="field inline"><span data-i18n="bg.kind">Type</span>
+          <select id="bg-kind">
+            <option value="photo" data-i18n="bg.kind.photo">Photo</option>
+            <option value="sphere" data-i18n="bg.kind.sphere">Photosphere (360°)</option>
+            <option value="skybox" data-i18n="bg.kind.skybox">Skybox</option>
+          </select>
+        </label>
+        <label class="field inline" id="bg-fit-row"><span data-i18n="bg.fit">Fit</span>
+          <select id="bg-fit">
+            <option value="cover" data-i18n="bg.fit.cover">Fill (crop)</option>
+            <option value="contain" data-i18n="bg.fit.contain">Whole image</option>
+          </select>
+        </label>
+        <label class="mx-field" id="bg-rot-row">
+          <span><em data-i18n="bg.rotation">Rotation</em> <b id="bg-rot-val">0°</b></span>
+          <input type="range" id="bg-rot" min="-180" max="180" step="1" value="0">
+        </label>
+        <label class="mx-field">
+          <span><em data-i18n="bg.brightness">Brightness</em> <b id="bg-bright-val">100%</b></span>
+          <input type="range" id="bg-bright" min="0.2" max="2" step="0.05" value="1">
+        </label>
+        <label class="mx-field">
+          <span><em data-i18n="bg.blur">Blur</em> <b id="bg-blur-val">0</b></span>
+          <input type="range" id="bg-blur" min="0" max="1" step="0.02" value="0">
+        </label>
+      </div>
+      <p id="bg-msg" class="mx-foot bg-msg hidden" role="status"></p>
+    </aside>
+
     <aside id="mx-panel" class="mx-panel hidden" data-i18n-aria="mx.panelAria" aria-label="Blue Archive MX shader settings">
       <header class="mx-head">
         <h3 data-i18n="mx.title">Blue Archive (MX)</h3>
@@ -246,10 +329,7 @@
           </select>
         </label>
         <label class="check" data-i18n-title="controls.loopTitle" title="Loop (L)"><input type="checkbox" id="loop" checked> <span data-i18n="controls.loop">Loop</span></label>
-        <span class="nowrap">
-          <label class="check"><span data-i18n="controls.background">Background</span> <input type="color" id="bg" value="#dfe8f2" autocomplete="off"></label>
-          <button id="bg-reset" class="icon-btn small-icon" data-i18n-title="controls.bgReset" data-i18n-aria="controls.bgReset" title="Reset background colour" aria-label="Reset background colour">↺</button>
-        </span>
+        <button id="bg-btn" type="button" class="btn subtle small bg-btn" aria-expanded="false" aria-controls="bg-panel" data-i18n-title="bg.buttonTitle" title="Background colour, photo, photosphere or skybox (B)"><span id="bg-swatch" class="bg-swatch" aria-hidden="true"></span> <span data-i18n="controls.background">Background</span></button>
         <label class="check" data-i18n-title="controls.keepCamTitle" title="Keep the camera where it is when switching students"><input type="checkbox" id="keep-cam" checked> <span data-i18n="controls.keepCam">Keep camera</span></label>
         <button id="reset-cam" class="btn subtle small" data-i18n="controls.resetCam" data-i18n-title="controls.resetCamTitle" title="Reset camera (R) · face close-up (F)">Reset camera</button>
         <button id="export-btn" class="btn small" data-i18n="controls.export" data-i18n-title="controls.exportTitle" title="Export (E)">Export…</button>
@@ -284,6 +364,7 @@
       <div><dt><kbd>H</kbd></dt><dd data-i18n="shortcuts.controls">Show / hide controls</dd></div>
       <div><dt><kbd>T</kbd></dt><dd data-i18n="shortcuts.theme">Theme: system / light / dark</dd></div>
       <div><dt><kbd>E</kbd></dt><dd data-i18n="shortcuts.export">Export</dd></div>
+      <div><dt><kbd>B</kbd></dt><dd data-i18n="shortcuts.background">Background settings</dd></div>
       <div><dt><kbd>?</kbd></dt><dd data-i18n="shortcuts.help">This list</dd></div>
     </dl>
   </div>

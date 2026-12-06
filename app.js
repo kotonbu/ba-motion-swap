@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import {
   MX_DEFAULTS,
   mxSharedUniforms,
@@ -20,6 +21,7 @@ import {
   applyDomTranslations,
   t,
 } from "./i18n.js";
+import { analyse, buildTexture, deleteItem, DEFAULT_SETTINGS as BG_DEFAULTS, listItems, makePhotoBackdrop, makeThumb, MAX_ITEMS as BG_MAX_ITEMS, saveItem, sixFaces } from "./backgrounds.js";
 
 const CACHE_NAME = "ba-models-v1";
 const $ = (id) => document.getElementById(id);
@@ -411,6 +413,12 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
+// the 3D environment (a stage, a room…) the students stand in; see "3D environment" below
+const envRoot = new THREE.Group();
+envRoot.name = "environment";
+scene.add(envRoot);
+let env = null; // { key, name, content, mixer, action, puppet (game furniture), item (upload), place }
+let envWanted = null, envReady = false; // the environment being loaded or shown; set up once the furniture list is known
 const BG_KEY = "ba-viewer-bg";
 const BG_DEFAULT = $("bg").defaultValue;
 try {
@@ -473,7 +481,9 @@ function syncSun() {
 }
 syncSun();
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.18 }));
+// polygon offset: drawn over a 3D environment's floor at the same height (the students' shadows always come
+// from this plane, so they look the same on any surface and in every shader)
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.18, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
@@ -483,6 +493,7 @@ scene.add(ground);
 const SHADOWS_KEY = "ba-viewer-shadows";
 function applyShadows() {
   sun.castShadow = ground.visible = $("shadows").checked;
+  ground.material.opacity = env ? 0.35 : 0.18; // stronger over a 3D environment, whose floors are often dark
 }
 try { if (localStorage.getItem(SHADOWS_KEY) === "0") $("shadows").checked = false; } catch {}
 applyShadows();
@@ -2049,14 +2060,14 @@ function applyLook() {
   syncMxUi();
   if (!model) return;
   const mode = $("shader").value;
-  const all = [...model.toonables, ...(swap ? swap.donor.toonables : []), ...(swap ? swap.mouths.map((m) => m.mesh) : []), ...cafeLook().meshes];
+  const all = [...model.toonables, ...(swap ? swap.donor.toonables : []), ...(swap ? swap.mouths.map((m) => m.mesh) : []), ...cafeLook().meshes, ...(env?.puppet?.toonables ?? [])];
   for (const o of all) {
     o.material = mode === "mx" && o.userData.mxMat ? o.userData.mxMat
       : mode === "toon" && o.userData.toonMat ? o.userData.toonMat
       : o.userData.origMat;
   }
   const showOutline = $("outline").checked;
-  for (const l of [...model.outlines, ...(swap ? swap.donor.outlines : []), ...cafeLook().outlines]) {
+  for (const l of [...model.outlines, ...(swap ? swap.donor.outlines : []), ...cafeLook().outlines, ...(env?.puppet?.outlines ?? [])]) {
     l.visible = showOutline;
     if (mode === "mx" && l.userData.mxMat) l.material = l.userData.mxMat;
     else if (l.userData.stdMat) l.material = l.userData.stdMat;
@@ -2532,7 +2543,7 @@ function framePosedModel(moveCamera, steady) {
     controls.target.copy(center);
     camera.position.set(center.x, center.y + h * 0.05, center.z + dist);
     camera.near = dist / 100;
-    camera.far = dist * 20;
+    camera.far = Math.max(dist * 20, envReach());
     camera.updateProjectionMatrix();
     controls.update();
     lastFraming = { target: controls.target.clone(), position: camera.position.clone(), dist };
@@ -2660,6 +2671,7 @@ for (const [id, key] of [
   $(id).addEventListener("input", (e) => { mxState[key] = Number(e.target.value); applyMxState(true); });
 }
 const setMxPanel = (open) => {
+  if (open) setBgPanel(false); // they share the corner
   $("mx-panel").classList.toggle("hidden", !open);
   $("mx-tune-btn").setAttribute("aria-expanded", String(open));
 };
@@ -2680,16 +2692,290 @@ $("props").addEventListener("change", (e) => {
   step(0);
   if (cafe?.furn && cafe.furn.p.root.visible !== hadFurniture) frameModel(false); // refit the ground, leave the camera
 });
+// ---------- background: colour, or an image from the viewer's own library ----------
+// Photos are drawn by a screen-filling backdrop quad (fitted to each viewport); photospheres and skyboxes are
+// scene.background, so they turn with the camera. The colour stays underneath: it shows in preview tiles, around a
+// "whole image" photo, and whenever no image is picked.
+const bgColour = scene.background; // the THREE.Color the colour picker edits
+const backdrop = makePhotoBackdrop();
+scene.add(backdrop.quad);
+const BG_PICK_KEY = "ba-viewer-bg-pick";
+let bgItems = [];            // the library, oldest first
+let bgPicked = null;         // the item shown, or null for the colour
+let bgTexture = null;        // its texture
+let bgToken = 0;
+const bgSession = !("indexedDB" in window); // nothing to remember items in: they last until reload
 function setBackground(value, save = true) {
   $("bg").value = value;
-  scene.background.set(value);
+  bgColour.set(value);
+  backdrop.uniforms.uColor.value.set(value);
   try {
     if (save && value !== BG_DEFAULT) localStorage.setItem(BG_KEY, value);
     else localStorage.removeItem(BG_KEY);
   } catch {}
+  syncBgButton();
 }
-$("bg").addEventListener("input", (e) => setBackground(e.target.value));
-$("bg-reset").addEventListener("click", () => setBackground(BG_DEFAULT, false));
+backdrop.uniforms.uColor.value.set($("bg").value);
+// what's drawn: the picked item's texture with its settings, or the colour
+function applyBackground() {
+  const it = bgPicked, st = { ...BG_DEFAULTS, ...(it?.settings ?? {}) };
+  const photo = !!(it && bgTexture && it.kind === "photo");
+  const env = !!(it && bgTexture && it.kind !== "photo");
+  backdrop.quad.visible = photo;
+  if (photo) {
+    backdrop.uniforms.uMap.value = bgTexture;
+    backdrop.uniforms.uImgAspect.value = bgTexture.userData.aspect || 1;
+    backdrop.uniforms.uContain.value = st.fit === "contain" ? 1 : 0;
+    backdrop.uniforms.uIntensity.value = st.brightness;
+    backdrop.uniforms.uBias.value = st.blur * 8;
+  }
+  scene.background = env ? bgTexture : bgColour;
+  scene.backgroundIntensity = env ? st.brightness : 1;
+  scene.backgroundBlurriness = env ? st.blur : 0;
+  scene.backgroundRotation.set(0, env ? THREE.MathUtils.degToRad(st.rotation) : 0, 0);
+  syncBgButton();
+}
+async function pickBackground(item, save = true) {
+  const token = ++bgToken;
+  bgMessage("");
+  if (save) try { item ? localStorage.setItem(BG_PICK_KEY, item.id) : localStorage.removeItem(BG_PICK_KEY); } catch {}
+  let tex = null;
+  if (item) {
+    try {
+      const built = await buildTexture(item, Math.min(renderer.capabilities.maxTextureSize, 8192));
+      tex = built.texture;
+      tex.userData.aspect = built.aspect;
+    } catch (e) {
+      console.error(e);
+      if (token === bgToken) bgMessage(t("bg.loadFailed", { name: item.name }));
+      item = null;
+    }
+  }
+  if (token !== bgToken) { tex?.dispose(); return; }
+  const old = bgTexture;
+  bgPicked = item;
+  bgTexture = tex;
+  applyBackground();
+  old?.dispose();
+  renderBgPanel();
+}
+function bgMessage(text) {
+  $("bg-msg").textContent = text;
+  $("bg-msg").classList.toggle("hidden", !text);
+}
+function syncBgButton() {
+  const sw = $("bg-swatch");
+  sw.style.background = $("bg").value;
+  const thumb = bgPicked && bgThumbUrl(bgPicked);
+  sw.style.backgroundImage = thumb ? `url("${thumb}")` : "";
+}
+const bgThumbUrls = new Map(); // item id -> object URL of its thumbnail
+function bgThumbUrl(item) {
+  if (!item.thumb) return null;
+  if (!bgThumbUrls.has(item.id)) bgThumbUrls.set(item.id, URL.createObjectURL(item.thumb));
+  return bgThumbUrls.get(item.id);
+}
+function renderBgPanel() {
+  const grid = $("bg-grid");
+  grid.replaceChildren();
+  const tile = (label, selected, onPick, extra) => {
+    const b = document.createElement("div");
+    b.className = "bg-tile";
+    b.setAttribute("role", "option");
+    b.setAttribute("aria-selected", String(selected));
+    b.tabIndex = 0;
+    b.title = label;
+    b.addEventListener("click", onPick);
+    b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(); } });
+    extra(b);
+    grid.append(b);
+  };
+  tile(t("bg.colour"), !bgPicked, () => pickBackground(null), (b) => {
+    b.classList.add("bg-tile-colour");
+    b.style.background = $("bg").value;
+  });
+  for (const it of bgItems.filter((x) => x.kind !== "scene")) {
+    tile(it.name, bgPicked?.id === it.id, () => bgPicked?.id !== it.id && pickBackground(it), (b) => {
+      const url = bgThumbUrl(it);
+      if (url) b.style.backgroundImage = `url("${url}")`;
+      const badge = document.createElement("span");
+      badge.className = "bg-badge";
+      badge.textContent = t(`bg.kind.${it.kind}.short`);
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "bg-del";
+      del.textContent = "✕";
+      del.title = del.ariaLabel = t("bg.remove", { name: it.name });
+      del.addEventListener("click", (e) => { e.stopPropagation(); removeBackground(it); });
+      b.append(badge, del);
+    });
+  }
+  // settings of the picked image
+  const it = bgPicked, st = { ...BG_DEFAULTS, ...(it?.settings ?? {}) };
+  $("bg-settings").classList.toggle("hidden", !it);
+  if (it) {
+    $("bg-kind").value = it.kind;
+    // a single image can be read as a photo, a photosphere or a cross skybox; six faces only as a skybox
+    for (const op of $("bg-kind").options) op.disabled = it.files.length === 6 && op.value !== "skybox";
+    $("bg-fit-row").classList.toggle("hidden", it.kind !== "photo");
+    $("bg-rot-row").classList.toggle("hidden", it.kind === "photo");
+    $("bg-fit").value = st.fit;
+    $("bg-rot").value = st.rotation;
+    $("bg-bright").value = st.brightness;
+    $("bg-blur").value = st.blur;
+  }
+  syncBgLabels();
+  renderBgRecent();
+}
+function syncBgLabels() {
+  $("bg-rot-val").textContent = `${Math.round($("bg-rot").value)}°`;
+  $("bg-bright-val").textContent = `${Math.round($("bg-bright").value * 100)}%`;
+  $("bg-blur-val").textContent = Number($("bg-blur").value).toFixed(2);
+}
+async function persistBg(item) {
+  if (bgSession) return true;
+  try { await saveItem(item); return true; }
+  catch (e) {
+    console.warn("[backgrounds] couldn't save:", e);
+    bgMessage(t(e?.name === "QuotaExceededError" ? "bg.quota" : "bg.saveFailed"));
+    return false;
+  }
+}
+// adds files from the file picker or a drop: six named faces become one skybox, anything else one item per image
+async function addBackgroundFiles(fileList) {
+  const scenes = [...fileList].filter(isGlb);
+  if (scenes.length) await addEnvFiles(scenes);
+  const files = [...fileList].filter((f) => f.type.startsWith("image/"));
+  if (!files.length) return;
+  const faces = sixFaces(files);
+  const groups = faces ? [faces] : files.map((f) => [f]);
+  if (bgItems.length + groups.length > BG_MAX_ITEMS) { bgMessage(t("bg.full", { n: BG_MAX_ITEMS })); return; }
+  let last = null;
+  for (const g of groups) {
+    try {
+      const kind = faces ? "skybox" : (await analyse(g[0])).kind;
+      const item = {
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+        name: faces ? g[0].name.replace(/[_\-. ]*(px|posx|pos_x|right|rt)?\.[^.]+$/i, "") || "Skybox" : g[0].name.replace(/\.[^.]+$/, ""),
+        kind, files: g.map((f) => new Blob([f], { type: f.type })), thumb: await makeThumb(faces ? g[4] : g[0]),
+        settings: { ...BG_DEFAULTS }, added: Date.now(),
+      };
+      if (!(await persistBg(item))) break;
+      bgItems.push(item);
+      last = item;
+    } catch (e) {
+      console.error(e);
+      bgMessage(t("bg.loadFailed", { name: g[0].name }));
+    }
+  }
+  renderBgPanel();
+  if (last) await pickBackground(last);
+}
+async function removeBackground(item) {
+  await deleteItem(item.id);
+  bgItems = bgItems.filter((x) => x !== item);
+  const url = bgThumbUrls.get(item.id);
+  if (url) { URL.revokeObjectURL(url); bgThumbUrls.delete(item.id); }
+  if (bgPicked?.id === item.id) await pickBackground(null);
+  else renderBgPanel();
+}
+// a setting of the picked image changed: show it now, save it shortly after
+let bgSaveTimer = 0;
+function setBgSetting(key, value) {
+  if (!bgPicked) return;
+  bgPicked.settings = { ...BG_DEFAULTS, ...bgPicked.settings, [key]: value };
+  applyBackground();
+  syncBgLabels();
+  clearTimeout(bgSaveTimer);
+  const it = bgPicked;
+  bgSaveTimer = setTimeout(() => persistBg(it), 300);
+}
+// recent colours: the last few picked, newest first (the native picker keeps no history in most browsers)
+const BG_RECENT_KEY = "ba-viewer-bg-recent", BG_RECENT_MAX = 8;
+let bgRecent = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(BG_RECENT_KEY) || "[]");
+  if (Array.isArray(saved)) bgRecent = saved.filter((c) => /^#[0-9a-f]{6}$/i.test(c)).slice(0, BG_RECENT_MAX);
+} catch {}
+function rememberColour(value) {
+  value = value.toLowerCase();
+  bgRecent = [value, ...bgRecent.filter((c) => c !== value)].slice(0, BG_RECENT_MAX);
+  try { localStorage.setItem(BG_RECENT_KEY, JSON.stringify(bgRecent)); } catch {}
+  renderBgRecent();
+}
+function renderBgRecent() {
+  const row = $("bg-recent");
+  row.replaceChildren(...bgRecent.map((c) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bg-recent-swatch";
+    b.style.background = c;
+    b.title = b.ariaLabel = c;
+    b.setAttribute("aria-pressed", String(!bgPicked && c === $("bg").value.toLowerCase()));
+    // a recent colour is a colour background: it also leaves any picked image
+    b.addEventListener("click", () => {
+      setBackground(c);
+      rememberColour(c);
+      if (bgPicked) pickBackground(null);
+      else renderBgPanel();
+    });
+    return b;
+  }));
+  row.classList.toggle("hidden", !bgRecent.length);
+}
+$("bg").addEventListener("input", (e) => { setBackground(e.target.value); renderBgPanel(); });
+$("bg").addEventListener("change", (e) => rememberColour(e.target.value)); // the picker closed on a colour
+$("bg-reset").addEventListener("click", () => { setBackground(BG_DEFAULT, false); renderBgPanel(); });
+$("bg-fit").addEventListener("change", (e) => { setBgSetting("fit", e.target.value); });
+$("bg-rot").addEventListener("input", (e) => setBgSetting("rotation", Number(e.target.value)));
+$("bg-bright").addEventListener("input", (e) => setBgSetting("brightness", Number(e.target.value)));
+$("bg-blur").addEventListener("input", (e) => setBgSetting("blur", Number(e.target.value)));
+$("bg-kind").addEventListener("change", async (e) => {
+  const it = bgPicked;
+  if (!it) return;
+  it.kind = e.target.value;
+  persistBg(it);
+  await pickBackground(it);
+});
+function setBgPanel(open) {
+  if (open) setMxPanel(false);
+  $("bg-panel").classList.toggle("hidden", !open);
+  $("bg-btn").setAttribute("aria-expanded", String(open));
+  if (open) renderBgPanel();
+}
+$("bg-btn").addEventListener("click", () => setBgPanel($("bg-panel").classList.contains("hidden")));
+$("bg-close").addEventListener("click", () => setBgPanel(false));
+$("bg-add").addEventListener("click", () => $("bg-file").click());
+$("bg-file").addEventListener("change", async (e) => {
+  await addBackgroundFiles(e.target.files);
+  e.target.value = "";
+});
+// dropping images anywhere on the view adds them
+const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes("Files");
+$("stage").addEventListener("dragover", (e) => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "copy";
+  $("stage").classList.add("bg-drop");
+});
+$("stage").addEventListener("dragleave", (e) => { if (!$("stage").contains(e.relatedTarget)) $("stage").classList.remove("bg-drop"); });
+$("stage").addEventListener("drop", (e) => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  $("stage").classList.remove("bg-drop");
+  setBgPanel(true);
+  addBackgroundFiles(e.dataTransfer.files);
+});
+// restore the library and the last pick
+const bgLoaded = listItems().then((items) => {
+  bgItems = items;
+  let id = null;
+  try { id = localStorage.getItem(BG_PICK_KEY); } catch {}
+  const it = id && items.find((x) => x.id === id && x.kind !== "scene");
+  if (it) pickBackground(it, false);
+  else renderBgPanel();
+});
+syncBgButton();
 $("reset-cam").addEventListener("click", () => frameModel(true, true));
 // ---------- export ----------
 // Off-screen renderer used by export.js: poses the model at exact clip times and reads frames back at any
@@ -2717,7 +3003,7 @@ const exportRenderer = {
   begin({ width, height, transparent, shadow, fit = false, crop = false, padding = 0.08, times = [] }) {
     exporting = true;
     const saved = {
-      playing, time: action?.time, background: scene.background, ground: ground.visible, castShadow: sun.castShadow,
+      playing, time: action?.time, background: scene.background, backdrop: backdrop.quad.visible, env: envRoot.visible, envTime: env?.action?.time, ground: ground.visible, castShadow: sun.castShadow,
       uRes: outlineUniforms.uRes.value.clone(), uWidth: outlineUniforms.uWidth.value,
       clearColor: renderer.getClearColor(new THREE.Color()), clearAlpha: renderer.getClearAlpha(),
     };
@@ -2752,7 +3038,7 @@ const exportRenderer = {
     // keep outlines the same thickness relative to the image as on screen
     outlineUniforms.uRes.value.set(width, height);
     outlineUniforms.uWidth.value = saved.uWidth * lineScale;
-    if (transparent) { scene.background = null; renderer.setClearColor(0x000000, 0); }
+    if (transparent) { scene.background = null; backdrop.quad.visible = false; envRoot.visible = false; renderer.setClearColor(0x000000, 0); }
     ground.visible = sun.castShadow = shadow;
     this.state = { saved, rt, cam, width, height, transparent, buf: new Uint8Array(width * height * 4) };
   },
@@ -2760,6 +3046,7 @@ const exportRenderer = {
     const { rt, cam, width: w, height: h, transparent, buf } = this.state;
     if (action) { action.paused = false; action.enabled = true; action.time = t; }
     step(0);
+    if (env?.action) { env.action.time = t % (env.action.getClip().duration || 1); env.mixer.update(0); } // animated environments match the frame
     renderer.setRenderTarget(rt);
     renderer.clear();
     withSelectedMouth(() => renderer.render(scene, cam));
@@ -2786,6 +3073,9 @@ const exportRenderer = {
     const { saved, rt } = st;
     rt.dispose();
     scene.background = saved.background;
+    backdrop.quad.visible = saved.backdrop;
+    envRoot.visible = saved.env;
+    if (env?.action && saved.envTime != null) { env.action.time = saved.envTime; env.mixer.update(0); }
     ground.visible = saved.ground;
     sun.castShadow = saved.castShadow;
     renderer.setClearColor(saved.clearColor, saved.clearAlpha);
@@ -2866,6 +3156,7 @@ addEventListener("keydown", (e) => {
     t: cycleTheme,
     n: randomPick,
     p: () => setPreviewsOpen(!previewsOpen()),
+    b: () => $("bg-btn").click(),
     d: () => togglePerf(),
   }[k] ?? (model && {
     " ": togglePlay,
@@ -2906,6 +3197,7 @@ function updateHash() {
     if (picks.length) p.set("with", picks.join("|"));
   }
   else if (action) p.set("anim", action.getClip().name);
+  if (env?.key.startsWith("furn:")) p.set("env", env.key.slice(5)); // uploaded environments are local files
   history.replaceState(null, "", "#" + p.toString());
 }
 function fromHash() {
@@ -2919,6 +3211,8 @@ function fromHash() {
     const k = w.indexOf(":"), e = k > 0 && resolve(w.slice(k + 1));
     if (e) picks.set(w.slice(0, k), e);
   }
+  const ev = p.get("env");
+  if (ev && envWanted !== `furn:${ev}` && envReady) pickEnv(`furn:${ev}`);
   if (m && (m !== current || mo !== motionSrc)) load(m, mo, p.get("anim")).then(() => fu && fu !== cafe?.it.id && loadCafe(fu, picks));
   else if (fu && fu !== cafe?.it.id) loadCafe(fu, picks);
 }
@@ -3028,6 +3322,343 @@ async function fetchAsset(path, signal) {
   await cachePut(url, blob);
   return blob.arrayBuffer();
 }
+
+// ---------- 3D environment ----------
+// A scene the students stand in: one of the fork's furniture pieces (stages, pools, the Gehenna balcony…) or a GLB
+// from the viewer's own computer, kept in the background library (IndexedDB). It sits under the image background
+// (both can be used), shows the students' shadows (the ground plane, drawn over its floor), and is placed with scale,
+// rotation, offsets and height ("Snap to floor" puts the surface under the students at their feet). Game furniture
+// follows the shader and outline settings like interaction furniture; uploads keep their own materials, with a
+// neutral studio reflection so metal doesn't go black (on their materials only: the students' look is unchanged).
+const ENV_PICK_KEY = "ba-viewer-env-pick", ENV_PLACE_KEY = "ba-viewer-env-place";
+const ENV_PLACE_DEFAULT = { scale: 1, rotation: 0, x: 0, z: 0, y: 0 };
+let envToken = 0;
+let roomEnvMap = null;
+function isGlb(f) { return /\.glb$/i.test(f.name) || f.type === "model/gltf-binary"; }
+// every furniture piece the interaction data uses, by display name
+const furnitureEnvs = (() => {
+  const byId = new Map();
+  for (const it of cafeData?.interactions ?? []) {
+    if (it.furnitureId && it.furnitureGlb && !byId.has(it.furnitureId)) {
+      byId.set(it.furnitureId, { id: it.furnitureId, glb: it.furnitureGlb, name: furnitureNames[it.furnitureId] ?? it.furnitureId.replace(/^my_/, "").replace(/_/g, " ") });
+    }
+  }
+  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+})();
+// how far the camera must see to take in the whole environment (0: none)
+function envReach() {
+  if (!env) return 0;
+  const sphere = new THREE.Box3().setFromObject(envRoot).getBoundingSphere(new THREE.Sphere());
+  return camera.position.distanceTo(sphere.center) + sphere.radius * 1.2;
+}
+function fitEnvRange() {
+  const far = envReach();
+  if (far > camera.far) { camera.far = far; camera.updateProjectionMatrix(); }
+}
+function furnPlaces() {
+  try { return JSON.parse(localStorage.getItem(ENV_PLACE_KEY) || "{}") || {}; } catch { return {}; }
+}
+function applyEnvPlace() {
+  if (!env) return;
+  const pl = env.place;
+  envRoot.position.set(pl.x, pl.y, pl.z);
+  envRoot.rotation.set(0, THREE.MathUtils.degToRad(pl.rotation), 0);
+  envRoot.scale.setScalar(pl.scale);
+  envRoot.updateMatrixWorld(true);
+  fitEnvRange();
+}
+let envSaveTimer = 0;
+function saveEnvPlace() {
+  clearTimeout(envSaveTimer);
+  const e = env;
+  envSaveTimer = setTimeout(() => {
+    if (!e) return;
+    if (e.item) { e.item.settings = { ...e.place }; persistBg(e.item); }
+    else {
+      const all = furnPlaces();
+      all[e.key.slice(5)] = e.place;
+      try { localStorage.setItem(ENV_PLACE_KEY, JSON.stringify(all)); } catch {}
+    }
+  }, 300);
+}
+// the surface under the students: cast down from their hips, so a floor is found under a roof (world y, or null)
+function envFloorHit() {
+  const feet = ground.position.y, hips = feet + Math.max(0.3, (model?.height || 1.2) * 0.5);
+  const ray = new THREE.Raycaster(new THREE.Vector3(ground.position.x, hips, ground.position.z), new THREE.Vector3(0, -1, 0));
+  const hit = ray.intersectObject(env.content, true).find((h) => !h.object.userData.isOutline && h.object.visible);
+  return hit ? hit.point.y : null;
+}
+// Snap to floor: move the environment up or down so that surface meets the students' feet
+function snapEnvToFloor() {
+  if (!env) return;
+  const feet = ground.position.y;
+  env.place.y = 0;
+  applyEnvPlace();
+  const hit = envFloorHit();
+  if (hit != null) env.place.y = feet - hit;
+  else {
+    const box = new THREE.Box3().setFromObject(env.content);
+    if (!box.isEmpty()) env.place.y = feet - box.min.y; // nothing under the students: stand on its lowest point
+  }
+  applyEnvPlace();
+  syncEnvUi();
+  saveEnvPlace();
+}
+// First placement of a game furniture piece: where the game puts it (on the cafe floor, students at its origin),
+// stepping the students up onto a surface just under them (a stage, a platform). When its origin is inside it
+// with no such surface (a wall piece like the Gehenna balcony), it's moved back to stand behind the students.
+function placeFurnitureDefault() {
+  const feet = ground.position.y;
+  env.place = { ...ENV_PLACE_DEFAULT };
+  applyEnvPlace();
+  const hit = envFloorHit();
+  if (hit != null && Math.abs(hit - feet) <= 0.6) env.place.y = feet - hit;
+  else {
+    const box = new THREE.Box3().setFromObject(env.content), gx = ground.position.x, gz = ground.position.z;
+    if (!box.isEmpty() && gx > box.min.x && gx < box.max.x && gz > box.min.z && gz < box.max.z) env.place.z = gz - 0.3 - box.max.z;
+  }
+  applyEnvPlace();
+  saveEnvPlace();
+}
+function disposeEnvContent(root) {
+  const mats = new Set();
+  root.traverse((o) => {
+    o.geometry?.dispose();
+    for (const m of [o.material, o.userData.origMat, o.userData.toonMat, o.userData.mxMat, o.userData.stdMat].flat()) if (m) mats.add(m);
+  });
+  for (const m of mats) {
+    for (const v of Object.values(m)) if (v?.isTexture && v !== roomEnvMap) v.dispose();
+    m.dispose?.();
+  }
+}
+function clearEnv() {
+  if (!env) return;
+  env.mixer?.stopAllAction();
+  envRoot.remove(env.content);
+  disposeEnvContent(env.content);
+  env = null;
+  envRoot.position.set(0, 0, 0); envRoot.rotation.set(0, 0, 0); envRoot.scale.setScalar(1);
+}
+// an uploaded GLB: its own materials, no lights or cameras of its own
+async function sceneFromGlb(blob) {
+  const gltf = await new GLTFLoader().parseAsync(await blob.arrayBuffer(), "");
+  const root = gltf.scene;
+  const extra = [];
+  root.traverse((o) => { if (o.isLight || o.isCamera) extra.push(o); });
+  for (const o of extra) o.removeFromParent();
+  if (!roomEnvMap) {
+    const pm = new THREE.PMREMGenerator(renderer);
+    roomEnvMap = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    pm.dispose();
+  }
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of [o.material].flat()) if (m?.isMeshStandardMaterial && !m.envMap) { m.envMap = roomEnvMap; m.envMapIntensity = 0.6; m.needsUpdate = true; }
+  });
+  return { root, clips: gltf.animations };
+}
+// key: "furn:<furniture id>", "up:<library id>" or null for none
+async function pickEnv(key, save = true) {
+  const token = ++envToken;
+  envWanted = key;
+  if (save) try { key ? localStorage.setItem(ENV_PICK_KEY, key) : localStorage.removeItem(ENV_PICK_KEY); } catch {}
+  if (!key) {
+    clearEnv();
+    applyShadows();
+    syncEnvUi();
+    updateHash();
+    return;
+  }
+  const furn = key.startsWith("furn:") ? furnitureEnvs.find((f) => f.id === key.slice(5)) : null;
+  const item = key.startsWith("up:") ? bgItems.find((x) => x.id === key.slice(3) && x.kind === "scene") : null;
+  if (!furn && !item) { if (token === envToken) { envWanted = env?.key ?? null; syncEnvUi(); } return; }
+  const name = furn?.name ?? item.name;
+  bgMessage(t("env.loading", { name }));
+  let next;
+  try {
+    if (furn) {
+      const gltf = await new GLTFLoader().parseAsync(await fetchAsset(furn.glb), "");
+      const p = furniturePuppet(gltf, furn.id);
+      next = { key, name, content: p.root, puppet: p, clips: p.clips, place: { ...ENV_PLACE_DEFAULT, ...(furnPlaces()[furn.id] ?? {}) }, fresh: !furnPlaces()[furn.id] };
+    } else {
+      const sc = await sceneFromGlb(item.files[0]);
+      next = { key, name, content: sc.root, item, clips: sc.clips, place: { ...ENV_PLACE_DEFAULT, ...(item.settings ?? {}) }, fresh: !item.settings };
+    }
+  } catch (e) {
+    console.error(e);
+    if (token === envToken) { bgMessage(t("env.loadFailed", { name, err: e.message })); envWanted = env?.key ?? null; syncEnvUi(); }
+    return;
+  }
+  if (token !== envToken) { disposeEnvContent(next.content); return; }
+  clearEnv();
+  bgMessage("");
+  env = next;
+  // the students' shadows fall on the ground plane, drawn over the environment's floor; shadows on the
+  // environment itself would barely show on dark furniture and not at all in the MX shader, and doubled up with it
+  env.content.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = false; });
+  envRoot.add(env.content);
+  // furniture: its idle loop if it has one; uploads: their first animation
+  const clip = env.clips.find((c) => /_Idle$/i.test(c.name)) ?? env.clips[0];
+  if (clip) {
+    env.mixer = env.puppet?.mixer ?? new THREE.AnimationMixer(env.content);
+    env.action = env.mixer.clipAction(clip);
+    env.action.play();
+    env.mixer.update(0);
+  }
+  applyEnvPlace();
+  if (env.fresh) env.puppet ? placeFurnitureDefault() : snapEnvToFloor();
+  applyShadows();
+  applyLook();
+  syncEnvUi();
+  updateHash();
+}
+async function addEnvFiles(files) {
+  const free = BG_MAX_ITEMS - bgItems.length;
+  if (free <= 0) { bgMessage(t("bg.full", { n: BG_MAX_ITEMS })); return; }
+  let last = null;
+  for (const f of files.slice(0, free)) {
+    try {
+      const blob = new Blob([f], { type: "model/gltf-binary" });
+      const sc = await sceneFromGlb(blob); // check it loads, and render its thumbnail
+      const thumb = await envThumb(sc.root);
+      disposeEnvContent(sc.root);
+      const item = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, name: f.name.replace(/\.glb$/i, ""), kind: "scene", files: [blob], thumb, settings: null, added: Date.now() };
+      if (!(await persistBg(item))) break;
+      bgItems.push(item);
+      last = item;
+    } catch (e) {
+      console.error(e);
+      bgMessage(t("env.loadFailed", { name: f.name, err: e.message }));
+    }
+  }
+  if (files.length > free) bgMessage(t("bg.full", { n: BG_MAX_ITEMS }));
+  syncEnvUi();
+  if (last) await pickEnv(`up:${last.id}`);
+}
+// a 160×120 picture of a scene, from the front and a little above, for its library tile
+async function envThumb(root) {
+  const w = 160, h = 120, sc = new THREE.Scene();
+  sc.background = new THREE.Color($("bg").value);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x9aa6b8, 1.6));
+  const light = new THREE.DirectionalLight(0xffffff, 2.2);
+  light.position.set(1.5, 3, 2.5);
+  sc.add(light, root);
+  root.updateMatrixWorld(true);
+  const sphere = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere());
+  const cam = new THREE.PerspectiveCamera(40, w / h, Math.max(0.01, sphere.radius / 100), sphere.radius * 10 + 1);
+  const d = sphere.radius / Math.sin(THREE.MathUtils.degToRad(20)) || 1;
+  cam.position.copy(sphere.center).add(new THREE.Vector3(0, 0.45, 1).normalize().multiplyScalar(d));
+  cam.lookAt(sphere.center);
+  const rt = new THREE.WebGLRenderTarget(w, h, { samples: 4 });
+  rt.texture.colorSpace = THREE.SRGBColorSpace;
+  renderer.setRenderTarget(rt);
+  renderer.render(sc, cam);
+  const buf = new Uint8Array(w * h * 4);
+  renderer.readRenderTargetPixels(rt, 0, 0, w, h, buf);
+  renderer.setRenderTarget(null);
+  rt.dispose();
+  sc.remove(root);
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const img = c.getContext("2d").createImageData(w, h);
+  for (let y = 0; y < h; y++) img.data.set(buf.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+  c.getContext("2d").putImageData(img, 0, 0);
+  return new Promise((resolve) => c.toBlob((b) => resolve(b), "image/jpeg", 0.8));
+}
+async function removeEnvItem(item) {
+  await deleteItem(item.id);
+  bgItems = bgItems.filter((x) => x !== item);
+  const url = bgThumbUrls.get(item.id);
+  if (url) { URL.revokeObjectURL(url); bgThumbUrls.delete(item.id); }
+  if (envWanted === `up:${item.id}`) await pickEnv(null);
+  else syncEnvUi();
+}
+// the panel's environment section
+function syncEnvUi() {
+  const grid = $("env-grid");
+  grid.replaceChildren();
+  const tile = (label, selected, onPick, extra) => {
+    const b = document.createElement("div");
+    b.className = "bg-tile";
+    b.setAttribute("role", "option");
+    b.setAttribute("aria-selected", String(selected));
+    b.tabIndex = 0;
+    b.title = label;
+    b.addEventListener("click", onPick);
+    b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(); } });
+    extra?.(b);
+    grid.append(b);
+  };
+  tile(t("env.none"), !envWanted, () => envWanted && pickEnv(null), (b) => b.classList.add("bg-tile-colour", "env-none"));
+  for (const it of bgItems.filter((x) => x.kind === "scene")) {
+    tile(it.name, envWanted === `up:${it.id}`, () => envWanted !== `up:${it.id}` && pickEnv(`up:${it.id}`), (b) => {
+      const url = bgThumbUrl(it);
+      if (url) b.style.backgroundImage = `url("${url}")`;
+      const badge = document.createElement("span");
+      badge.className = "bg-badge";
+      badge.textContent = t("env.badge");
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "bg-del";
+      del.textContent = "✕";
+      del.title = del.ariaLabel = t("bg.remove", { name: it.name });
+      del.addEventListener("click", (e) => { e.stopPropagation(); removeEnvItem(it); });
+      b.append(badge, del);
+    });
+  }
+  const sel = $("env-furn");
+  if (sel.options.length <= 1) {
+    for (const f of furnitureEnvs) sel.append(new Option(f.name, f.id));
+  }
+  sel.value = envWanted?.startsWith("furn:") ? envWanted.slice(5) : "";
+  $("env-place").classList.toggle("hidden", !env);
+  if (env) {
+    const pl = env.place;
+    $("env-scale").value = Math.log10(pl.scale);
+    $("env-rot").value = pl.rotation;
+    $("env-x").value = pl.x;
+    $("env-z").value = pl.z;
+    $("env-y").value = pl.y;
+  }
+  syncEnvLabels();
+}
+function syncEnvLabels() {
+  if (!env) return;
+  const pl = env.place;
+  $("env-scale-val").textContent = `${pl.scale.toFixed(pl.scale < 1 ? 2 : 1)}×`;
+  $("env-rot-val").textContent = `${Math.round(pl.rotation)}°`;
+  $("env-x-val").textContent = `${pl.x.toFixed(2)} m`;
+  $("env-z-val").textContent = `${pl.z.toFixed(2)} m`;
+  $("env-y-val").textContent = `${pl.y.toFixed(2)} m`;
+}
+const envSlider = (id, key, toValue = Number) => $(id).addEventListener("input", (e) => {
+  if (!env) return;
+  env.place[key] = toValue(e.target.value);
+  applyEnvPlace();
+  syncEnvLabels();
+  saveEnvPlace();
+});
+envSlider("env-scale", "scale", (v) => 10 ** Number(v));
+envSlider("env-rot", "rotation");
+envSlider("env-x", "x");
+envSlider("env-z", "z");
+envSlider("env-y", "y");
+$("env-snap").addEventListener("click", snapEnvToFloor);
+$("env-furn").addEventListener("change", (e) => pickEnv(e.target.value ? `furn:${e.target.value}` : null));
+$("env-add").addEventListener("click", () => $("env-file").click());
+$("env-file").addEventListener("change", async (e) => {
+  await addEnvFiles([...e.target.files]);
+  e.target.value = "";
+});
+// restore: a linked furniture environment, else the last one picked (uploads need the library loaded)
+envReady = true;
+bgLoaded.then(() => {
+  const linked = new URLSearchParams(location.hash.slice(1)).get("env");
+  let key = linked ? `furn:${linked}` : null;
+  if (!key) try { key = localStorage.getItem(ENV_PICK_KEY); } catch {}
+  syncEnvUi();
+  if (key && envWanted !== key) pickEnv(key, !!linked);
+});
 // Pieces that play a song (Hina (Dress)'s Grand Piano, Saori (Swimsuit)'s DJ table, the idol stage) have two
 // interactions for the same students: the BgmTrack performance and an idle loop between songs.
 const songFurniture = new Set((cafeData?.interactions ?? []).filter((it) => /__BgmTrack_/.test(it.id)).map((it) => it.furnitureId));
@@ -3504,7 +4135,7 @@ const lookChanged = () => {
   previewsDirty = true;
   for (const pc of previewInteractions.values()) if (pc.it) pc.lookStale = true;
 };
-for (const id of ["controls", "mx-panel"]) {
+for (const id of ["controls", "mx-panel", "bg-panel"]) {
   $(id).addEventListener("input", lookChanged);
   $(id).addEventListener("change", lookChanged);
 }
@@ -3803,6 +4434,10 @@ function drawPreviews(now) {
   const cr = canvas.getBoundingClientRect(), pr = $("previews").getBoundingClientRect();
   const savedRes = outlineUniforms.uRes.value.clone(), savedWidth = outlineUniforms.uWidth.value;
   const savedGround = ground.visible, savedShadowUpdate = renderer.shadowMap.autoUpdate;
+  const savedBackground = scene.background, savedBackdrop = backdrop.quad.visible, savedEnv = envRoot.visible;
+  scene.background = bgColour;           // tiles keep the plain background colour (no image, no environment),
+  backdrop.quad.visible = false;
+  envRoot.visible = false;
   ground.visible = false;                // no ground shadow in the tiles,
   renderer.shadowMap.autoUpdate = false; // and no shadow pass per tile
   const speed = Number($("speed").value) || 1, px = renderer.getPixelRatio();
@@ -3846,6 +4481,9 @@ function drawPreviews(now) {
   outlineUniforms.uRes.value.copy(savedRes);
   outlineUniforms.uWidth.value = savedWidth;
   ground.visible = savedGround;
+  scene.background = savedBackground;
+  backdrop.quad.visible = savedBackdrop;
+  envRoot.visible = savedEnv;
   renderer.shadowMap.autoUpdate = savedShadowUpdate;
   renderer.setScissorTest(false);
   step(0); // the main pose back
@@ -3900,6 +4538,7 @@ renderer.setAnimationLoop(() => {
   const t0 = performance.now();
   if (model) {
     if (playing && !scrubbing) step(dt * Number($("speed").value));
+    if (playing && env?.mixer) env.mixer.update(dt * Number($("speed").value));
     if (action && ++uiTick % 4 === 0) {
       const dur = action.getClip().duration || 1;
       const t = action.time % (dur + 1e-6);
