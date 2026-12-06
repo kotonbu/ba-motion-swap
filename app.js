@@ -163,6 +163,74 @@ const byName = new Map(models.map((m) => [m.name, m]));
 const repoUrl = (path) =>
   `https://raw.githubusercontent.com/${manifest.repo}/${manifest.commit}/${path.split("/").map(encodeURIComponent).join("/")}`;
 const modelUrl = (m) => repoUrl(m.file);
+
+// ---------- category search ----------
+// "school trinity", "school:trinity", "role healer", "weapon sr"… filter by SchaleDB categories (student-info.json,
+// names in every language), and a bare school or club name ("trinity", "トリニティ", "veritas") works too.
+const SEARCH_KEYS = {
+  school: "school", academy: "school", club: "club", type: "type", squad: "type", role: "role", class: "role",
+  position: "position", pos: "position", attack: "attack", bullet: "attack", armor: "armor", armour: "armor",
+  defense: "armor", defence: "armor", weapon: "weapon", gun: "weapon", star: "star", stars: "star", rarity: "star",
+};
+const CJK = /[぀-ヿ㐀-鿿가-힯]/; // kana, CJK ideographs, Hangul
+const searchTags = new Map(); // model -> { category: [names in every language] }
+const searchVocab = {}; // category -> every name of every value
+// a name matches when it, or one of its words, starts with the text (CJK text: anywhere in it)
+const nameHit = (n, v) => (CJK.test(v) ? n.includes(v) : n.startsWith(v) || n.split(/[\s\-&().,/]+/).some((w, i, ws) => ws.slice(i).join(" ").startsWith(v)));
+const tagHit = (names, v) => !!names?.some((n) => nameHit(n, v));
+fetch("./student-info.json").then((r) => (r.ok ? r.json() : null)).then((info) => {
+  if (!info) return;
+  for (const c of info.categories) searchVocab[c] = Object.values(info.values[c]).flat();
+  for (const m of models) {
+    const id = typeof m.icon === "number" ? String(m.icon) : info.npcs[m.name];
+    const codes = id && info.students[id];
+    if (!codes) continue;
+    const tags = {};
+    info.categories.forEach((c, i) => { if (codes[i] != null) tags[c] = info.values[c][codes[i]] ?? [codes[i].toLowerCase()]; });
+    searchTags.set(m, tags);
+  }
+  if ($("search").value.trim()) renderList();
+}).catch((e) => console.warn("[search] student-info.json unavailable, searching names only:", e));
+// Splits a query into category terms and bare words. A keyword takes the words after it while they're part of some
+// value of its category ("school red winter"); anything else is a bare word. A keyword with no value is a bare word
+// too, so "Akane (School Uniform)" is still found by "school uniform".
+function parseSearch(q) {
+  const terms = [], bare = [];
+  let cur = null;
+  const drop = () => { if (cur && !cur.words.length) { terms.splice(terms.indexOf(cur), 1); bare.push(cur.key); } cur = null; };
+  for (const tok of q.split(/\s+/).filter(Boolean)) {
+    const kv = tok.match(/^([a-z]+):(.*)$/);
+    const key = kv ? kv[1] : tok;
+    if (SEARCH_KEYS[key]) {
+      drop();
+      cur = { cat: SEARCH_KEYS[key], key: tok, words: kv?.[2] ? [kv[2]] : [] };
+      terms.push(cur);
+      continue;
+    }
+    if (cur && searchVocab[cur.cat]?.some((n) => nameHit(n, [...cur.words, tok].join(" ")))) { cur.words.push(tok); continue; }
+    drop();
+    bare.push(tok);
+  }
+  drop();
+  return { text: q, terms: terms.map((t) => ({ cat: t.cat, value: t.words.join(" ") })), bare };
+}
+function matchesSearch(m, s) {
+  const name = m.name.toLowerCase(), shown = title(m).toLowerCase();
+  const tags = searchTags.get(m);
+  for (const t of s.terms) if (!tagHit(tags?.[t.cat], t.value)) return false;
+  if (!s.bare.length) return true;
+  const text = s.bare.join(" ");
+  if (name.includes(text) || shown.includes(text)) return true;
+  // each bare word: part of the name, or a category value ("trinity", "healer", "トリニティ")
+  return s.bare.every((w) => name.includes(w) || shown.includes(w) || bareHit(tags, w));
+}
+// A bare word is a category value when it's a whole word of one (3+ letters), the start of one (4+ letters) or CJK
+// text in one, so short name searches like "ari" don't pull in all of Arius. Keywords on their own ("school") aren't.
+function bareHit(tags, w) {
+  if (!tags || SEARCH_KEYS[w] || (w.length < 3 && !CJK.test(w))) return false;
+  return Object.values(tags).some((names) => names.some((n) => CJK.test(w) ? n.includes(w)
+    : n.split(/[\s\-&().,/]+/).some((x) => x === w || (w.length >= 4 && x.startsWith(w))) || (w.length >= 4 && n.startsWith(w))));
+}
 const title = (m) => m?.display ?? m?.name; // shown name (a few entries are renamed in the manifest)
 const iconUrl = (m) => (m?.icon != null ? `./icons/${m.icon}.webp` : null);
 
@@ -264,6 +332,7 @@ try {
 
 function renderList() {
   const q = $("search").value.trim().toLowerCase();
+  const search = q ? parseSearch(q) : null;
   const filters = filterState();
   const filtered = FILTER_BOXES.some((id) => filters[id]) || filters.type !== "all";
   const list = $("list");
@@ -282,7 +351,7 @@ function renderList() {
   }
   let group = null, lastBase = null;
   for (const m of models) {
-    if (q && !m.name.toLowerCase().includes(q) && !title(m).toLowerCase().includes(q)) continue;
+    if (search && !matchesSearch(m, search)) continue;
     if (!passesFilters(m, filters)) continue;
     if (m.mergedInto) continue; // same 3D model as another entry; its animations are merged into that one
     if (m.base !== lastBase) {

@@ -23,6 +23,7 @@ A static, single-page 3D viewer for Blue Archive student models. It runs entirel
   - **WebM** video (VP9 via WebCodecs; transparency is stored as an alpha side stream)
   - Animated exports take a frame rate and a start/end range, and play at the current speed.
 - Links are shareable: `#model=Yuuka&motion=Hoshino&anim=Exs`, or with an interaction `#model=Hibiki+(Cheerleader)&furniture=<id>&with=<slot>:<model>`.
+- **Search by category:** besides names, the student search takes `school trinity` (or `school:trinity`), `club veritas`, `role healer`, `type special`, `position front`, `attack mystic`, `armor heavy`, `weapon sr` and `star 3`, combined freely (`school gehenna weapon sr`). A school or club name, or other category value, on its own works too (`trinity`, `healer`), and values can be typed in any of the viewer's languages (`トリニティ`, `三一`, `트리니티`). The data is SchaleDB's, in `student-info.json`.
 - Light / dark / system theme, a random-pick button (model or motion, within the current search), a swap button for model ⇄ motion student, and frame-by-frame stepping.
 - Keyboard shortcuts (press <kbd>?</kbd> in the app for the list): Space play/pause, ←/→ step a frame (Shift: 10), L loop, R reset camera, F face close-up, X swap, N random, M Model/Motion tab, / search, S student list, H controls, T theme, E export.
 
@@ -81,7 +82,7 @@ python3 tools/make_manifest.py --check   # compare the fork's latest commit with
 python3 tools/make_manifest.py           # rewrite models.json from kotonbu/BlueArchiveModels, fetch new SchaleDB icons
 ```
 
-Commit the new `models.json`. Models that changed get new URLs (new commit), so browsers download them fresh. Old copies stay cached until the visitor uses "Clear downloads".
+Then run `python3 tools/make_student_info.py` to refresh `student-info.json` (schools, clubs, roles… for category search). Commit the new `models.json` and `student-info.json`. Models that changed get new URLs (new commit), so browsers download them fresh. Old copies stay cached until the visitor uses "Clear downloads".
 
 New characters SchaleDB has no student icon for need a wiki icon saved as `icons/npc_<name>.webp` and an entry in `WIKI_ICONS` in the script; it reports any model left without an icon. `EXCLUDE` lists models in the repository that the viewer leaves out, and `BASE` groups files named differently from their student.
 
