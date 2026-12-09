@@ -374,6 +374,14 @@ kbd {
 .bg-recent-swatch[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
 .bg-recent-swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .bg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.furn-field { display: flex; flex-direction: column; gap: 6px; }
+.furn-field input { width: 100%; }
+.furn-grid { max-height: 232px; overflow-y: auto; padding: 2px; }
+.furn-tile { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.furn-tile[hidden] { display: none; }
+.furn-tile img { width: 100%; height: 100%; object-fit: contain; padding: 4px 4px 14px; pointer-events: none; }
+.furn-tile .bg-badge { right: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.furn-tile.no-icon .bg-badge { position: static; white-space: normal; text-align: center; color: var(--text); background: none; }
 .bg-tile {
   position: relative; aspect-ratio: 4 / 3; border-radius: 8px; cursor: pointer;
   border: 1px solid var(--line); background: var(--bg) center / cover no-repeat;

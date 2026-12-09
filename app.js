@@ -2129,14 +2129,14 @@ function applyLook() {
   syncMxUi();
   if (!model) return;
   const mode = $("shader").value;
-  const all = [...model.toonables, ...(swap ? swap.donor.toonables : []), ...(swap ? swap.mouths.map((m) => m.mesh) : []), ...cafeLook().meshes, ...(env?.puppet?.toonables ?? [])];
+  const all = [...model.toonables, ...(swap ? swap.donor.toonables : []), ...(swap ? swap.mouths.map((m) => m.mesh) : []), ...cafeLook().meshes];
   for (const o of all) {
     o.material = mode === "mx" && o.userData.mxMat ? o.userData.mxMat
       : mode === "toon" && o.userData.toonMat ? o.userData.toonMat
       : o.userData.origMat;
   }
   const showOutline = $("outline").checked;
-  for (const l of [...model.outlines, ...(swap ? swap.donor.outlines : []), ...cafeLook().outlines, ...(env?.puppet?.outlines ?? [])]) {
+  for (const l of [...model.outlines, ...(swap ? swap.donor.outlines : []), ...cafeLook().outlines]) {
     l.visible = showOutline;
     if (mode === "mx" && l.userData.mxMat) l.material = l.userData.mxMat;
     else if (l.userData.stdMat) l.material = l.userData.stdMat;
@@ -2145,6 +2145,7 @@ function applyLook() {
   hideCollapsedOutlines(model);
   if (swap) hideCollapsedOutlines(swap.donor);
   for (const p of cafeLook().puppets) hideCollapsedOutlines(p);
+  applyEnvLook();
   applyHalo();
 }
 
@@ -3642,6 +3643,54 @@ async function removeEnvItem(item) {
   if (envWanted === `up:${item.id}`) await pickEnv(null);
   else syncEnvUi();
 }
+// The environment's shader: "match" follows the students (Shader setting and outlines), "own" keeps the GLB's
+// materials with no outlines, "toon" / "mx" always use that one. Furniture defaults to match, uploads to their own.
+const envShader = (e) => e.place.shader ?? (e.puppet ? "match" : "own");
+// toon / MX materials and outlines for an uploaded scene, made the first time it's drawn with them
+function ensureEnvLook(e) {
+  if (e.toonables) return;
+  if (e.puppet) { e.toonables = e.puppet.toonables; e.outlines = e.puppet.outlines; return; }
+  e.toonables = []; e.outlines = [];
+  const meshes = [];
+  e.content.traverse((o) => { if (o.isMesh && !o.userData.isOutline) meshes.push(o); });
+  for (const o of meshes) {
+    const src = o.material;
+    o.userData.origMat = src;
+    if (Array.isArray(src)) {
+      o.userData.toonMat = src.map((m) => toonFor(m, false));
+      o.userData.mxMat = src.map((m) => createMxMaterial(m, "body"));
+    } else {
+      o.userData.toonMat = toonFor(src, false);
+      o.userData.mxMat = createMxMaterial(src, "body");
+      if (!(src.alphaTest > 0 || src.transparent)) e.outlines.push(addOutline(o, src, "body"));
+    }
+    e.toonables.push(o);
+  }
+}
+function applyEnvLook() {
+  if (!env) return;
+  const s = envShader(env);
+  if (s === "own" && !env.toonables && !env.puppet) return; // an upload still on its own materials
+  ensureEnvLook(env);
+  const mode = s === "match" ? $("shader").value : s;
+  for (const o of env.toonables) {
+    o.material = mode === "mx" && o.userData.mxMat ? o.userData.mxMat
+      : mode === "toon" && o.userData.toonMat ? o.userData.toonMat
+      : o.userData.origMat;
+  }
+  const show = s !== "own" && $("outline").checked;
+  for (const l of env.outlines) {
+    l.visible = show;
+    if (mode === "mx" && l.userData.mxMat) l.material = l.userData.mxMat;
+    else if (l.userData.stdMat) l.material = l.userData.stdMat;
+  }
+}
+$("env-shader").addEventListener("change", (e) => {
+  if (!env) return;
+  env.place.shader = e.target.value;
+  saveEnvPlace();
+  applyEnvLook();
+});
 // the panel's environment section
 function syncEnvUi() {
   const grid = $("env-grid");
@@ -3675,11 +3724,7 @@ function syncEnvUi() {
       b.append(badge, del);
     });
   }
-  const sel = $("env-furn");
-  if (sel.options.length <= 1) {
-    for (const f of furnitureEnvs) sel.append(new Option(f.name, f.id));
-  }
-  sel.value = envWanted?.startsWith("furn:") ? envWanted.slice(5) : "";
+  syncFurnGrid();
   $("env-place").classList.toggle("hidden", !env);
   if (env) {
     const pl = env.place;
@@ -3688,9 +3733,46 @@ function syncEnvUi() {
     $("env-x").value = pl.x;
     $("env-z").value = pl.z;
     $("env-y").value = pl.y;
+    $("env-shader").value = envShader(env);
   }
   syncEnvLabels();
 }
+// Game furniture: a grid of SchaleDB's icons (icons/furniture/<id>.webp; the name where there's none), filtered by
+// the search box. Built once; picking a tile loads it, picking the current one again clears it.
+function syncFurnGrid() {
+  const grid = $("env-furn-grid");
+  if (!grid.childElementCount) {
+    for (const f of furnitureEnvs) {
+      const b = document.createElement("div");
+      b.className = "bg-tile furn-tile";
+      b.setAttribute("role", "option");
+      b.tabIndex = 0;
+      b.title = f.name;
+      b.dataset.id = f.id;
+      b.dataset.search = `${f.name} ${f.id}`.toLowerCase();
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.alt = "";
+      img.src = `./icons/furniture/${f.id}.webp`;
+      img.addEventListener("error", () => { img.remove(); b.classList.add("no-icon"); });
+      const name = document.createElement("span");
+      name.className = "bg-badge";
+      name.textContent = f.name;
+      b.append(img, name);
+      const pick = () => pickEnv(envWanted === `furn:${f.id}` ? null : `furn:${f.id}`);
+      b.addEventListener("click", pick);
+      b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      grid.append(b);
+    }
+  }
+  const cur = envWanted?.startsWith("furn:") ? envWanted.slice(5) : null;
+  const q = $("env-furn-search").value.trim().toLowerCase();
+  for (const b of grid.children) {
+    b.setAttribute("aria-selected", String(b.dataset.id === cur));
+    b.hidden = !!q && !q.split(/\s+/).every((w) => b.dataset.search.includes(w));
+  }
+}
+$("env-furn-search").addEventListener("input", syncFurnGrid);
 function syncEnvLabels() {
   if (!env) return;
   const pl = env.place;
@@ -3713,7 +3795,6 @@ envSlider("env-x", "x");
 envSlider("env-z", "z");
 envSlider("env-y", "y");
 $("env-snap").addEventListener("click", snapEnvToFloor);
-$("env-furn").addEventListener("change", (e) => pickEnv(e.target.value ? `furn:${e.target.value}` : null));
 $("env-add").addEventListener("click", () => $("env-file").click());
 $("env-file").addEventListener("change", async (e) => {
   await addEnvFiles([...e.target.files]);

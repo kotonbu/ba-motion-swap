@@ -127,10 +127,19 @@
           <button id="env-add" type="button" class="btn small" data-i18n="env.add">Add GLB…</button>
           <input id="env-file" type="file" accept=".glb,model/gltf-binary" multiple hidden>
         </div>
-        <label class="field"><span data-i18n="env.furniture">Game furniture</span>
-          <select id="env-furn"><option value="" data-i18n="env.choose">Choose…</option></select>
-        </label>
+        <div class="field furn-field"><span id="env-furn-label" data-i18n="env.furniture">Game furniture</span>
+          <input id="env-furn-search" type="search" autocomplete="off" data-i18n-placeholder="env.furnSearch" placeholder="Search furniture" aria-labelledby="env-furn-label">
+          <div id="env-furn-grid" class="bg-grid furn-grid" role="listbox" aria-labelledby="env-furn-label"></div>
+        </div>
         <div id="env-place" class="mx-sliders hidden">
+          <label class="field"><span data-i18n="env.shader">Shader</span>
+            <select id="env-shader" data-i18n-title="env.shaderTitle" title="How the environment is drawn">
+              <option value="match" data-i18n="env.shaderMatch">Same as students</option>
+              <option value="own" data-i18n="env.shaderOwn">Own materials</option>
+              <option value="toon" data-i18n="shader.toon">Simple Toon</option>
+              <option value="mx" data-i18n="shader.mx">Blue Archive (MX)</option>
+            </select>
+          </label>
           <label class="mx-field">
             <span><em data-i18n="env.scale">Scale</em> <b id="env-scale-val">1×</b></span>
             <input type="range" id="env-scale" min="-1" max="1" step="0.01" value="0">
