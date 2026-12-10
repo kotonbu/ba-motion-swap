@@ -1,6 +1,6 @@
 {
  "repo": "kotonbu/BlueArchiveModels",
- "commit": "1038554e70a0e368e0ca62f698678abdf246e212",
+ "commit": "f7e700411cc58633148a6478ae76b76f1a5c99e7",
  "models": [
   {
    "name": "Airi",
@@ -444,8 +444,8 @@
    "base": "Eimi",
    "variant": "Swimsuit",
    "file": "Eimi (Swimsuit).glb",
-   "size": 4831140,
-   "sha": "1a8ea9dd9d6551a4adbbba9f3706070f96fe5e98",
+   "size": 4851020,
+   "sha": "3b701baf664369547c6b5040446ad23cecd0b2ed",
    "icon": 20032
   },
   {
@@ -489,8 +489,8 @@
    "base": "Fubuki",
    "variant": "Swimsuit",
    "file": "Fubuki (Swimsuit).glb",
-   "size": 4401476,
-   "sha": "98e85a8b9eb9e4abb3581079cfd27fb46cc53009",
+   "size": 4448284,
+   "sha": "d7060d73941f4ee81d21b31a31a9bf9dc0110d9e",
    "icon": 20037
   },
   {

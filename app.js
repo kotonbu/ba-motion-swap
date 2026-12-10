@@ -3857,14 +3857,26 @@ function cafeLabel(it, file) {
   return others.length ? t("cafe.withOthers", { base, others: others.join(", ") }) : base;
 }
 const cafeClipLabel = (it, file) => `${it.kind === "victory" ? "🏆" : "☕"} ${cafeLabel(it, file)}`;
-// tracks that bind to something under root (skips bones/nodes the model doesn't have)
+// The names a track binds to under root: none for bones/nodes the model doesn't have. Motion files (furniture
+// interactions) switch body parts by mesh name, but in the model three.js may have renamed that mesh: when an
+// empty node shares its name it becomes CH0123_CutIn_Body_1, and a mesh with several materials is a group of
+// parts (CH0123_CutIn_Body_2…7). Such a morph track goes to every part (Shigure (Hot Spring)'s bathtub clip
+// switching her to her towel body).
 function fitsUnder(root) {
-  const nodes = new Map();
-  root.traverse((o) => o.name && !nodes.has(o.name) && nodes.set(o.name, o));
+  const nodes = new Map(), parts = new Map();
+  const base = (n) => n?.replace(/_\d+$/, "");
+  root.traverse((o) => {
+    if (o.name && !nodes.has(o.name)) nodes.set(o.name, o);
+    if (o.isMesh && o.morphTargetInfluences?.length && o.name) {
+      for (const k of new Set([base(o.name), base(o.parent?.name)])) if (k) parts.set(k, [...(parts.get(k) ?? []), o]);
+    }
+  });
   return (t) => {
     const { nodeName, propertyName } = THREE.PropertyBinding.parseTrackName(t.name);
     const node = nodes.get(nodeName);
-    return node && (propertyName !== "morphTargetInfluences" || node.morphTargetInfluences);
+    if (propertyName !== "morphTargetInfluences") return node ? [t.name] : [];
+    if (node?.morphTargetInfluences) return [t.name];
+    return [...new Set(parts.get(nodeName) ?? [])].map((c) => t.name.replace(nodeName, c.name));
   };
 }
 // Splice timeline segments ({clip, start, duration, clipIn, timeScale}) into one track set.
@@ -3875,19 +3887,22 @@ function spliceTracks(clips, segments, fits, acc = new Map()) {
     if (!clip) { console.warn(`[cafe] clip not found: ${seg.clip}`); continue; }
     const ts = seg.timeScale || 1, a = seg.clipIn || 0, b = a + seg.duration * ts;
     for (const tr of clip.tracks) {
-      if (fits && !fits(tr)) continue;
-      let e = acc.get(tr.name);
-      if (!e) acc.set(tr.name, (e = { ctor: tr.constructor, interp: tr.getInterpolation(), times: [], values: [] }));
+      const names = fits ? fits(tr) : [tr.name];
+      if (!names.length) continue;
       const ip = tr.createInterpolant();
       const sample = [a];
       for (const t of tr.times) if (t > a && t < b) sample.push(t);
       sample.push(b);
-      for (const t of sample) {
-        let out = seg.start + (t - a) / ts - (t === b ? 1e-4 : 0);
-        const last = e.times[e.times.length - 1];
-        if (last !== undefined && out <= last) out = last + 1e-5;
-        e.times.push(out);
-        for (const v of ip.evaluate(t)) e.values.push(v);
+      for (const name of names) {
+        let e = acc.get(name);
+        if (!e) acc.set(name, (e = { ctor: tr.constructor, interp: tr.getInterpolation(), times: [], values: [] }));
+        for (const t of sample) {
+          let out = seg.start + (t - a) / ts - (t === b ? 1e-4 : 0);
+          const last = e.times[e.times.length - 1];
+          if (last !== undefined && out <= last) out = last + 1e-5;
+          e.times.push(out);
+          for (const v of ip.evaluate(t)) e.values.push(v);
+        }
       }
     }
   }
