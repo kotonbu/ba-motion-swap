@@ -725,7 +725,7 @@ function makePuppet(gltf, entry) {
     if (MOUTH.test(o.name) || underHalo(o) || o.userData.alternate) continue;
     // props: only their equipment parts become accessories (Ui (Swimsuit)'s suitcase, not her mug)
     const fromProp = isProp(o);
-    const acc = splitAccessories(o, fromProp, ACCESSORY_BONES[entry.name]);
+    const acc = splitAccessories(o, fromProp, ACCESSORY_BONES[entry.name], ACCESSORY_WHOLE_PIECES.has(entry.name));
     // equipment cut from a prop (Serina (Christmas)'s gift bag, Ui (Swimsuit)'s suitcase) is still part
     // of that prop: in a motion swap it's hidden with the model's other props (see applyOptionalProps)
     if (acc) acc.userData.fromProp = fromProp;
@@ -1209,11 +1209,18 @@ const CAFE_CLIPS_ELSEWHERE = new Set(["Saori (Dress)"]);
 const ACCESSORY_BONES = {
   "Serina (Christmas)": /^bone_bell/i,
 };
-function splitAccessories(o, equipmentOnly = false, extra = null) {
+// Students whose accessory pieces are only partly skinned to accessory bones: any piece of geometry that touches
+// one goes with the accessory. Hare (Camping)'s shoulder straps are as much on her collarbones and jacket as on
+// the strap bones (none of her jacket touches them).
+const ACCESSORY_WHOLE_PIECES = new Set(["Hare (Camping)"]);
+function splitAccessories(o, equipmentOnly = false, extra = null, wholePieces = false) {
   if (!o.isSkinnedMesh) return null;
   // clothing can also hang off the root (dress panels, coats, scarves, shoes): never treat it as an accessory.
-  // bone_Hand_L/R_Acc_01 carry wrist wear (Seia (Swimsuit)'s sleeves, Kasumi's and Ibuki's cuffs).
-  const CLOTHING = /dress|coat|scarf|shoe|skirt|cloth|cape|ribbon|tail|sleeve|hair|hood|collar|tie|hand_[lr]_acc/i;
+  // bone_Hand_L/R_Acc_01 carry wrist wear (Seia (Swimsuit)'s sleeves, Kasumi's and Ibuki's cuffs). Body and
+  // clothing bones can also sit under a node nothing is skinned to, which three.js doesn't make a bone, so the
+  // walk up stops there: Hare (Camping)'s jacket hem (Bone_Jumper_*_01 under Bone_Jumper_*_00), Tsukuyo's
+  // cardigan, chests and arm twist bones. Jackets worn over the shoulders hang off jacket_Root (Hina, Utaha).
+  const CLOTHING = /dress|coat|scarf|shoe|skirt|cloth|cape|ribbon|tail|sleeve|hair|hood|collar|tie|hand_[lr]_acc|jumper|jacket|jaket|jarket|cardigan|shawl|sodetake|swimsuit|breast|twist|bone_hip_/i;
   // equipment worn on the body: bags/backpacks, a back rig like Arisu (Battle)'s gear (wings, cannons),
   // or Himari's wheelchair (bone_wheelchair, bone_wheel_L/R)
   const EQUIPMENT = /gearbody|backpack|bag|jetpack|wheelchair/i;
@@ -1237,13 +1244,18 @@ function splitAccessories(o, equipmentOnly = false, extra = null) {
   });
   if (!detached.some(Boolean)) return null;
   const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
-  const onDetached = new Uint8Array(si.count);
+  const onDetached = new Uint8Array(si.count), touches = new Uint8Array(si.count);
   for (let i = 0; i < si.count; i++) {
     let w = 0;
     for (let c = 0; c < si.itemSize; c++) if (detached[si.getComponent(i, c)]) w += sw.getComponent(i, c);
     onDetached[i] = w > 0.999 ? 1 : 0;
+    touches[i] = w > 0.001 ? 1 : 0;
   }
   const index = g.index ? Array.from(g.index.array) : Array.from({ length: si.count }, (_, i) => i);
+  // Where an accessory meets the body its vertices are blended with body bones (Hare (Camping)'s backpack
+  // straps over her shoulders), so they'd stay behind. Take whole pieces of geometry (islands, joined across
+  // UV seams) that are mostly on accessory bones.
+  if (!equipmentOnly) growToIslands(index, g.attributes.position, onDetached, wholePieces ? touches : null);
   const keep = [], take = [];
   for (let t = 0; t + 2 < index.length; t += 3) {
     const tri = [index[t], index[t + 1], index[t + 2]];
@@ -1262,6 +1274,27 @@ function splitAccessories(o, equipmentOnly = false, extra = null) {
   const mesh = splitOff(o, take, keep, "_accessory");
   mesh.userData.accessory = true;
   return mesh;
+}
+// Marks every vertex of an island (triangles joined by shared vertices or by identical positions, i.e. across
+// UV seams) when at least half its vertices are marked, or, given `touch`, when any vertex is touched.
+function growToIslands(index, pos, mark, touch = null) {
+  const n = pos.count, parent = new Int32Array(n).map((_, i) => i);
+  const find = (x) => { while (parent[x] !== x) x = parent[x] = parent[parent[x]]; return x; };
+  const join = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[a] = b; };
+  for (let t = 0; t + 2 < index.length; t += 3) { join(index[t], index[t + 1]); join(index[t + 1], index[t + 2]); }
+  const at = new Map();
+  for (let i = 0; i < n; i++) {
+    const k = `${pos.getX(i).toFixed(5)},${pos.getY(i).toFixed(5)},${pos.getZ(i).toFixed(5)}`;
+    if (at.has(k)) join(i, at.get(k)); else at.set(k, i);
+  }
+  const total = new Map(), marked = new Map(), touched = new Set();
+  for (let i = 0; i < n; i++) {
+    const r = find(i);
+    total.set(r, (total.get(r) ?? 0) + 1);
+    if (mark[i]) marked.set(r, (marked.get(r) ?? 0) + 1);
+    if (touch?.[i]) touched.add(r);
+  }
+  for (let i = 0; i < n; i++) { const r = find(i); if ((marked.get(r) ?? 0) * 2 >= total.get(r) || touched.has(r)) mark[i] = 1; }
 }
 // A new skinned mesh drawing the triangles `take` of o (o keeps `keep`), on the same skeleton. It shares the
 // morph weights, so clips that switch the source mesh off (weight 1 = collapsed) switch this too.
