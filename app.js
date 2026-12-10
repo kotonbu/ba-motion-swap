@@ -649,8 +649,10 @@ async function download(m, onProgress, signal) {
 // ---------- puppets: one loaded student model, prepared for display ----------
 const PROP_NAME = /weapon|prop|gun|grenade|bomb|book|cake|gamepad|mouse|bag|food|shield|wheelchair|bike|cycle|mount|cockpit|bullet|brush|health|toggle|diary|flowerpot|balloon|parchment|pike|chain|dron|calculator|instrument|tank|truck|car_|drill|turret|rocket|firework|cheer|paper|letter|leaflet|pad|item|coin|ticket|punch|fist|stamp|candy|dessert|pie|milk|hotdog|corndog|hamburger|macaron|bowl|fish|cat|rabbit|telescope|spanner|shuriken|frypan|hipflask|firecracker|gohei|hagoita|dango|tube|tapwater|haniwa|pillow|parts|platform|map_|banana|seahouse|hive|magazine|amp|bass|mike|ex\d|trail|star/i;
 const BODY_NAME = /body|face|hair|eyemouth|eyebrow|^mouth_|halo|_eye|_mesh$/i;
-// "Mouth_401", and a second body's own set as "Mouth2_401" (Shigure (Hot Spring)'s cut-in body, Tsukuyo's disguise)
-const MOUTH = /^Mouth\d*_(\d+(?:_Flipped)?)$/i;
+// "Mouth_401", and a second body's own set as "Mouth2_401" (Shigure (Hot Spring)'s cut-in body, Tsukuyo's disguise).
+// Flipped shapes are "Mouth_603_Flipped", except Reisa (Magical)'s "Mouth_603_flip" (apparently a typo in the game's own files).
+const MOUTH = /^Mouth\d*_(\d+(?:_Flipped|_flip)?)$/i;
+const mouthCode = (m) => m[1].replace(/_flip(ped)?$/i, "_Flipped"); // one spelling for both
 
 function isProp(o) {
   const mats = [o.material].flat().map((m) => m?.name ?? "").join(" ");
@@ -774,7 +776,7 @@ function makePuppet(gltf, entry) {
     if (m && o.morphTargetInfluences) {
       const set = o.name.slice(0, o.name.indexOf("_"));
       if (!mouthSets.has(set)) mouthSets.set(set, new Map());
-      mouthSets.get(set).set(m[1], o);
+      mouthSets.get(set).set(mouthCode(m), o);
       // mouth quads lie exactly on the face, so whichever is drawn last wins; three.js orders them by
       // distance, which put Hasumi's face over her mouth. Always draw mouths after the face.
       o.renderOrder = 1;

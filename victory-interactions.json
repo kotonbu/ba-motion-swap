@@ -405,7 +405,7 @@
  },
  {
   "id": "victory__g5",
-  "note": "Game stage layout: Striker in slot 2, Special in slot 5 (the same spot), as the game places Specials.",
+  "note": "Game stage layout: Strikers in slots 2 and 3, the Special in slot 5 (slot 2's spot), as the game places Specials. Shimiko (Magical)'s only interaction clips match this set's 8 s ending.",
   "slots": [
    {
     "model": "Suzumi (Magical)",
@@ -413,6 +413,15 @@
     "position": 2,
     "start": "Victory_Start_Interaction_02",
     "end": "Victory_End_Interaction_02",
+    "startDur": 3.0,
+    "endDur": 8.0
+   },
+   {
+    "model": "Shimiko (Magical)",
+    "file": "Shimiko (Magical).glb",
+    "position": 3,
+    "start": "Victory_Start_Interaction",
+    "end": "Victory_End_Interaction",
     "startDur": 3.0,
     "endDur": 8.0
    },

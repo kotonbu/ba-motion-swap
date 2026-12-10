@@ -1,6 +1,6 @@
 {
  "repo": "kotonbu/BlueArchiveModels",
- "commit": "bfd8d00e082f9b026d6736557b9ee68c70cb7a5d",
+ "commit": "1038554e70a0e368e0ca62f698678abdf246e212",
  "models": [
   {
    "name": "Airi",
@@ -2195,8 +2195,8 @@
    "base": "Reisa",
    "variant": "Magical",
    "file": "Reisa (Magical).glb",
-   "size": 5487116,
-   "sha": "cf5045bf54d5f2abd7a73f252ea9e553408dad49",
+   "size": 13411600,
+   "sha": "a3238581e04051d84cb9f3d774e1461e069ef811",
    "icon": 20051,
    "extras": [
     {
@@ -2522,6 +2522,15 @@
    "icon": 26004
   },
   {
+   "name": "Shimiko (Magical)",
+   "base": "Shimiko",
+   "variant": "Magical",
+   "file": "Shimiko (Magical).glb",
+   "size": 11724940,
+   "sha": "b4250fc222da940620cd9451adf99472b1d7cce9",
+   "icon": 10155
+  },
+  {
    "name": "Shiroko",
    "base": "Shiroko",
    "variant": "",
@@ -2681,8 +2690,8 @@
    "base": "Suzumi",
    "variant": "Magical",
    "file": "Suzumi (Magical).glb",
-   "size": 10477348,
-   "sha": "0d0b0390fd3cab14e8c12d2aed04a6d431035f5f",
+   "size": 19097364,
+   "sha": "bfb8ab35efffa47dd9f4e03a34c7510a54af8d1c",
    "icon": 10129
   },
   {
