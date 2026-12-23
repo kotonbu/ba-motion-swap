@@ -1,6 +1,6 @@
 {
  "repo": "kotonbu/BlueArchiveModels",
- "commit": "eb41e623b35a5cd3a6adae9a3087ca32372af771",
+ "commit": "4f502e3169073b1ca597d51807fcef7664e900a6",
  "models": [
   {
    "name": "Airi",
@@ -172,6 +172,33 @@
    "icon": 10066
   },
   {
+   "name": "Arius Student (GL)",
+   "base": "Arius Student",
+   "variant": "GL",
+   "file": "npcs/gasmask_arius_gl.glb",
+   "size": 2427996,
+   "sha": "2d8838de0b56e733e6d2a29ea9786e1e037a7ad7",
+   "icon": "npc_arius_student_gl"
+  },
+  {
+   "name": "Arius Student (MG)",
+   "base": "Arius Student",
+   "variant": "MG",
+   "file": "npcs/gasmask_arius_hmg.glb",
+   "size": 3148904,
+   "sha": "dd96ff3fd74761774adb881a8d092368a9bbe0a9",
+   "icon": "npc_arius_student_mg"
+  },
+  {
+   "name": "Arius Student (SMG)",
+   "base": "Arius Student",
+   "variant": "SMG",
+   "file": "npcs/gasmask_arius_smg.glb",
+   "size": 3126076,
+   "sha": "d51722802b1ca97ab9caf325ca30e93cf5a2cadc",
+   "icon": "npc_arius_student_smg"
+  },
+  {
    "name": "Aru",
    "base": "Aru",
    "variant": "",
@@ -314,6 +341,177 @@
    "size": 6407052,
    "sha": "476f4a9aab512549f8f11ee6b05d67fd8cf0b835",
    "icon": 10021
+  },
+  {
+   "name": "Barbara",
+   "base": "Barbara",
+   "variant": "",
+   "file": "bosses/terror_barbara_yustina_mg.glb",
+   "size": 2287156,
+   "sha": "10839efcee835a82ec663d5a873805d3d2dcaa67",
+   "icon": "npc_barbara"
+  },
+  {
+   "name": "Beach Thug (Commando, MG)",
+   "base": "Beach Thug",
+   "variant": "Commando, MG",
+   "file": "npcs/schoolgirlboss02_sukebanswim_mg.glb",
+   "size": 2907804,
+   "sha": "2e56eabb7151eadfde4450dfd2a63a53a7fefd27",
+   "icon": "npc_beach_thug_commando_mg"
+  },
+  {
+   "name": "Beach Thug (MG)",
+   "base": "Beach Thug",
+   "variant": "MG",
+   "file": "npcs/schoolgirl03_sukebanswim_mg.glb",
+   "size": 1987992,
+   "sha": "2990300f3f8a3e31dc93a518cfb6c417a89182cb",
+   "icon": "npc_beach_thug_mg"
+  },
+  {
+   "name": "Beach Thug (SMG)",
+   "base": "Beach Thug",
+   "variant": "SMG",
+   "file": "npcs/schoolgirl01_sukebanswim_smg.glb",
+   "size": 2502060,
+   "sha": "dd5b6325c460829ff9458c901a740e4f3727e62e",
+   "icon": "npc_beach_thug_smg"
+  },
+  {
+   "name": "Beach Thug (SR)",
+   "base": "Beach Thug",
+   "variant": "SR",
+   "file": "npcs/schoolgirl02_sukebanswim_sr.glb",
+   "size": 2307516,
+   "sha": "8310e0798785682093b6685bf17e93c28837f61b",
+   "icon": "npc_beach_thug_sr"
+  },
+  {
+   "name": "Biker Gang Member (Ambitious Boss, AR)",
+   "base": "Biker Gang Member",
+   "variant": "Ambitious Boss, AR",
+   "file": "npcs/ladiesboss_biker_ar.glb",
+   "size": 2896740,
+   "sha": "e8e8a50530106bb19ca340460752be550f0636e1",
+   "icon": "npc_biker_gang_member_ambitious_boss_ar"
+  },
+  {
+   "name": "Biker Gang Member (AR)",
+   "base": "Biker Gang Member",
+   "variant": "AR",
+   "file": "npcs/ladies_biker_ar.glb",
+   "size": 2471128,
+   "sha": "32131c13c5077e26d7a9bbdbaae3d6a7158d8973",
+   "icon": "npc_biker_gang_member_ar"
+  },
+  {
+   "name": "Biker Gang Member (MG)",
+   "base": "Biker Gang Member",
+   "variant": "MG",
+   "file": "npcs/ladies_biker_mg.glb",
+   "size": 2197864,
+   "sha": "a65c44ac0d431ccd558a102a84cbe1f7d8ede7ee",
+   "icon": "npc_biker_gang_member_mg"
+  },
+  {
+   "name": "Biker Gang Member (SG)",
+   "base": "Biker Gang Member",
+   "variant": "SG",
+   "file": "npcs/ladies_biker_sg.glb",
+   "size": 2283420,
+   "sha": "38d2b243b357305a81ac779d44d5941139a0242f",
+   "icon": "npc_biker_gang_member_sg"
+  },
+  {
+   "name": "Black Market Guard (AR)",
+   "base": "Black Market Guard",
+   "variant": "AR",
+   "file": "npcs/soldier_blackmarket_ar.glb",
+   "size": 3244816,
+   "sha": "e3d1a91b7ff6c430590b1a2a9c853b093037da4d",
+   "icon": "npc_black_market_guard_ar"
+  },
+  {
+   "name": "Black Market Guard (RL)",
+   "base": "Black Market Guard",
+   "variant": "RL",
+   "file": "npcs/soldier_blackmarket_rl.glb",
+   "size": 3159664,
+   "sha": "41f098bc729db48736ee02faeb1874c64bea128b",
+   "icon": "npc_black_market_guard_rl"
+  },
+  {
+   "name": "Black Market Guard (SG)",
+   "base": "Black Market Guard",
+   "variant": "SG",
+   "file": "npcs/soldier_blackmarket_sg.glb",
+   "size": 2770456,
+   "sha": "6494034aa15bb30b995427a6ae123d14ea1b13b2",
+   "icon": "npc_black_market_guard_sg"
+  },
+  {
+   "name": "Black Market Guard (SR)",
+   "base": "Black Market Guard",
+   "variant": "SR",
+   "file": "npcs/soldier_blackmarket_sr.glb",
+   "size": 2223784,
+   "sha": "c934d186353667cb3d7b9fb880af08af2abea4c4",
+   "icon": "npc_black_market_guard_sr"
+  },
+  {
+   "name": "Bunny Girl Guard (AR)",
+   "base": "Bunny Girl Guard",
+   "variant": "AR",
+   "file": "npcs/bunnygirl_gamble_ar.glb",
+   "size": 2362932,
+   "sha": "3a7b16e3b742c16d01d9ebda38a167e3eaefae48",
+   "icon": "npc_bunny_girl_guard_ar"
+  },
+  {
+   "name": "Bunny Girl Guard (SG)",
+   "base": "Bunny Girl Guard",
+   "variant": "SG",
+   "file": "npcs/bunnygirl_gamble_sg.glb",
+   "size": 1127980,
+   "sha": "da697f0633f2bfd8bc8f59697cf572c0fc076f0f",
+   "icon": "npc_bunny_girl_guard_sg"
+  },
+  {
+   "name": "Bunny Girl Guard (SR)",
+   "base": "Bunny Girl Guard",
+   "variant": "SR",
+   "file": "npcs/bunnygirl_gamble_sr.glb",
+   "size": 1976868,
+   "sha": "222b8e54065356786e26aaf0b1af61e847768d6f",
+   "icon": "npc_bunny_girl_guard_sr"
+  },
+  {
+   "name": "Carpaccio Family Member (AR)",
+   "base": "Carpaccio Family Member",
+   "variant": "AR",
+   "file": "npcs/soldier_helmet_aranchino_ar.glb",
+   "size": 3329856,
+   "sha": "9ac7be47309141fcd6a794bd2f055f686cd02e09",
+   "icon": "npc_carpaccio_family_member_ar"
+  },
+  {
+   "name": "Carpaccio Family Member (SG)",
+   "base": "Carpaccio Family Member",
+   "variant": "SG",
+   "file": "npcs/soldier_helmet_aranchino_sg.glb",
+   "size": 2861340,
+   "sha": "8f801bb153c22b5e11c21c2af3abfca1307020ba",
+   "icon": "npc_carpaccio_family_member_sg"
+  },
+  {
+   "name": "Carpaccio Family Member (SR)",
+   "base": "Carpaccio Family Member",
+   "variant": "SR",
+   "file": "npcs/soldier_helmet_aranchino_sr.glb",
+   "size": 2321240,
+   "sha": "6a13abb852cb2c9fe34ad87a6c15c49beec791d1",
+   "icon": "npc_carpaccio_family_member_sr"
   },
   {
    "name": "Cherino",
@@ -476,6 +674,15 @@
    "icon": 20062
   },
   {
+   "name": "Flavia",
+   "base": "Flavia",
+   "variant": "",
+   "file": "bosses/flavia_yustuinaswim_rl.glb",
+   "size": 2638264,
+   "sha": "7fe1fa9a8e201420fc89b663821594074f906015",
+   "icon": "npc_flavia"
+  },
+  {
    "name": "Fubuki",
    "base": "Fubuki",
    "variant": "",
@@ -530,6 +737,42 @@
    "icon": 10128
   },
   {
+   "name": "Gehenna Prefect Team Member (AR)",
+   "base": "Gehenna Prefect Team Member",
+   "variant": "AR",
+   "file": "npcs/soldier_fuuki_ar.glb",
+   "size": 3162136,
+   "sha": "030a787cd41f1c3704e19865508b982414b28571",
+   "icon": "npc_gehenna_prefect_team_member_ar"
+  },
+  {
+   "name": "Gehenna Prefect Team Member (MG)",
+   "base": "Gehenna Prefect Team Member",
+   "variant": "MG",
+   "file": "npcs/soldier_fuuki_mg.glb",
+   "size": 3326200,
+   "sha": "bdc7fccbfe19c86a94efe7b20b691629ec90ec45",
+   "icon": "npc_gehenna_prefect_team_member_mg"
+  },
+  {
+   "name": "Gehenna Prefect Team Member (SG)",
+   "base": "Gehenna Prefect Team Member",
+   "variant": "SG",
+   "file": "npcs/soldier_fuuki_sg.glb",
+   "size": 2736496,
+   "sha": "c315a0d4db5578e81a156c4a4b799d5ffa4e57c0",
+   "icon": "npc_gehenna_prefect_team_member_sg"
+  },
+  {
+   "name": "Gehenna Prefect Team Member (SR)",
+   "base": "Gehenna Prefect Team Member",
+   "variant": "SR",
+   "file": "npcs/soldier_fuuki_sr.glb",
+   "size": 2190932,
+   "sha": "c39d53782e081b0706dc3feef728173a4e3fe730",
+   "icon": "npc_gehenna_prefect_team_member_sr"
+  },
+  {
    "name": "Genbu Store Food Truck",
    "base": "Genbu Store Food Truck",
    "variant": "",
@@ -555,6 +798,15 @@
    "size": 2103848,
    "sha": "f4fda4cf5f4e4f3f9c76edefa90ed4988e6e7e8d",
    "icon": "npc_genbu_store_mob_mg"
+  },
+  {
+   "name": "Genbu Store Mob (MG, Bottle)",
+   "base": "Genbu Store Mob",
+   "variant": "MG, Bottle",
+   "file": "npcs/cook_genbustore_mg_bottle.glb",
+   "size": 2175972,
+   "sha": "84caaae978adf4d7b257da5fe0f476b8fd0b3e57",
+   "icon": "npc_genbu_store_mob_mg_bottle"
   },
   {
    "name": "Genbu Store Mob (SG)",
@@ -737,6 +989,60 @@
    "icon": 20007
   },
   {
+   "name": "Helmet Gangster (Officer, AR)",
+   "base": "Helmet Gangster",
+   "variant": "Officer, AR",
+   "file": "npcs/soldier_redhelmet_ar.glb",
+   "size": 3379072,
+   "sha": "f43e07f5529c24425b45ea02d82ba76f7a9be902",
+   "icon": "npc_helmet_gangster_officer_ar"
+  },
+  {
+   "name": "Helmet Gangster (Officer, SG)",
+   "base": "Helmet Gangster",
+   "variant": "Officer, SG",
+   "file": "npcs/soldier_redhelmet_sg.glb",
+   "size": 2904628,
+   "sha": "79bf8f4e5fb1b9235e6b7afe433d09833be139d6",
+   "icon": "npc_helmet_gangster_officer_sg"
+  },
+  {
+   "name": "Helmet Gangster (Officer, SR)",
+   "base": "Helmet Gangster",
+   "variant": "Officer, SR",
+   "file": "npcs/soldier_redhelmet_sr.glb",
+   "size": 2357856,
+   "sha": "6f0dcae41f03f8e2585070b7a90dffa9f156216e",
+   "icon": "npc_helmet_gangster_officer_sr"
+  },
+  {
+   "name": "Helmet Gangster (AR)",
+   "base": "Helmet Gangster",
+   "variant": "AR",
+   "file": "npcs/soldier_helmet_ar.glb",
+   "size": 3193004,
+   "sha": "a71f95eeb93f30cf4e71c83061d17f9978f9f0ef",
+   "icon": "npc_helmet_gangster_ar"
+  },
+  {
+   "name": "Helmet Gangster (SG)",
+   "base": "Helmet Gangster",
+   "variant": "SG",
+   "file": "npcs/soldier_helmet_sg.glb",
+   "size": 2767624,
+   "sha": "c1f4101c17a634a1c6db60dd76d1dc0146c9f397",
+   "icon": "npc_helmet_gangster_sg"
+  },
+  {
+   "name": "Helmet Gangster (SR)",
+   "base": "Helmet Gangster",
+   "variant": "SR",
+   "file": "npcs/soldier_helmet_sr.glb",
+   "size": 2227200,
+   "sha": "51857eca8f47b92200e9a3a780272e470c3c0d8b",
+   "icon": "npc_helmet_gangster_sr"
+  },
+  {
    "name": "Hibiki",
    "base": "Hibiki",
    "variant": "",
@@ -917,6 +1223,33 @@
    "icon": "npc_hoshino_terror"
   },
   {
+   "name": "Hot Springs Member (GL)",
+   "base": "Hot Springs Member",
+   "variant": "GL",
+   "file": "npcs/soldier_onsendev_gl.glb",
+   "size": 2154236,
+   "sha": "3b332e2c5ceffc3eb5f8054af7ce4bf5d623f183",
+   "icon": "npc_hot_springs_member_gl"
+  },
+  {
+   "name": "Hot Springs Member (RL)",
+   "base": "Hot Springs Member",
+   "variant": "RL",
+   "file": "npcs/soldier_onsendev_rl.glb",
+   "size": 3284304,
+   "sha": "476f3817f97ccc2df04b53ebb5e2dcb0b53691bc",
+   "icon": "npc_hot_springs_member_rl"
+  },
+  {
+   "name": "Hot Springs Member (SG)",
+   "base": "Hot Springs Member",
+   "variant": "SG",
+   "file": "npcs/soldier_onsendev_sg.glb",
+   "size": 1424436,
+   "sha": "53bd122dfc0276794dd27b733a04252bf38e676d",
+   "icon": "npc_hot_springs_member_sg"
+  },
+  {
    "name": "Ibuki",
    "base": "Ibuki",
    "variant": "",
@@ -1079,6 +1412,33 @@
    "icon": 10114
   },
   {
+   "name": "Justina Follower (AR)",
+   "base": "Justina Follower",
+   "variant": "AR",
+   "file": "npcs/terror_nun_yustina_ar.glb",
+   "size": 2807904,
+   "sha": "db6a1d76004880b5a87ba9ae5de66f1b60534bf3",
+   "icon": "npc_justina_follower_ar"
+  },
+  {
+   "name": "Justina Follower (SMG)",
+   "base": "Justina Follower",
+   "variant": "SMG",
+   "file": "npcs/terror_nun_yustina_smg.glb",
+   "size": 2273292,
+   "sha": "364630b54c7175699cde777753f2794c8bff74da",
+   "icon": "npc_justina_follower_smg"
+  },
+  {
+   "name": "Justina Follower (SR)",
+   "base": "Justina Follower",
+   "variant": "SR",
+   "file": "npcs/terror_nun_yustina_sr.glb",
+   "size": 2053884,
+   "sha": "d04a31d55f24a9390565d5ca9a025d55e9ea6224",
+   "icon": "npc_justina_follower_sr"
+  },
+  {
    "name": "Kaede",
    "base": "Kaede",
    "variant": "",
@@ -1104,6 +1464,51 @@
    "size": 6461364,
    "sha": "7833c3d486e8d1017850b9f080a55a809f1834dc",
    "icon": "npc_kai"
+  },
+  {
+   "name": "Kaitenger (Black)",
+   "base": "Kaitenger",
+   "variant": "Black",
+   "file": "bosses/kaitenranger_black_hg.glb",
+   "size": 2538764,
+   "sha": "39b75c849e8e0da127e1014c519170106f7c0866",
+   "icon": "npc_kaitenger_black"
+  },
+  {
+   "name": "Kaitenger (Green)",
+   "base": "Kaitenger",
+   "variant": "Green",
+   "file": "bosses/kaitenranger_green_hmg.glb",
+   "size": 2228152,
+   "sha": "46a523c01d2f7af6fcadbe4a52b29b7c86f1bba6",
+   "icon": "npc_kaitenger_green"
+  },
+  {
+   "name": "Kaitenger (Pink)",
+   "base": "Kaitenger",
+   "variant": "Pink",
+   "file": "bosses/kaitenranger_pink_rl.glb",
+   "size": 2595900,
+   "sha": "1487c9ff63f1362c10efd7bd9009b117c908e54f",
+   "icon": "npc_kaitenger_pink"
+  },
+  {
+   "name": "Kaitenger (Red)",
+   "base": "Kaitenger",
+   "variant": "Red",
+   "file": "bosses/kaitenranger_red_ar.glb",
+   "size": 2276944,
+   "sha": "d960b4a3eabbe5fff45d286b665cfde4df6a608b",
+   "icon": "npc_kaitenger_red"
+  },
+  {
+   "name": "Kaitenger (Yellow)",
+   "base": "Kaitenger",
+   "variant": "Yellow",
+   "file": "bosses/kaitenranger_yellow_sr.glb",
+   "size": 1598160,
+   "sha": "8740e4b77ad48a128efc0c071af8db7769e1bcea",
+   "icon": "npc_kaitenger_yellow"
   },
   {
    "name": "Kanna",
@@ -1462,6 +1867,15 @@
    "icon": 10063
   },
   {
+   "name": "Koyuki (Enemy)",
+   "base": "Koyuki",
+   "variant": "Enemy",
+   "file": "npcs/whiterabbit_millennium_mg.glb",
+   "size": 4396704,
+   "sha": "16a8fe2dfa1d16a788c6f6e60db50db70f0e0336",
+   "icon": "npc_koyuki_enemy"
+  },
+  {
    "name": "Koyuki (Pajama)",
    "base": "Koyuki",
    "variant": "Pajama",
@@ -1631,6 +2045,33 @@
    "size": 6765584,
    "sha": "a9de1a48558361360efd87eb644cfc75dbb5de30",
    "icon": 10060
+  },
+  {
+   "name": "Menacing Arius Student (GL)",
+   "base": "Menacing Arius Student",
+   "variant": "GL",
+   "file": "npcs/terror_gasmask_arius_gl.glb",
+   "size": 2632848,
+   "sha": "09f6c9990afad292b6c243c0957889be17e75eb1",
+   "icon": "npc_menacing_arius_student_gl"
+  },
+  {
+   "name": "Menacing Arius Student (MG)",
+   "base": "Menacing Arius Student",
+   "variant": "MG",
+   "file": "npcs/terror_gasmask_arius_hmg.glb",
+   "size": 3436584,
+   "sha": "5d154976d44b5ce5b154dbac9c2507b4a41956da",
+   "icon": "npc_menacing_arius_student_mg"
+  },
+  {
+   "name": "Menacing Arius Student (SMG)",
+   "base": "Menacing Arius Student",
+   "variant": "SMG",
+   "file": "npcs/terror_gasmask_arius_smg.glb",
+   "size": 2021944,
+   "sha": "430ea63964d21dddb07397e46c604193518026f7",
+   "icon": "npc_menacing_arius_student_smg"
   },
   {
    "name": "Meru",
@@ -2128,6 +2569,60 @@
    "icon": 16020
   },
   {
+   "name": "Part-Timer (Labor Captain, AR)",
+   "base": "Part-Timer",
+   "variant": "Labor Captain, AR",
+   "file": "npcs/soldier_yohekipink_ar.glb",
+   "size": 2982760,
+   "sha": "19c1a0c6be68ca711c9acc696051dc6631cc32a6",
+   "icon": "npc_part_timer_labor_captain_ar"
+  },
+  {
+   "name": "Part-Timer (Labor Captain, MG)",
+   "base": "Part-Timer",
+   "variant": "Labor Captain, MG",
+   "file": "npcs/soldier_yohekipink_mg.glb",
+   "size": 3227300,
+   "sha": "fe19e8793320cac7f78ab6a07ea33278eedaecde",
+   "icon": "npc_part_timer_labor_captain_mg"
+  },
+  {
+   "name": "Part-Timer (Labor Captain, SMG)",
+   "base": "Part-Timer",
+   "variant": "Labor Captain, SMG",
+   "file": "npcs/soldier_yohekipink_smg.glb",
+   "size": 3197312,
+   "sha": "80772eaf8b1036bb8060c5f3c78c338db4e61cbe",
+   "icon": "npc_part_timer_labor_captain_smg"
+  },
+  {
+   "name": "Part-Timer (AR)",
+   "base": "Part-Timer",
+   "variant": "AR",
+   "file": "npcs/soldier_yoheki_ar.glb",
+   "size": 3179424,
+   "sha": "661134f414f40a2461e76d756878cef4780ae821",
+   "icon": "npc_part_timer_ar"
+  },
+  {
+   "name": "Part-Timer (SG)",
+   "base": "Part-Timer",
+   "variant": "SG",
+   "file": "npcs/soldier_yoheki_sg.glb",
+   "size": 2723048,
+   "sha": "804af86dafdb146f94232a55b1668f4f2d599861",
+   "icon": "npc_part_timer_sg"
+  },
+  {
+   "name": "Part-Timer (SR)",
+   "base": "Part-Timer",
+   "variant": "SR",
+   "file": "npcs/soldier_yoheki_sr.glb",
+   "size": 2171084,
+   "sha": "564aff35b6e91f6c97137351910d823365309e89",
+   "icon": "npc_part_timer_sr"
+  },
+  {
    "name": "Pina",
    "base": "Pina",
    "variant": "",
@@ -2146,6 +2641,69 @@
    "icon": 20045
   },
   {
+   "name": "PMC Soldier (AR)",
+   "base": "PMC Soldier",
+   "variant": "AR",
+   "file": "npcs/soldier_kaiserpmc_ar.glb",
+   "size": 3402772,
+   "sha": "1b8e47a01ad5f05ab5b892aaed6403c476ca3a02",
+   "icon": "npc_pmc_soldier_ar"
+  },
+  {
+   "name": "PMC Soldier (HG)",
+   "base": "PMC Soldier",
+   "variant": "HG",
+   "file": "npcs/soldier_kaiserpmc_hg.glb",
+   "size": 4205484,
+   "sha": "64ec733b4b9da0e1901edf75df130db7b2f0e154",
+   "icon": "npc_pmc_soldier_hg"
+  },
+  {
+   "name": "PMC Soldier (SG)",
+   "base": "PMC Soldier",
+   "variant": "SG",
+   "file": "npcs/soldier_kaiserpmc_sg.glb",
+   "size": 2928480,
+   "sha": "9ebe3d33cb719bc7081e04884114801ec5b3c9f1",
+   "icon": "npc_pmc_soldier_sg"
+  },
+  {
+   "name": "PMC Soldier (SR)",
+   "base": "PMC Soldier",
+   "variant": "SR",
+   "file": "npcs/soldier_kaiserpmc_sr.glb",
+   "size": 2381864,
+   "sha": "305cc6855462c666072fb3ee82c795f6dfce25c4",
+   "icon": "npc_pmc_soldier_sr"
+  },
+  {
+   "name": "Prefectural Council Member (AR)",
+   "base": "Prefectural Council Member",
+   "variant": "AR",
+   "file": "npcs/prefectbrigade_wildhunt_ar.glb",
+   "size": 2956896,
+   "sha": "8111426f6d35c155146114fa0a553849ca5c4d4f",
+   "icon": "npc_prefectural_council_member_ar"
+  },
+  {
+   "name": "Prefectural Council Member (HG)",
+   "base": "Prefectural Council Member",
+   "variant": "HG",
+   "file": "npcs/prefectbrigade_wildhunt_hg.glb",
+   "size": 1936788,
+   "sha": "1ddc2f84a9bb20ff8d70a05b35e30a018a94cb8c",
+   "icon": "npc_prefectural_council_member_hg"
+  },
+  {
+   "name": "Prefectural Council Member (SR)",
+   "base": "Prefectural Council Member",
+   "variant": "SR",
+   "file": "npcs/prefectbrigade_wildhunt_sr.glb",
+   "size": 2816872,
+   "sha": "e801091ed58badf48a95a5aa2dd52c68675fb726",
+   "icon": "npc_prefectural_council_member_sr"
+  },
+  {
    "name": "Rabu",
    "base": "Rabu",
    "variant": "",
@@ -2162,6 +2720,69 @@
    "size": 16189152,
    "sha": "c6505d411c21d34f9095849128537d2012dbc514",
    "icon": 26017
+  },
+  {
+   "name": "Red Winter Labor Party Member (AR)",
+   "base": "Red Winter Labor Party Member",
+   "variant": "AR",
+   "file": "npcs/soldier_redwinteryoheki_ar.glb",
+   "size": 2927324,
+   "sha": "aa4de8c5f3ae4b1de8858f914742830e863176dc",
+   "icon": "npc_red_winter_labor_party_member_ar"
+  },
+  {
+   "name": "Red Winter Labor Party Member (SG)",
+   "base": "Red Winter Labor Party Member",
+   "variant": "SG",
+   "file": "npcs/soldier_redwinteryoheki_sg.glb",
+   "size": 1452656,
+   "sha": "69a1b3e48778e446412e4ab22759afa29b2d52c6",
+   "icon": "npc_red_winter_labor_party_member_sg"
+  },
+  {
+   "name": "Red Winter Labor Party Member (SR)",
+   "base": "Red Winter Labor Party Member",
+   "variant": "SR",
+   "file": "npcs/soldier_redwinteryoheki_sr.glb",
+   "size": 1277020,
+   "sha": "c8bf7bfac06b731f223e6460d293a0ce4caf49d1",
+   "icon": "npc_red_winter_labor_party_member_sr"
+  },
+  {
+   "name": "Red Winter State Guard (Squad Leader, AR)",
+   "base": "Red Winter State Guard",
+   "variant": "Squad Leader, AR",
+   "file": "npcs/royalguard_redwintersergeant_ar.glb",
+   "size": 2892904,
+   "sha": "d635e3f49d570947f27ccff6fabba4ed3df2e3a6",
+   "icon": "npc_red_winter_state_guard_squad_leader_ar"
+  },
+  {
+   "name": "Red Winter State Guard (AR)",
+   "base": "Red Winter State Guard",
+   "variant": "AR",
+   "file": "npcs/royalguard_redwinter_ar.glb",
+   "size": 2886040,
+   "sha": "543544a5eddfc465d46c957ad30bc660e864b932",
+   "icon": "npc_red_winter_state_guard_ar"
+  },
+  {
+   "name": "Red Winter State Guard (GL)",
+   "base": "Red Winter State Guard",
+   "variant": "GL",
+   "file": "npcs/royalguard_redwinter_gl.glb",
+   "size": 2951804,
+   "sha": "49d1e9f27fcd78aaf77c562f3673d034035f5f96",
+   "icon": "npc_red_winter_state_guard_gl"
+  },
+  {
+   "name": "Red Winter State Guard (SMG)",
+   "base": "Red Winter State Guard",
+   "variant": "SMG",
+   "file": "npcs/royalguard_redwinter_smg.glb",
+   "size": 2527016,
+   "sha": "e312eff141f4f414897000a85e54aa2c17b895ad",
+   "icon": "npc_red_winter_state_guard_smg"
   },
   {
    "name": "Rei",
@@ -2641,6 +3262,51 @@
    "display": "Shun (Swimsuit) (Kid)"
   },
   {
+   "name": "Street Mouryo (Hannya Mask, SR)",
+   "base": "Street Mouryo",
+   "variant": "Hannya Mask, SR",
+   "file": "npcs/yukatahanya_streetghostes_sr.glb",
+   "size": 2992332,
+   "sha": "0667c282e9c569e1d3fa98b6b1e3682ccafecbb1",
+   "icon": "npc_street_mouryo_hannya_mask_sr"
+  },
+  {
+   "name": "Street Mouryo (Hannya Mask, SR, Cannon)",
+   "base": "Street Mouryo",
+   "variant": "Hannya Mask, SR, Cannon",
+   "file": "npcs/yukatahanya_streetghostes_sr_cannon.glb",
+   "size": 3707076,
+   "sha": "fac9ce2872134990771285535baf3355ccbbc462",
+   "icon": "npc_street_mouryo_hannya_mask_sr_cannon"
+  },
+  {
+   "name": "Street Mouryo (MG)",
+   "base": "Street Mouryo",
+   "variant": "MG",
+   "file": "npcs/yukata_streetghostes_mg.glb",
+   "size": 2183800,
+   "sha": "fd1e01dd209ba3f7fe8387d32e2b02f273ceb5f9",
+   "icon": "npc_street_mouryo_mg"
+  },
+  {
+   "name": "Street Mouryo (RL)",
+   "base": "Street Mouryo",
+   "variant": "RL",
+   "file": "npcs/yukata_streetghostes_rl.glb",
+   "size": 4037332,
+   "sha": "19f00df98cdbd339c54e6fed2118a21cd93feee4",
+   "icon": "npc_street_mouryo_rl"
+  },
+  {
+   "name": "Street Mouryo (SG)",
+   "base": "Street Mouryo",
+   "variant": "SG",
+   "file": "npcs/yukata_streetghostes_sg.glb",
+   "size": 1526060,
+   "sha": "9246506edb6e8cc0a22d950aa3084a31b3b9a1c5",
+   "icon": "npc_street_mouryo_sg"
+  },
+  {
    "name": "Subaru",
    "base": "Subaru",
    "variant": "",
@@ -2695,6 +3361,33 @@
    "icon": 10129
   },
   {
+   "name": "Swimsuit Saint (AR)",
+   "base": "Swimsuit Saint",
+   "variant": "AR",
+   "file": "npcs/terror_yustinaswim_ar.glb",
+   "size": 1637940,
+   "sha": "b8f4c75b034557c58de9113009468d10586cd10c",
+   "icon": "npc_swimsuit_saint_ar"
+  },
+  {
+   "name": "Swimsuit Saint (FT)",
+   "base": "Swimsuit Saint",
+   "variant": "FT",
+   "file": "npcs/terror_yustinaswim_ft.glb",
+   "size": 1622392,
+   "sha": "715dc76ce2efb2218a85ad009c48682d1239870a",
+   "icon": "npc_swimsuit_saint_ft"
+  },
+  {
+   "name": "Swimsuit Saint (SR)",
+   "base": "Swimsuit Saint",
+   "variant": "SR",
+   "file": "npcs/terror_yustinaswim_sr.glb",
+   "size": 1904860,
+   "sha": "98905a168b387201f6d2dc17c595fdbaf7b08f95",
+   "icon": "npc_swimsuit_saint_sr"
+  },
+  {
    "name": "Takane",
    "base": "Takane",
    "variant": "",
@@ -2702,6 +3395,33 @@
    "size": 10271956,
    "sha": "668380fbd367134a774a43b9ab296cdc2816449b",
    "icon": 10131
+  },
+  {
+   "name": "Thug (MG)",
+   "base": "Thug",
+   "variant": "MG",
+   "file": "npcs/schoolgirl03_sukeban_hmg.glb",
+   "size": 5282088,
+   "sha": "520fb976b1063856f89f5e9d4e79a83f152ba2dc",
+   "icon": "npc_thug_mg"
+  },
+  {
+   "name": "Thug (SMG)",
+   "base": "Thug",
+   "variant": "SMG",
+   "file": "npcs/schoolgirl01_sukeban_smg.glb",
+   "size": 3065752,
+   "sha": "edad15ed2b361e7e062a2aadea2428c49667ab94",
+   "icon": "npc_thug_smg"
+  },
+  {
+   "name": "Thug (SR)",
+   "base": "Thug",
+   "variant": "SR",
+   "file": "npcs/schoolgirl02_sukeban_sr.glb",
+   "size": 2834828,
+   "sha": "f9d904e88c96a3a0960f2ec4f833874a5b7acc74",
+   "icon": "npc_thug_sr"
   },
   {
    "name": "Toki",
@@ -2781,6 +3501,69 @@
    "size": 7113056,
    "sha": "eaa50bef8bdecf65b891d64e0c7b9f8cf53c90aa",
    "icon": 20038
+  },
+  {
+   "name": "Train Crew Student (Conniving, HG)",
+   "base": "Train Crew Student",
+   "variant": "Conniving, HG",
+   "file": "npcs/attendantboss_highlander_hg.glb",
+   "size": 2803964,
+   "sha": "7ccdf460d6bdbebfafa86576d23dd8eea493bcbf",
+   "icon": "npc_train_crew_student_conniving_hg"
+  },
+  {
+   "name": "Train Crew Student (HG)",
+   "base": "Train Crew Student",
+   "variant": "HG",
+   "file": "npcs/attendant_highlander_hg.glb",
+   "size": 2237232,
+   "sha": "0238ad4bc4372f0e73dda8c63f93f73ff510b644",
+   "icon": "npc_train_crew_student_hg"
+  },
+  {
+   "name": "Train Crew Student (MG)",
+   "base": "Train Crew Student",
+   "variant": "MG",
+   "file": "npcs/attendant_highlander_mg.glb",
+   "size": 1958412,
+   "sha": "553da9486fb572d3f52ec2a2c83effe5c07e72ef",
+   "icon": "npc_train_crew_student_mg"
+  },
+  {
+   "name": "Train Crew Student (SG)",
+   "base": "Train Crew Student",
+   "variant": "SG",
+   "file": "npcs/attendant_highlander_sg.glb",
+   "size": 1694376,
+   "sha": "9fb76287d658cb26c69a6df394ea5a6da8b76bda",
+   "icon": "npc_train_crew_student_sg"
+  },
+  {
+   "name": "Trident Member (AR)",
+   "base": "Trident Member",
+   "variant": "AR",
+   "file": "npcs/trident_odysseia_ar.glb",
+   "size": 3482928,
+   "sha": "d2e1f143f1c339526583164915f13d851b50131f",
+   "icon": "npc_trident_member_ar"
+  },
+  {
+   "name": "Trident Member (SMG)",
+   "base": "Trident Member",
+   "variant": "SMG",
+   "file": "npcs/trident_odysseia_smg.glb",
+   "size": 4002444,
+   "sha": "ce3fe3fa79f4c9bd7eeb077df7fa24f2d04652a9",
+   "icon": "npc_trident_member_smg"
+  },
+  {
+   "name": "Trident Member (SR)",
+   "base": "Trident Member",
+   "variant": "SR",
+   "file": "npcs/trident_odysseia_sr.glb",
+   "size": 3660528,
+   "sha": "ca01d7f445cbf77bcf8ca72b4c8c0f379b699f2c",
+   "icon": "npc_trident_member_sr"
   },
   {
    "name": "Trinity Mob",
@@ -2907,6 +3690,24 @@
    "size": 6924692,
    "sha": "979c4ab8faab36ee0b2b20bbc3fc80c6fee6700c",
    "icon": 10051
+  },
+  {
+   "name": "Valkyrie Police Student (AR)",
+   "base": "Valkyrie Police Student",
+   "variant": "AR",
+   "file": "npcs/police_valkyrie_ar.glb",
+   "size": 2577080,
+   "sha": "8215450678c403b7c8bfdd6772e712429862ea7a",
+   "icon": "npc_valkyrie_police_student_ar"
+  },
+  {
+   "name": "Valkyrie Police Student (SG)",
+   "base": "Valkyrie Police Student",
+   "variant": "SG",
+   "file": "npcs/police_valkyrie_sg.glb",
+   "size": 1731504,
+   "sha": "53d8bcbba8d0150242518857ec28593db9da3cda",
+   "icon": "npc_valkyrie_police_student_sg"
   },
   {
    "name": "Wakamo",
@@ -3060,6 +3861,1916 @@
    "size": 6266344,
    "sha": "b4d7c23d29b0376698187d8b37c3694cd1849516",
    "icon": 26009
+  }
+ ],
+ "environments": [
+  {
+   "id": "bosses/binah_colour",
+   "name": "binah_colour",
+   "file": "bosses/binah_colour.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/binah_original",
+   "name": "binah_original",
+   "file": "bosses/binah_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/binah_original_event",
+   "name": "binah_original_event",
+   "file": "bosses/binah_original_event.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/binah_original_insane_event",
+   "name": "binah_original_insane_event",
+   "file": "bosses/binah_original_insane_event.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/binah_original_tails",
+   "name": "binah_original_tails",
+   "file": "bosses/binah_original_tails.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/binah_steel",
+   "name": "binah_steel",
+   "file": "bosses/binah_steel.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/binah_street",
+   "name": "binah_street",
+   "file": "bosses/binah_street.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/chesed_colour",
+   "name": "chesed_colour",
+   "file": "bosses/chesed_colour.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/chesed_original",
+   "name": "chesed_original",
+   "file": "bosses/chesed_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/chesed_outdoor",
+   "name": "chesed_outdoor",
+   "file": "bosses/chesed_outdoor.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/deds_atrahasisark_guard",
+   "name": "deds_atrahasisark_guard",
+   "file": "bosses/deds_atrahasisark_guard.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0001",
+   "name": "en0001",
+   "file": "bosses/en0001.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0004",
+   "name": "en0004",
+   "file": "bosses/en0004.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0005_choir",
+   "name": "en0005_choir",
+   "file": "bosses/en0005_choir.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0005_original",
+   "name": "en0005_original",
+   "file": "bosses/en0005_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0006_original",
+   "name": "en0006_original",
+   "file": "bosses/en0006_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0006_soldier",
+   "name": "en0006_soldier",
+   "file": "bosses/en0006_soldier.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0007_original",
+   "name": "en0007_original",
+   "file": "bosses/en0007_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0008_obelisk",
+   "name": "en0008_obelisk",
+   "file": "bosses/en0008_obelisk.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0008_original_01",
+   "name": "en0008_original_01",
+   "file": "bosses/en0008_original_01.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0008_original_02",
+   "name": "en0008_original_02",
+   "file": "bosses/en0008_original_02.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0008_original_03",
+   "name": "en0008_original_03",
+   "file": "bosses/en0008_original_03.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0009_object_a",
+   "name": "en0009_object_a",
+   "file": "bosses/en0009_object_a.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0009_original",
+   "name": "en0009_original",
+   "file": "bosses/en0009_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0009_original_02",
+   "name": "en0009_original_02",
+   "file": "bosses/en0009_original_02.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0009_original_03",
+   "name": "en0009_original_03",
+   "file": "bosses/en0009_original_03.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0010_heater",
+   "name": "en0010_heater",
+   "file": "bosses/en0010_heater.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0010_icepprop",
+   "name": "en0010_icepprop",
+   "file": "bosses/en0010_icepprop.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0010_original",
+   "name": "en0010_original",
+   "file": "bosses/en0010_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0011_original_01",
+   "name": "en0011_original_01",
+   "file": "bosses/en0011_original_01.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0011_original_02",
+   "name": "en0011_original_02",
+   "file": "bosses/en0011_original_02.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0011_original_03",
+   "name": "en0011_original_03",
+   "file": "bosses/en0011_original_03.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0011_subcore_blue_01",
+   "name": "en0011_subcore_blue_01",
+   "file": "bosses/en0011_subcore_blue_01.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0011_subcore_blue_02",
+   "name": "en0011_subcore_blue_02",
+   "file": "bosses/en0011_subcore_blue_02.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0011_subcore_blue_03",
+   "name": "en0011_subcore_blue_03",
+   "file": "bosses/en0011_subcore_blue_03.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0011_subcore_red_01",
+   "name": "en0011_subcore_red_01",
+   "file": "bosses/en0011_subcore_red_01.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0011_subcore_red_02",
+   "name": "en0011_subcore_red_02",
+   "file": "bosses/en0011_subcore_red_02.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0011_subcore_red_03",
+   "name": "en0011_subcore_red_03",
+   "file": "bosses/en0011_subcore_red_03.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0011_subcore_yellow_01",
+   "name": "en0011_subcore_yellow_01",
+   "file": "bosses/en0011_subcore_yellow_01.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0011_subcore_yellow_02",
+   "name": "en0011_subcore_yellow_02",
+   "file": "bosses/en0011_subcore_yellow_02.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0011_subcore_yellow_03",
+   "name": "en0011_subcore_yellow_03",
+   "file": "bosses/en0011_subcore_yellow_03.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0013_1phase_bluecore",
+   "name": "en0013_1phase_bluecore",
+   "file": "bosses/en0013_1phase_bluecore.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0013_1phase_redcore",
+   "name": "en0013_1phase_redcore",
+   "file": "bosses/en0013_1phase_redcore.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0013_2phase_blackcore",
+   "name": "en0013_2phase_blackcore",
+   "file": "bosses/en0013_2phase_blackcore.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0013_2phase_graycore",
+   "name": "en0013_2phase_graycore",
+   "file": "bosses/en0013_2phase_graycore.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0013_amas_supportdrone",
+   "name": "en0013_amas_supportdrone",
+   "file": "bosses/en0013_amas_supportdrone.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0013_original",
+   "name": "en0013_original",
+   "file": "bosses/en0013_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0013_original_righthand",
+   "name": "en0013_original_righthand",
+   "file": "bosses/en0013_original_righthand.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0014_original",
+   "name": "en0014_original",
+   "file": "bosses/en0014_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0014_variation",
+   "name": "en0014_variation",
+   "file": "bosses/en0014_variation.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0018_original",
+   "name": "en0018_original",
+   "file": "bosses/en0018_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0019_original",
+   "name": "en0019_original",
+   "file": "bosses/en0019_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0022_object_02",
+   "name": "en0022_object_02",
+   "file": "bosses/en0022_object_02.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0022_original_01",
+   "name": "en0022_original_01",
+   "file": "bosses/en0022_original_01.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0022_original_02",
+   "name": "en0022_original_02",
+   "file": "bosses/en0022_original_02.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0023_brakelever",
+   "name": "en0023_brakelever",
+   "file": "bosses/en0023_brakelever.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0023_core",
+   "name": "en0023_core",
+   "file": "bosses/en0023_core.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0023_ekibendrone",
+   "name": "en0023_ekibendrone",
+   "file": "bosses/en0023_ekibendrone.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0023_monkey_a1",
+   "name": "en0023_monkey_a1",
+   "file": "bosses/en0023_monkey_a1.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0023_monkey_a2",
+   "name": "en0023_monkey_a2",
+   "file": "bosses/en0023_monkey_a2.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0023_monkey_b1",
+   "name": "en0023_monkey_b1",
+   "file": "bosses/en0023_monkey_b1.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0023_monkey_b2",
+   "name": "en0023_monkey_b2",
+   "file": "bosses/en0023_monkey_b2.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/en0023_monkeybomb",
+   "name": "en0023_monkeybomb",
+   "file": "bosses/en0023_monkeybomb.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/flavia_yustuinaswim_summoned",
+   "name": "flavia_yustuinaswim_summoned",
+   "file": "bosses/flavia_yustuinaswim_summoned.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/goliath_decagram_vulcan",
+   "name": "goliath_decagram_vulcan",
+   "file": "bosses/goliath_decagram_vulcan.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/goliath_decagram_vulcan_colour",
+   "name": "goliath_decagram_vulcan_colour",
+   "file": "bosses/goliath_decagram_vulcan_colour.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/goz_original",
+   "name": "goz_original",
+   "file": "bosses/goz_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/goz_original_hallucination",
+   "name": "goz_original_hallucination",
+   "file": "bosses/goz_original_hallucination.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/goz_original_insane_hallucination",
+   "name": "goz_original_insane_hallucination",
+   "file": "bosses/goz_original_insane_hallucination.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/haunted_daruma_doll",
+   "name": "haunted_daruma_doll",
+   "file": "bosses/haunted_daruma_doll.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/haunted_eyes",
+   "name": "haunted_eyes",
+   "file": "bosses/haunted_eyes.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/haunted_king",
+   "name": "haunted_king",
+   "file": "bosses/haunted_king.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/haunted_lantern",
+   "name": "haunted_lantern",
+   "file": "bosses/haunted_lantern.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/haunted_snake",
+   "name": "haunted_snake",
+   "file": "bosses/haunted_snake.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/haunted_umbrella",
+   "name": "haunted_umbrella",
+   "file": "bosses/haunted_umbrella.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hieronymus_colour",
+   "name": "hieronymus_colour",
+   "file": "bosses/hieronymus_colour.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hieronymus_original",
+   "name": "hieronymus_original",
+   "file": "bosses/hieronymus_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hieronymus_street",
+   "name": "hieronymus_street",
+   "file": "bosses/hieronymus_street.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hod_colour",
+   "name": "hod_colour",
+   "file": "bosses/hod_colour.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hod_colour_guardtower_cannon",
+   "name": "hod_colour_guardtower_cannon",
+   "file": "bosses/hod_colour_guardtower_cannon.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hod_colour_guardtower_railgun",
+   "name": "hod_colour_guardtower_railgun",
+   "file": "bosses/hod_colour_guardtower_railgun.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hod_colour_temporarytower",
+   "name": "hod_colour_temporarytower",
+   "file": "bosses/hod_colour_temporarytower.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hod_guardtower_cannon",
+   "name": "hod_guardtower_cannon",
+   "file": "bosses/hod_guardtower_cannon.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hod_guardtower_railgun",
+   "name": "hod_guardtower_railgun",
+   "file": "bosses/hod_guardtower_railgun.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hod_indoor",
+   "name": "hod_indoor",
+   "file": "bosses/hod_indoor.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hod_original",
+   "name": "hod_original",
+   "file": "bosses/hod_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hod_original_insane_temporarytower",
+   "name": "hod_original_insane_temporarytower",
+   "file": "bosses/hod_original_insane_temporarytower.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hod_temporarytower",
+   "name": "hod_temporarytower",
+   "file": "bosses/hod_temporarytower.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hovercraft_missile_guideddevice",
+   "name": "hovercraft_missile_guideddevice",
+   "file": "bosses/hovercraft_missile_guideddevice.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/hovercraft_original",
+   "name": "hovercraft_original",
+   "file": "bosses/hovercraft_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/kaitenfx01_kaitenranger_ar",
+   "name": "kaitenfx01_kaitenranger_ar",
+   "file": "bosses/kaitenfx01_kaitenranger_ar.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/kaitenfx_mk0",
+   "name": "kaitenfx_mk0",
+   "file": "bosses/kaitenfx_mk0.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/kaitenfx_mk0_street",
+   "name": "kaitenfx_mk0_street",
+   "file": "bosses/kaitenfx_mk0_street.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/kether_decagram_cannon",
+   "name": "kether_decagram_cannon",
+   "file": "bosses/kether_decagram_cannon.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/kether_decagram_cannon_colour",
+   "name": "kether_decagram_cannon_colour",
+   "file": "bosses/kether_decagram_cannon_colour.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/kether_decagram_emp",
+   "name": "kether_decagram_emp",
+   "file": "bosses/kether_decagram_emp.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/kether_decagram_emp_colour",
+   "name": "kether_decagram_emp_colour",
+   "file": "bosses/kether_decagram_emp_colour.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/kether_decagram_vulcan",
+   "name": "kether_decagram_vulcan",
+   "file": "bosses/kether_decagram_vulcan.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/kether_decagram_vulcan_colour",
+   "name": "kether_decagram_vulcan_colour",
+   "file": "bosses/kether_decagram_vulcan_colour.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/kumabotpapa_slumpia_sg",
+   "name": "kumabotpapa_slumpia_sg",
+   "file": "bosses/kumabotpapa_slumpia_sg.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/kuro_colour",
+   "name": "kuro_colour",
+   "file": "bosses/kuro_colour.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/kuro_indoor",
+   "name": "kuro_indoor",
+   "file": "bosses/kuro_indoor.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/kuro_original",
+   "name": "kuro_original",
+   "file": "bosses/kuro_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/labor_decagram_cannon",
+   "name": "labor_decagram_cannon",
+   "file": "bosses/labor_decagram_cannon.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/labor_decagram_guard",
+   "name": "labor_decagram_guard",
+   "file": "bosses/labor_decagram_guard.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/labor_decagram_guard_protect",
+   "name": "labor_decagram_guard_protect",
+   "file": "bosses/labor_decagram_guard_protect.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/labor_decagram_guard_selfdest",
+   "name": "labor_decagram_guard_selfdest",
+   "file": "bosses/labor_decagram_guard_selfdest.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/labor_decagram_original",
+   "name": "labor_decagram_original",
+   "file": "bosses/labor_decagram_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/lore_kunekune_nonepotal_01",
+   "name": "lore_kunekune_nonepotal_01",
+   "file": "bosses/lore_kunekune_nonepotal_01.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/lore_kunekune_nonepotal_02",
+   "name": "lore_kunekune_nonepotal_02",
+   "file": "bosses/lore_kunekune_nonepotal_02.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/lore_kunekune_nonepotal_03",
+   "name": "lore_kunekune_nonepotal_03",
+   "file": "bosses/lore_kunekune_nonepotal_03.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/lore_kunekune_potal_01",
+   "name": "lore_kunekune_potal_01",
+   "file": "bosses/lore_kunekune_potal_01.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/lore_kunekune_potal_02",
+   "name": "lore_kunekune_potal_02",
+   "file": "bosses/lore_kunekune_potal_02.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/lore_kunekune_potal_03",
+   "name": "lore_kunekune_potal_03",
+   "file": "bosses/lore_kunekune_potal_03.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/meca_crocodile",
+   "name": "meca_crocodile",
+   "file": "bosses/meca_crocodile.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_colour",
+   "name": "perorozilla_colour",
+   "file": "bosses/perorozilla_colour.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_colour_peroro_middlesize",
+   "name": "perorozilla_colour_peroro_middlesize",
+   "file": "bosses/perorozilla_colour_peroro_middlesize.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_colour_peroro_smallsize01",
+   "name": "perorozilla_colour_peroro_smallsize01",
+   "file": "bosses/perorozilla_colour_peroro_smallsize01.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_colour_peroro_smallsize02",
+   "name": "perorozilla_colour_peroro_smallsize02",
+   "file": "bosses/perorozilla_colour_peroro_smallsize02.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_colour_peroro_smallsize03",
+   "name": "perorozilla_colour_peroro_smallsize03",
+   "file": "bosses/perorozilla_colour_peroro_smallsize03.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_colour_peroro_smallsize04",
+   "name": "perorozilla_colour_peroro_smallsize04",
+   "file": "bosses/perorozilla_colour_peroro_smallsize04.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_colour_peroro_smallsize05",
+   "name": "perorozilla_colour_peroro_smallsize05",
+   "file": "bosses/perorozilla_colour_peroro_smallsize05.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_original",
+   "name": "perorozilla_original",
+   "file": "bosses/perorozilla_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_outdoor",
+   "name": "perorozilla_outdoor",
+   "file": "bosses/perorozilla_outdoor.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_peroro_middlesize",
+   "name": "perorozilla_peroro_middlesize",
+   "file": "bosses/perorozilla_peroro_middlesize.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_peroro_smallsize01",
+   "name": "perorozilla_peroro_smallsize01",
+   "file": "bosses/perorozilla_peroro_smallsize01.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_peroro_smallsize02",
+   "name": "perorozilla_peroro_smallsize02",
+   "file": "bosses/perorozilla_peroro_smallsize02.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_peroro_smallsize03",
+   "name": "perorozilla_peroro_smallsize03",
+   "file": "bosses/perorozilla_peroro_smallsize03.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_peroro_smallsize04",
+   "name": "perorozilla_peroro_smallsize04",
+   "file": "bosses/perorozilla_peroro_smallsize04.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_peroro_smallsize05",
+   "name": "perorozilla_peroro_smallsize05",
+   "file": "bosses/perorozilla_peroro_smallsize05.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/perorozilla_thecolors",
+   "name": "perorozilla_thecolors",
+   "file": "bosses/perorozilla_thecolors.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/shiro_colour",
+   "name": "shiro_colour",
+   "file": "bosses/shiro_colour.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/shiro_indoor",
+   "name": "shiro_indoor",
+   "file": "bosses/shiro_indoor.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/shiro_original",
+   "name": "shiro_original",
+   "file": "bosses/shiro_original.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/terror_ambrosius_communio_staff",
+   "name": "terror_ambrosius_communio_staff",
+   "file": "bosses/terror_ambrosius_communio_staff.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/terror_kumabotpapa_slumpia_sg",
+   "name": "terror_kumabotpapa_slumpia_sg",
+   "file": "bosses/terror_kumabotpapa_slumpia_sg.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/terror_usagibot_slumpia_ar",
+   "name": "terror_usagibot_slumpia_ar",
+   "file": "bosses/terror_usagibot_slumpia_ar.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/unnamedguardian_back",
+   "name": "unnamedguardian_back",
+   "file": "bosses/unnamedguardian_back.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/unnamedguardian_front",
+   "name": "unnamedguardian_front",
+   "file": "bosses/unnamedguardian_front.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/unnamedguardian_middle",
+   "name": "unnamedguardian_middle",
+   "file": "bosses/unnamedguardian_middle.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "bosses/usagibot_slumpia_ar",
+   "name": "usagibot_slumpia_ar",
+   "file": "bosses/usagibot_slumpia_ar.glb",
+   "kind": "boss"
+  },
+  {
+   "id": "npcs/aev_yoheki_vulcan",
+   "name": "aev_yoheki_vulcan",
+   "file": "npcs/aev_yoheki_vulcan.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/amas_millenium_ar",
+   "name": "amas_millenium_ar",
+   "file": "npcs/amas_millenium_ar.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/amas_millenium_smg",
+   "name": "amas_millenium_smg",
+   "file": "npcs/amas_millenium_smg.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/amas_millenium_vulcan",
+   "name": "amas_millenium_vulcan",
+   "file": "npcs/amas_millenium_vulcan.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/armoredcar_valkyrie_mg",
+   "name": "armoredcar_valkyrie_mg",
+   "file": "npcs/armoredcar_valkyrie_mg.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/armoredcar_wakamo_mg",
+   "name": "armoredcar_wakamo_mg",
+   "file": "npcs/armoredcar_wakamo_mg.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/avantgardekun_millenium_ar",
+   "name": "avantgardekun_millenium_ar",
+   "file": "npcs/avantgardekun_millenium_ar.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/balltank_millenium_vulcan",
+   "name": "balltank_millenium_vulcan",
+   "file": "npcs/balltank_millenium_vulcan.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_01_cheerup_01",
+   "name": "bgnpc_sportsfesta_01_cheerup_01",
+   "file": "npcs/bgnpc_sportsfesta_01_cheerup_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_01_cheerup_02",
+   "name": "bgnpc_sportsfesta_01_cheerup_02",
+   "file": "npcs/bgnpc_sportsfesta_01_cheerup_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_01_cheerup_stand_01",
+   "name": "bgnpc_sportsfesta_01_cheerup_stand_01",
+   "file": "npcs/bgnpc_sportsfesta_01_cheerup_stand_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_Stand_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_01_flag_01",
+   "name": "bgnpc_sportsfesta_01_flag_01",
+   "file": "npcs/bgnpc_sportsfesta_01_flag_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_01_flag_02",
+   "name": "bgnpc_sportsfesta_01_flag_02",
+   "file": "npcs/bgnpc_sportsfesta_01_flag_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_01_flag_03",
+   "name": "bgnpc_sportsfesta_01_flag_03",
+   "file": "npcs/bgnpc_sportsfesta_01_flag_03.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_03"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_01_idle_01",
+   "name": "bgnpc_sportsfesta_01_idle_01",
+   "file": "npcs/bgnpc_sportsfesta_01_idle_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Idle_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_01_talking_01",
+   "name": "bgnpc_sportsfesta_01_talking_01",
+   "file": "npcs/bgnpc_sportsfesta_01_talking_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Talking_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_01_talking_02",
+   "name": "bgnpc_sportsfesta_01_talking_02",
+   "file": "npcs/bgnpc_sportsfesta_01_talking_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Talking_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_02_cheerup_01",
+   "name": "bgnpc_sportsfesta_02_cheerup_01",
+   "file": "npcs/bgnpc_sportsfesta_02_cheerup_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_02_cheerup_02",
+   "name": "bgnpc_sportsfesta_02_cheerup_02",
+   "file": "npcs/bgnpc_sportsfesta_02_cheerup_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_02_cheerup_stand_01",
+   "name": "bgnpc_sportsfesta_02_cheerup_stand_01",
+   "file": "npcs/bgnpc_sportsfesta_02_cheerup_stand_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_Stand_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_02_flag_01",
+   "name": "bgnpc_sportsfesta_02_flag_01",
+   "file": "npcs/bgnpc_sportsfesta_02_flag_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_02_flag_02",
+   "name": "bgnpc_sportsfesta_02_flag_02",
+   "file": "npcs/bgnpc_sportsfesta_02_flag_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_02_flag_03",
+   "name": "bgnpc_sportsfesta_02_flag_03",
+   "file": "npcs/bgnpc_sportsfesta_02_flag_03.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_03"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_02_idle_01",
+   "name": "bgnpc_sportsfesta_02_idle_01",
+   "file": "npcs/bgnpc_sportsfesta_02_idle_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Idle_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_02_talking_01",
+   "name": "bgnpc_sportsfesta_02_talking_01",
+   "file": "npcs/bgnpc_sportsfesta_02_talking_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Talking_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_02_talking_02",
+   "name": "bgnpc_sportsfesta_02_talking_02",
+   "file": "npcs/bgnpc_sportsfesta_02_talking_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Talking_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_03_cheerup_01",
+   "name": "bgnpc_sportsfesta_03_cheerup_01",
+   "file": "npcs/bgnpc_sportsfesta_03_cheerup_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_03_cheerup_02",
+   "name": "bgnpc_sportsfesta_03_cheerup_02",
+   "file": "npcs/bgnpc_sportsfesta_03_cheerup_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_03_cheerup_stand_01",
+   "name": "bgnpc_sportsfesta_03_cheerup_stand_01",
+   "file": "npcs/bgnpc_sportsfesta_03_cheerup_stand_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_Stand_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_03_flag_01",
+   "name": "bgnpc_sportsfesta_03_flag_01",
+   "file": "npcs/bgnpc_sportsfesta_03_flag_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_03_flag_02",
+   "name": "bgnpc_sportsfesta_03_flag_02",
+   "file": "npcs/bgnpc_sportsfesta_03_flag_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_03_flag_03",
+   "name": "bgnpc_sportsfesta_03_flag_03",
+   "file": "npcs/bgnpc_sportsfesta_03_flag_03.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_03"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_03_idle_01",
+   "name": "bgnpc_sportsfesta_03_idle_01",
+   "file": "npcs/bgnpc_sportsfesta_03_idle_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Idle_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_03_talking_01",
+   "name": "bgnpc_sportsfesta_03_talking_01",
+   "file": "npcs/bgnpc_sportsfesta_03_talking_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Talking_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_03_talking_02",
+   "name": "bgnpc_sportsfesta_03_talking_02",
+   "file": "npcs/bgnpc_sportsfesta_03_talking_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Talking_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_04_cheerup_01",
+   "name": "bgnpc_sportsfesta_04_cheerup_01",
+   "file": "npcs/bgnpc_sportsfesta_04_cheerup_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_04_cheerup_02",
+   "name": "bgnpc_sportsfesta_04_cheerup_02",
+   "file": "npcs/bgnpc_sportsfesta_04_cheerup_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_04_cheerup_stand_01",
+   "name": "bgnpc_sportsfesta_04_cheerup_stand_01",
+   "file": "npcs/bgnpc_sportsfesta_04_cheerup_stand_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_Stand_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_04_flag_01",
+   "name": "bgnpc_sportsfesta_04_flag_01",
+   "file": "npcs/bgnpc_sportsfesta_04_flag_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_04_flag_02",
+   "name": "bgnpc_sportsfesta_04_flag_02",
+   "file": "npcs/bgnpc_sportsfesta_04_flag_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_04_flag_03",
+   "name": "bgnpc_sportsfesta_04_flag_03",
+   "file": "npcs/bgnpc_sportsfesta_04_flag_03.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_03"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_04_idle_01",
+   "name": "bgnpc_sportsfesta_04_idle_01",
+   "file": "npcs/bgnpc_sportsfesta_04_idle_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Idle_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_04_talking_01",
+   "name": "bgnpc_sportsfesta_04_talking_01",
+   "file": "npcs/bgnpc_sportsfesta_04_talking_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Talking_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_04_talking_02",
+   "name": "bgnpc_sportsfesta_04_talking_02",
+   "file": "npcs/bgnpc_sportsfesta_04_talking_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Talking_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_05_cheerup_01",
+   "name": "bgnpc_sportsfesta_05_cheerup_01",
+   "file": "npcs/bgnpc_sportsfesta_05_cheerup_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_05_cheerup_02",
+   "name": "bgnpc_sportsfesta_05_cheerup_02",
+   "file": "npcs/bgnpc_sportsfesta_05_cheerup_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_05_cheerup_stand_01",
+   "name": "bgnpc_sportsfesta_05_cheerup_stand_01",
+   "file": "npcs/bgnpc_sportsfesta_05_cheerup_stand_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_Stand_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_05_flag_01",
+   "name": "bgnpc_sportsfesta_05_flag_01",
+   "file": "npcs/bgnpc_sportsfesta_05_flag_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_05_flag_02",
+   "name": "bgnpc_sportsfesta_05_flag_02",
+   "file": "npcs/bgnpc_sportsfesta_05_flag_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_05_flag_03",
+   "name": "bgnpc_sportsfesta_05_flag_03",
+   "file": "npcs/bgnpc_sportsfesta_05_flag_03.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_03"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_05_idle_01",
+   "name": "bgnpc_sportsfesta_05_idle_01",
+   "file": "npcs/bgnpc_sportsfesta_05_idle_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Idle_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_05_talking_01",
+   "name": "bgnpc_sportsfesta_05_talking_01",
+   "file": "npcs/bgnpc_sportsfesta_05_talking_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Talking_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_05_talking_02",
+   "name": "bgnpc_sportsfesta_05_talking_02",
+   "file": "npcs/bgnpc_sportsfesta_05_talking_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Talking_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_06_cheerup_01",
+   "name": "bgnpc_sportsfesta_06_cheerup_01",
+   "file": "npcs/bgnpc_sportsfesta_06_cheerup_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_06_cheerup_02",
+   "name": "bgnpc_sportsfesta_06_cheerup_02",
+   "file": "npcs/bgnpc_sportsfesta_06_cheerup_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_06_cheerup_stand_01",
+   "name": "bgnpc_sportsfesta_06_cheerup_stand_01",
+   "file": "npcs/bgnpc_sportsfesta_06_cheerup_stand_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Cheerup_Stand_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_06_flag_01",
+   "name": "bgnpc_sportsfesta_06_flag_01",
+   "file": "npcs/bgnpc_sportsfesta_06_flag_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_06_flag_02",
+   "name": "bgnpc_sportsfesta_06_flag_02",
+   "file": "npcs/bgnpc_sportsfesta_06_flag_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_02"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_06_flag_03",
+   "name": "bgnpc_sportsfesta_06_flag_03",
+   "file": "npcs/bgnpc_sportsfesta_06_flag_03.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Flag_03"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_06_idle_01",
+   "name": "bgnpc_sportsfesta_06_idle_01",
+   "file": "npcs/bgnpc_sportsfesta_06_idle_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Idle_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_06_talking_01",
+   "name": "bgnpc_sportsfesta_06_talking_01",
+   "file": "npcs/bgnpc_sportsfesta_06_talking_01.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Talking_01"
+  },
+  {
+   "id": "npcs/bgnpc_sportsfesta_06_talking_02",
+   "name": "bgnpc_sportsfesta_06_talking_02",
+   "file": "npcs/bgnpc_sportsfesta_06_talking_02.glb",
+   "kind": "npc",
+   "clip": "BGNPC_SportsFesta_Talking_02"
+  },
+  {
+   "id": "npcs/boxcat_01_lightarmor",
+   "name": "boxcat_01_lightarmor",
+   "file": "npcs/boxcat_01_lightarmor.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/boxcat_01_lightarmor_final",
+   "name": "boxcat_01_lightarmor_final",
+   "file": "npcs/boxcat_01_lightarmor_final.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/boxcat_01_lightarmor_start",
+   "name": "boxcat_01_lightarmor_start",
+   "file": "npcs/boxcat_01_lightarmor_start.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/boxcat_01_machine",
+   "name": "boxcat_01_machine",
+   "file": "npcs/boxcat_01_machine.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/boxcat_01_machine_final",
+   "name": "boxcat_01_machine_final",
+   "file": "npcs/boxcat_01_machine_final.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/boxcat_01_machine_start",
+   "name": "boxcat_01_machine_start",
+   "file": "npcs/boxcat_01_machine_start.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/boxcat_01_terror",
+   "name": "boxcat_01_terror",
+   "file": "npcs/boxcat_01_terror.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/boxcat_01_terror_final",
+   "name": "boxcat_01_terror_final",
+   "file": "npcs/boxcat_01_terror_final.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/boxcat_01_terror_start",
+   "name": "boxcat_01_terror_start",
+   "file": "npcs/boxcat_01_terror_start.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_blackmarket_ar",
+   "name": "droid_blackmarket_ar",
+   "file": "npcs/droid_blackmarket_ar.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_blackmarket_rl",
+   "name": "droid_blackmarket_rl",
+   "file": "npcs/droid_blackmarket_rl.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_blackmarket_shield",
+   "name": "droid_blackmarket_shield",
+   "file": "npcs/droid_blackmarket_shield.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_decagram_ar",
+   "name": "droid_decagram_ar",
+   "file": "npcs/droid_decagram_ar.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_decagram_ar_colour",
+   "name": "droid_decagram_ar_colour",
+   "file": "npcs/droid_decagram_ar_colour.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_decagram_rl",
+   "name": "droid_decagram_rl",
+   "file": "npcs/droid_decagram_rl.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_decagram_rl_colour",
+   "name": "droid_decagram_rl_colour",
+   "file": "npcs/droid_decagram_rl_colour.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_decagram_shield",
+   "name": "droid_decagram_shield",
+   "file": "npcs/droid_decagram_shield.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_decagram_shield_colour",
+   "name": "droid_decagram_shield_colour",
+   "file": "npcs/droid_decagram_shield_colour.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_helmet_ar",
+   "name": "droid_helmet_ar",
+   "file": "npcs/droid_helmet_ar.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_helmet_rl",
+   "name": "droid_helmet_rl",
+   "file": "npcs/droid_helmet_rl.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_helmet_smg",
+   "name": "droid_helmet_smg",
+   "file": "npcs/droid_helmet_smg.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_helmetboss_smg",
+   "name": "droid_helmetboss_smg",
+   "file": "npcs/droid_helmetboss_smg.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_kaiserpmc_ar",
+   "name": "droid_kaiserpmc_ar",
+   "file": "npcs/droid_kaiserpmc_ar.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_kaiserpmc_rl",
+   "name": "droid_kaiserpmc_rl",
+   "file": "npcs/droid_kaiserpmc_rl.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_kaiserpmc_shield",
+   "name": "droid_kaiserpmc_shield",
+   "file": "npcs/droid_kaiserpmc_shield.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_kurokame_ar",
+   "name": "droid_kurokame_ar",
+   "file": "npcs/droid_kurokame_ar.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_kurokame_rl",
+   "name": "droid_kurokame_rl",
+   "file": "npcs/droid_kurokame_rl.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_yoheki_ar",
+   "name": "droid_yoheki_ar",
+   "file": "npcs/droid_yoheki_ar.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_yoheki_rl",
+   "name": "droid_yoheki_rl",
+   "file": "npcs/droid_yoheki_rl.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droid_yoheki_shield",
+   "name": "droid_yoheki_shield",
+   "file": "npcs/droid_yoheki_shield.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droidthin_hippie_ar",
+   "name": "droidthin_hippie_ar",
+   "file": "npcs/droidthin_hippie_ar.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droidthin_hippie_hg",
+   "name": "droidthin_hippie_hg",
+   "file": "npcs/droidthin_hippie_hg.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/droidthin_hippie_sr",
+   "name": "droidthin_hippie_sr",
+   "file": "npcs/droidthin_hippie_sr.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/drone_blackmarket_missile",
+   "name": "drone_blackmarket_missile",
+   "file": "npcs/drone_blackmarket_missile.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/drone_blackmarket_vulcan",
+   "name": "drone_blackmarket_vulcan",
+   "file": "npcs/drone_blackmarket_vulcan.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/drone_decagram_missile",
+   "name": "drone_decagram_missile",
+   "file": "npcs/drone_decagram_missile.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/drone_decagram_missile_colour",
+   "name": "drone_decagram_missile_colour",
+   "file": "npcs/drone_decagram_missile_colour.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/drone_decagram_vulcan",
+   "name": "drone_decagram_vulcan",
+   "file": "npcs/drone_decagram_vulcan.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/drone_decagram_vulcan_colour",
+   "name": "drone_decagram_vulcan_colour",
+   "file": "npcs/drone_decagram_vulcan_colour.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/drone_kaiserpmc_missile",
+   "name": "drone_kaiserpmc_missile",
+   "file": "npcs/drone_kaiserpmc_missile.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/drone_kaiserpmc_vulcan",
+   "name": "drone_kaiserpmc_vulcan",
+   "file": "npcs/drone_kaiserpmc_vulcan.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/drone_millenium_missile",
+   "name": "drone_millenium_missile",
+   "file": "npcs/drone_millenium_missile.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/drone_millenium_vulcan",
+   "name": "drone_millenium_vulcan",
+   "file": "npcs/drone_millenium_vulcan.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/drone_yoheki_missile",
+   "name": "drone_yoheki_missile",
+   "file": "npcs/drone_yoheki_missile.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/drone_yoheki_vulcan",
+   "name": "drone_yoheki_vulcan",
+   "file": "npcs/drone_yoheki_vulcan.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/enemytss_aparche_blackmarket",
+   "name": "enemytss_aparche_blackmarket",
+   "file": "npcs/enemytss_aparche_blackmarket.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/enemytss_aparche_blackmarket_story",
+   "name": "enemytss_aparche_blackmarket_story",
+   "file": "npcs/enemytss_aparche_blackmarket_story.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/enemytss_crusader_pmc",
+   "name": "enemytss_crusader_pmc",
+   "file": "npcs/enemytss_crusader_pmc.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/enemytss_powerloader_pmc",
+   "name": "enemytss_powerloader_pmc",
+   "file": "npcs/enemytss_powerloader_pmc.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/ghosttales_katashiro",
+   "name": "ghosttales_katashiro",
+   "file": "npcs/ghosttales_katashiro.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/guardtower_decagram_grenade",
+   "name": "guardtower_decagram_grenade",
+   "file": "npcs/guardtower_decagram_grenade.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/guardtower_decagram_grenade_colour",
+   "name": "guardtower_decagram_grenade_colour",
+   "file": "npcs/guardtower_decagram_grenade_colour.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/guardturret_kurokame_grenede",
+   "name": "guardturret_kurokame_grenede",
+   "file": "npcs/guardturret_kurokame_grenede.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/harbor_controlpanel_enemy",
+   "name": "harbor_controlpanel_enemy",
+   "file": "npcs/harbor_controlpanel_enemy.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/heavytank01_helmet_cannon",
+   "name": "heavytank01_helmet_cannon",
+   "file": "npcs/heavytank01_helmet_cannon.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/heavytank_blackmarket_cannon",
+   "name": "heavytank_blackmarket_cannon",
+   "file": "npcs/heavytank_blackmarket_cannon.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/heavytank_blackmarket_railgun",
+   "name": "heavytank_blackmarket_railgun",
+   "file": "npcs/heavytank_blackmarket_railgun.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/heavytank_decagram_cannon",
+   "name": "heavytank_decagram_cannon",
+   "file": "npcs/heavytank_decagram_cannon.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/heavytank_decagram_railgun",
+   "name": "heavytank_decagram_railgun",
+   "file": "npcs/heavytank_decagram_railgun.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/heavytank_kaiserpmc_cannon",
+   "name": "heavytank_kaiserpmc_cannon",
+   "file": "npcs/heavytank_kaiserpmc_cannon.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/heavytank_kaiserpmc_railgun",
+   "name": "heavytank_kaiserpmc_railgun",
+   "file": "npcs/heavytank_kaiserpmc_railgun.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/heavytank_yoheki_cannon",
+   "name": "heavytank_yoheki_cannon",
+   "file": "npcs/heavytank_yoheki_cannon.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/heavytank_yoheki_railgun",
+   "name": "heavytank_yoheki_railgun",
+   "file": "npcs/heavytank_yoheki_railgun.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/heli_uh1_01",
+   "name": "heli_uh1_01",
+   "file": "npcs/heli_uh1_01.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/lighttank_helmet_vulcan",
+   "name": "lighttank_helmet_vulcan",
+   "file": "npcs/lighttank_helmet_vulcan.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/police_valkyrie_ar_drone",
+   "name": "police_valkyrie_ar_drone",
+   "file": "npcs/police_valkyrie_ar_drone.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/police_valkyrie_sr",
+   "name": "police_valkyrie_sr",
+   "file": "npcs/police_valkyrie_sr.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/rg_sweeper_decagram_taser_mint",
+   "name": "rg_sweeper_decagram_taser_mint",
+   "file": "npcs/rg_sweeper_decagram_taser_mint.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/rg_sweeper_decagram_taser_pink",
+   "name": "rg_sweeper_decagram_taser_pink",
+   "file": "npcs/rg_sweeper_decagram_taser_pink.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/rg_sweeper_decagram_taser_yellow",
+   "name": "rg_sweeper_decagram_taser_yellow",
+   "file": "npcs/rg_sweeper_decagram_taser_yellow.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_decagram_taser_black",
+   "name": "sweeper_decagram_taser_black",
+   "file": "npcs/sweeper_decagram_taser_black.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_decagram_taser_clour",
+   "name": "sweeper_decagram_taser_clour",
+   "file": "npcs/sweeper_decagram_taser_clour.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_decagram_taser_white",
+   "name": "sweeper_decagram_taser_white",
+   "file": "npcs/sweeper_decagram_taser_white.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_decagram_taser_yellow",
+   "name": "sweeper_decagram_taser_yellow",
+   "file": "npcs/sweeper_decagram_taser_yellow.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_lightarmor_taser_brown",
+   "name": "sweeper_lightarmor_taser_brown",
+   "file": "npcs/sweeper_lightarmor_taser_brown.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_lightarmor_taser_green",
+   "name": "sweeper_lightarmor_taser_green",
+   "file": "npcs/sweeper_lightarmor_taser_green.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_lightarmor_taser_white",
+   "name": "sweeper_lightarmor_taser_white",
+   "file": "npcs/sweeper_lightarmor_taser_white.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_neon_taser_blue",
+   "name": "sweeper_neon_taser_blue",
+   "file": "npcs/sweeper_neon_taser_blue.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_neon_taser_green",
+   "name": "sweeper_neon_taser_green",
+   "file": "npcs/sweeper_neon_taser_green.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_neon_taser_red",
+   "name": "sweeper_neon_taser_red",
+   "file": "npcs/sweeper_neon_taser_red.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_neon_taser_yellow",
+   "name": "sweeper_neon_taser_yellow",
+   "file": "npcs/sweeper_neon_taser_yellow.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_unarmed_taser_blue",
+   "name": "sweeper_unarmed_taser_blue",
+   "file": "npcs/sweeper_unarmed_taser_blue.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_unarmed_taser_darkblue",
+   "name": "sweeper_unarmed_taser_darkblue",
+   "file": "npcs/sweeper_unarmed_taser_darkblue.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/sweeper_unarmed_taser_white",
+   "name": "sweeper_unarmed_taser_white",
+   "file": "npcs/sweeper_unarmed_taser_white.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/techsoldier_decagram_ar_colour",
+   "name": "techsoldier_decagram_ar_colour",
+   "file": "npcs/techsoldier_decagram_ar_colour.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/terror_droid_mimesis_ar",
+   "name": "terror_droid_mimesis_ar",
+   "file": "npcs/terror_droid_mimesis_ar.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/terror_droid_mimesis_rl",
+   "name": "terror_droid_mimesis_rl",
+   "file": "npcs/terror_droid_mimesis_rl.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/terror_droid_mimesis_shield",
+   "name": "terror_droid_mimesis_shield",
+   "file": "npcs/terror_droid_mimesis_shield.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/terror_enemytss_powerloader",
+   "name": "terror_enemytss_powerloader",
+   "file": "npcs/terror_enemytss_powerloader.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/twinsturret_highlander_mg",
+   "name": "twinsturret_highlander_mg",
+   "file": "npcs/twinsturret_highlander_mg.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/whiterabbit_millennium_cat",
+   "name": "whiterabbit_millennium_cat",
+   "file": "npcs/whiterabbit_millennium_cat.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/yukata_streetghostes_sg_turret",
+   "name": "yukata_streetghostes_sg_turret",
+   "file": "npcs/yukata_streetghostes_sg_turret.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "npcs/yukatahanya_streetghostes_sr_turret",
+   "name": "yukatahanya_streetghostes_sr_turret",
+   "file": "npcs/yukatahanya_streetghostes_sr_turret.glb",
+   "kind": "npc"
+  },
+  {
+   "id": "summons/battle_ch0079_statue_a",
+   "name": "battle_ch0079_statue_a",
+   "file": "summons/battle_ch0079_statue_a.glb",
+   "kind": "summon"
+  },
+  {
+   "id": "summons/battle_ch0079_statue_b",
+   "name": "battle_ch0079_statue_b",
+   "file": "summons/battle_ch0079_statue_b.glb",
+   "kind": "summon"
+  },
+  {
+   "id": "summons/battle_ch0079_statue_c",
+   "name": "battle_ch0079_statue_c",
+   "file": "summons/battle_ch0079_statue_c.glb",
+   "kind": "summon"
+  },
+  {
+   "id": "summons/sentrygun_highlander_vulcan",
+   "name": "sentrygun_highlander_vulcan",
+   "file": "summons/sentrygun_highlander_vulcan.glb",
+   "kind": "summon"
+  },
+  {
+   "id": "summons/sm011001",
+   "name": "sm011001",
+   "file": "summons/sm011001.glb",
+   "kind": "summon"
+  },
+  {
+   "id": "summons/sm032601",
+   "name": "sm032601",
+   "file": "summons/sm032601.glb",
+   "kind": "summon"
+  },
+  {
+   "id": "summons/sm038001",
+   "name": "sm038001",
+   "file": "summons/sm038001.glb",
+   "kind": "summon"
+  },
+  {
+   "id": "summons/totem01_valkyrie",
+   "name": "totem01_valkyrie",
+   "file": "summons/totem01_valkyrie.glb",
+   "kind": "summon"
+  },
+  {
+   "id": "summons/totem02_valkyrie",
+   "name": "totem02_valkyrie",
+   "file": "summons/totem02_valkyrie.glb",
+   "kind": "summon"
+  },
+  {
+   "id": "summons/totem03_timeattack",
+   "name": "totem03_timeattack",
+   "file": "summons/totem03_timeattack.glb",
+   "kind": "summon"
+  },
+  {
+   "id": "summons/totem04_valkyrie",
+   "name": "totem04_valkyrie",
+   "file": "summons/totem04_valkyrie.glb",
+   "kind": "summon"
+  },
+  {
+   "id": "summons/utaha_original_turret",
+   "name": "utaha_original_turret",
+   "file": "summons/utaha_original_turret.glb",
+   "kind": "summon"
+  },
+  {
+   "id": "summons/utaha_original_turret_public",
+   "name": "utaha_original_turret_public",
+   "file": "summons/utaha_original_turret_public.glb",
+   "kind": "summon"
   }
  ]
 }

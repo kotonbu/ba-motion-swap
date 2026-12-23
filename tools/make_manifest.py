@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Regenerate models.json (and icons/) from the kotonbu/BlueArchiveModels repository.
 
-Usage: python3 tools/make_manifest.py [--check]
+Usage: python3 tools/make_manifest.py [--check] [--local <path to a BlueArchiveModels checkout>]
 - Pins the manifest to the model repo's current commit so cached models never go stale silently.
+  --local reads the commit and file list from a local checkout's HEAD instead of GitHub (to build the
+  manifest before that commit is pushed; push it before publishing the manifest).
+- Bosses, NPCs and summons come from tools/extra_models.json: students (with names and icons) and
+  environments (offered with the cafe furniture).
 - Matches every model to a SchaleDB student and downloads its 2D icon into icons/<id>.webp.
   Characters SchaleDB has no student icon for use a Blue Archive wiki icon saved by hand as
   icons/npc_<name>.webp (see WIKI_ICONS); the script never downloads those.
@@ -10,6 +14,7 @@ Usage: python3 tools/make_manifest.py [--check]
 """
 import json
 import re
+import subprocess
 import sys
 import time
 import urllib.request
@@ -18,6 +23,7 @@ from pathlib import Path
 REPO = "kotonbu/BlueArchiveModels"
 SCHALE = "https://schaledb.com"
 ROOT = Path(__file__).resolve().parent.parent
+EXTRA_MODELS = ROOT / "tools" / "extra_models.json"
 OUT = ROOT / "models.json"
 ICONS = ROOT / "icons"
 UA = {"User-Agent": "ba-viewer-manifest"}
@@ -104,11 +110,27 @@ def resolve_icon(name, by_name):
     return None, False
 
 
+def local_tree(path):
+    git = lambda *a: subprocess.run(["git", "-C", path, *a], capture_output=True, text=True, check=True).stdout
+    commit = git("rev-parse", "HEAD").strip()
+    tree = []
+    for line in git("ls-tree", "-r", "-l", "-z", "HEAD").split("\0"):
+        if not line:
+            continue
+        meta, p = line.split("\t", 1)
+        _, kind, sha, size = meta.split()
+        tree.append({"path": p, "type": kind, "sha": sha, "size": int(size) if size != "-" else 0})
+    return commit, {"tree": tree}
+
+
 def main():
-    commit = api("commits/main")["sha"]
-    tree = api(f"git/trees/{commit}?recursive=1")
-    if tree.get("truncated"):
-        raise SystemExit("tree listing truncated")
+    if "--local" in sys.argv:
+        commit, tree = local_tree(sys.argv[sys.argv.index("--local") + 1])
+    else:
+        commit = api("commits/main")["sha"]
+        tree = api(f"git/trees/{commit}?recursive=1")
+        if tree.get("truncated"):
+            raise SystemExit("tree listing truncated")
 
     students = json.loads(get(f"{SCHALE}/data/en/students.min.json"))
     students = list(students.values()) if isinstance(students, dict) else students
@@ -150,6 +172,23 @@ def main():
                     raise SystemExit(f"DISPLAY icon {o['icon']!r} not found in SchaleDB")
                 entry["icon"] = by_name[o["icon"]]
         models.append(entry)
+    extra = json.loads(EXTRA_MODELS.read_text(encoding="utf-8"))
+    blobs = {t["path"]: t for t in tree["tree"] if t["type"] == "blob"}
+    for e in extra["students"]:
+        t = blobs.get(e["file"])
+        if t is None:
+            print(f"warning: {e['file']} ({e['name']}) is not in the repo")
+            continue
+        if "icon" in e and not (ICONS / f"{e['icon']}.webp").exists():
+            print(f"warning: icon icons/{e['icon']}.webp for {e['name']} is missing")
+        models.append({"name": e["name"], "base": e["base"], "variant": e["variant"], "file": e["file"],
+                       "size": t["size"], "sha": t["sha"], "icon": e.get("icon"), **({"lead": True} if e.get("lead") else {})})
+    environments = []
+    for e in extra["environments"]:
+        if e["file"] not in blobs:
+            print(f"warning: environment {e['file']} is not in the repo")
+            continue
+        environments.append(e)
     by_name = {m["name"]: m for m in models}
     for extra, (main, label) in MERGE.items():
         if extra in by_name and main in by_name:
@@ -157,7 +196,10 @@ def main():
             by_name[main].setdefault("extras", []).append({"name": extra, "label": label})
         else:
             print(f"warning: merge {extra} -> {main} skipped (not in repo)")
-    models.sort(key=lambda x: (x["base"].lower(), x["variant"] != "", x["variant"].lower()))
+    # a group's leader or boss (lead) comes first among its variants
+    models.sort(key=lambda x: (x["base"].lower(), x["variant"] != "", not x.get("lead"), x["variant"].lower()))
+    for m in models:
+        m.pop("lead", None)
 
     if "--check" in sys.argv:
         old = {m["name"]: m for m in json.loads(OUT.read_text(encoding="utf-8"))["models"]}
@@ -170,6 +212,8 @@ def main():
             keys = sorted(k for k in new[n].keys() | old[n].keys() if new[n].get(k) != old[n].get(k))
             print(f"  changed {n}: " + "; ".join(f"{k} {old[n].get(k)!r} -> {new[n].get(k)!r}" for k in keys))
         print(f"{len(diff)} entries differ")
+        old_env = json.loads(OUT.read_text(encoding="utf-8")).get("environments", [])
+        print(f"environments: {len(environments)} (models.json has {len(old_env)})")
         return
 
     ICONS.mkdir(exist_ok=True)
@@ -182,7 +226,7 @@ def main():
         fetched += 1
         time.sleep(0.1)
 
-    OUT.write_text(json.dumps({"repo": REPO, "commit": commit, "models": models},
+    OUT.write_text(json.dumps({"repo": REPO, "commit": commit, "models": models, "environments": environments},
                               ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {OUT} ({len(models)} models, commit {commit[:10]}); downloaded {fetched} new icons")
     print(f"{len(fallback)} models use their base outfit's icon: {', '.join(fallback)}")

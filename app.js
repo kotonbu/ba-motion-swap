@@ -1669,8 +1669,7 @@ function bindSwap(model, donor) {
     order.push(entry);
   });
 
-  const idle = ["Cafe_Idle", "Normal_Idle", "Formation_Idle"].map((n) => model.clips.find((c) => c.name === n)).find(Boolean)
-    ?? model.clips[0];
+  const idle = idleClip(model.clips) ?? model.clips[0];
   const sharedTraits = order.filter((m) => m.src && idle && nodesOf(idle).has(m.t.name) && isEarOrTail(m.t, model));
 
   // Props: hide the model's, show only the donor's props (the donor's body stays hidden).
@@ -2161,13 +2160,20 @@ async function load(modelEntry, motionEntry, wantAnim) {
   }
 }
 
+// the clip a model starts on: students' cafe idle, else a battle idle; enemy models name theirs after the prefab
+// ("Soldier_Helmet_AR_Normal_Idle"), so the suffix counts too
+const IDLES = ["Cafe_Idle", "Normal_Idle", "Formation_Idle"];
+function idleClip(clips) {
+  return IDLES.map((n) => clips.find((c) => c.name === n)).find(Boolean)
+    ?? IDLES.map((n) => clips.find((c) => c.name.endsWith("_" + n))).find(Boolean);
+}
 function setClips(wantAnim) {
   const clips = driver().clips;
   const sel = $("anim");
   sel.replaceChildren(...clips.map((c) => new Option(c.name, c.name)));
   if (!clips.length) sel.append(new Option(t("controls.noAnimations"), ""));
   sel.disabled = !clips.length;
-  const pick = [wantAnim, "Cafe_Idle", "Normal_Idle", "Formation_Idle"].find((n) => n && clips.some((c) => c.name === n));
+  const pick = (wantAnim && clips.some((c) => c.name === wantAnim) ? wantAnim : null) ?? idleClip(clips)?.name;
   playClip(pick ?? clips[0]?.name);
   rebuildPreviews();
   if (model.needsFraming) {
@@ -2667,6 +2673,18 @@ function frameModel(moveCamera = true, steady = false) {
   step(0);
   withSelectedMouth(() => framePosedModel(moveCamera, steady));
 }
+// Where the camera starts: in front (+Z), unless the face points well away from it, as enemy models do in their
+// battle idles (side-on, aiming): then in front of the face. The head bone's +Y is its forward.
+const FACE_TURN = THREE.MathUtils.degToRad(30);
+function faceYaw() {
+  const head = model.root.getObjectByName("Bip001_Head");
+  if (!head) return 0;
+  head.updateWorldMatrix(true, false);
+  const f = new THREE.Vector3(0, 1, 0).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));
+  if (Math.hypot(f.x, f.z) < 0.3) return 0; // looking straight up or down
+  const yaw = Math.atan2(f.x, f.z);
+  return Math.abs(yaw) > FACE_TURN ? yaw : 0;
+}
 function framePosedModel(moveCamera, steady) {
   model.root.updateMatrixWorld(true);
   const box = new THREE.Box3();
@@ -2686,7 +2704,8 @@ function framePosedModel(moveCamera, steady) {
   if (box.isEmpty()) box.setFromObject(model.root);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
-  const h = Math.max(size.y, size.x * 0.8, 0.1);
+  const h = Math.max(size.y, Math.max(size.x, size.z) * 0.8, 0.1);
+  const yaw = cafe ? 0 : faceYaw();
   const panel = $("controls").offsetHeight ? $("controls").offsetHeight + 12 : 0;
   const usable = Math.max(0.35, 1 - panel / mainSize().h);
   const dist = (h / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.15 / usable;
@@ -2695,7 +2714,7 @@ function framePosedModel(moveCamera, steady) {
   const close = untouched && Math.abs(dist / last.dist - 1) < STEADY && center.distanceTo(last.target) < STEADY * last.dist;
   if (moveCamera && !(steady && close)) {
     controls.target.copy(center);
-    camera.position.set(center.x, center.y + h * 0.05, center.z + dist);
+    camera.position.set(center.x + Math.sin(yaw) * dist, center.y + h * 0.05, center.z + Math.cos(yaw) * dist);
     camera.near = dist / 100;
     camera.far = Math.max(dist * 20, envReach());
     camera.updateProjectionMatrix();
@@ -3497,7 +3516,13 @@ const furnitureEnvs = (() => {
       byId.set(it.furnitureId, { id: it.furnitureId, glb: it.furnitureGlb, name: furnitureNames[it.furnitureId] ?? it.furnitureId.replace(/^my_/, "").replace(/_/g, " ") });
     }
   }
-  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const sorted = (list) => list.sort((a, b) => a.name.localeCompare(b.name));
+  // after the furniture: models that only make sense as scenery (most bosses, background NPCs, summons),
+  // listed in models.json as { id, name, file, kind, clip? }
+  const extra = (manifest.environments ?? []).filter((e) => e?.id && e.file)
+    .map((e) => ({ id: e.id, glb: e.file, name: e.name ?? e.id, kind: e.kind ?? "", clip: e.clip ?? null }));
+  const kinds = ["boss", "npc", "summon"], rank = (e) => (kinds.indexOf(e.kind) + 1 || kinds.length + 1);
+  return [...sorted([...byId.values()]), ...sorted(extra).sort((a, b) => rank(a) - rank(b))];
 })();
 // how far the camera must see to take in the whole environment (0: none)
 function envReach() {
@@ -3651,8 +3676,9 @@ async function pickEnv(key, save = true) {
   // environment itself would barely show on dark furniture and not at all in the MX shader, and doubled up with it
   env.content.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = false; });
   envRoot.add(env.content);
-  // furniture: its idle loop if it has one; uploads: their first animation
-  const clip = env.clips.find((c) => /_Idle$/i.test(c.name)) ?? env.clips[0];
+  // the clip the entry names (a background NPC's file holds every crowd motion), else furniture's idle loop
+  // if it has one; uploads: their first animation
+  const clip = env.clips.find((c) => c.name === furn?.clip) ?? env.clips.find((c) => /_Idle$/i.test(c.name)) ?? env.clips[0];
   if (clip) {
     env.mixer = env.puppet?.mixer ?? new THREE.AnimationMixer(env.content);
     env.action = env.mixer.clipAction(clip);
@@ -3833,7 +3859,7 @@ function syncFurnGrid() {
       b.tabIndex = 0;
       b.title = f.name;
       b.dataset.id = f.id;
-      b.dataset.search = `${f.name} ${f.id}`.toLowerCase();
+      b.dataset.search = `${f.name} ${f.id} ${f.kind ?? ""}`.toLowerCase();
       const img = document.createElement("img");
       img.loading = "lazy";
       img.alt = "";
