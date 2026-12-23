@@ -688,6 +688,10 @@ function matchWindingToNormals(geo) {
   if (flipped) idx.needsUpdate = true;
 }
 
+// The MX hair highlight is drawn as a band over the top of the head (the game takes it from a highlight mask the
+// exported models don't have). Over hair whose texture holds a dark-roots gradient on the crown (Mami's bleached
+// hair), that band paints the roots over; in the game they show, so these models get no band.
+const NO_HAIR_RING = new Set(["Mami"]);
 function makePuppet(gltf, entry) {
   const root = gltf.scene;
   root.updateMatrixWorld(true);
@@ -837,6 +841,7 @@ function makePuppet(gltf, entry) {
     o.userData.toonMat = toonFor(src, isHalo);
     o.userData.mxPart = mxPart;
     o.userData.mxMat = createMxMaterial(src, mxPart);
+    if (mxPart === "hair" && NO_HAIR_RING.has(entry?.name)) o.userData.mxMat.uniforms.uHairSpecLeveler = { value: 0 };
     p.toonables.push(o);
     const faceDetail = src.alphaTest > 0 || src.transparent || /eye|mouth|brow|halo/i.test(src.name + " " + o.name);
     if (!faceDetail) p.outlines.push(addOutline(o, src, mxPart));
