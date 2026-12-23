@@ -54,9 +54,9 @@ DISPLAY = {
 }
 # Characters and outfits SchaleDB has no student icon for (bosses, NPCs, mobs, unplayable outfits): icon file saved
 # by hand from the Blue Archive wiki (https://bluearchive.fandom.com), cropped square and sized 120 px like the
-# SchaleDB icons. Mobs with no wiki icon use a crop of their sprite (Genbu Store Cook, Genryumon Mafia) or
-# portrait (Masked Kyogeki: Peking Opera Club Student 2). The wiki has no image of Rio's Bot: its icon is a render
-# from this viewer (on a green background, keyed out).
+# SchaleDB icons. Mobs with no wiki icon use a crop of their sprite (Genbu Store Cook) or portrait (Masked Kyogeki:
+# Peking Opera Club Student 2), or a front render of the head from this viewer (Genryumon Mafia). The wiki has no
+# image of Rio's Bot: its icon is a render from this viewer (on a green background, keyed out).
 WIKI_ICONS = {
     "Akemi": "npc_akemi", "Akira": "npc_akira", "Asuka": "npc_asuka", "Ayame": "npc_ayame",
     "Ayame (Corrupted)": "npc_ayame_corrupted", "Genbu Store Food Truck": "npc_genbu_store_food_truck",
@@ -71,6 +71,9 @@ WIKI_ICONS = {
 }
 # Outfits SchaleDB has no icon for, shown with another student's icon (the SchaleDB name) instead of the
 # base student's: Wakamo rides the hovercraft in her swimsuit.
+# Students too new for SchaleDB: icon saved by hand, a head crop of their full-length art from
+# https://bluearchive.wiki. Marked "student" in models.json, since a hand-saved icon otherwise means an NPC.
+NEW_STUDENTS = {"Ikumi": "ikumi", "Mami": "mami"}
 ICON_FROM = {"Wakamo (Hovercraft)": "Wakamo (Swimsuit)"}
 # list grouping for files named differently from the student they belong to
 BASE = {"Shiroko Terror (Boss)": ("Shiroko＊Terror", "Boss")}
@@ -147,8 +150,8 @@ def main():
         variant = ", ".join(quals)
         if name in BASE:
             base, variant = BASE[name]
-        if name in WIKI_ICONS:
-            icon, exact = WIKI_ICONS[name], True
+        if name in WIKI_ICONS or name in NEW_STUDENTS:
+            icon, exact = WIKI_ICONS.get(name) or NEW_STUDENTS[name], True
             if not (ICONS / f"{icon}.webp").exists():
                 print(f"warning: wiki icon icons/{icon}.webp for {name} is missing")
         elif name in ICON_FROM:
@@ -163,6 +166,8 @@ def main():
             fallback.append(name)
         entry = {"name": name, "base": base, "variant": variant,
                  "file": t["path"], "size": t["size"], "sha": t["sha"], "icon": icon}
+        if name in NEW_STUDENTS:
+            entry["student"] = True
         if name in DISPLAY:
             o = DISPLAY[name]
             entry["display"] = o["display"]

@@ -293,7 +293,8 @@ $("tab-motion").addEventListener("click", () => setPickMode("motion"));
 let modelTags = new Map();
 const FILTER_KEY = "ba-viewer-filters";
 const FILTER_BOXES = ["f-downloaded", "f-furniture", "f-victory", "f-shared", "f-extras"];
-const isNpc = (m) => typeof m.icon === "string" || /\((Boss|Raid)\)$|\bMob$/.test(m.name);
+// a hand-saved icon means a character SchaleDB has no student for, except students too new for it (student: true)
+const isNpc = (m) => !m.student && (typeof m.icon === "string" || /\((Boss|Raid)\)$|\bMob$/.test(m.name));
 function filterState() {
   const s = Object.fromEntries(FILTER_BOXES.map((id) => [id, $(id).checked]));
   s.type = document.querySelector('input[name="f-type"]:checked')?.value ?? "all";

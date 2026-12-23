@@ -1,6 +1,6 @@
 {
  "repo": "kotonbu/BlueArchiveModels",
- "commit": "4f502e3169073b1ca597d51807fcef7664e900a6",
+ "commit": "2c441585c4aec4c7933dc87c9f59505a6fda0e00",
  "models": [
   {
    "name": "Airi",
@@ -1286,6 +1286,16 @@
    "icon": 26015
   },
   {
+   "name": "Ikumi",
+   "base": "Ikumi",
+   "variant": "",
+   "file": "Ikumi.glb",
+   "size": 22012416,
+   "sha": "9379502bc873b6f7a331c7432cd58c62d9707a8b",
+   "icon": "ikumi",
+   "student": true
+  },
+  {
    "name": "Iori",
    "base": "Iori",
    "variant": "",
@@ -1946,6 +1956,16 @@
    "size": 19875596,
    "sha": "eaff1106137f658a3fb18b067dddb3723d45fa49",
    "icon": "npc_malkuth_raid"
+  },
+  {
+   "name": "Mami",
+   "base": "Mami",
+   "variant": "",
+   "file": "Mami.glb",
+   "size": 19520716,
+   "sha": "81d294a9352166fe30409465b134dac63ce8e98a",
+   "icon": "mami",
+   "student": true
   },
   {
    "name": "Manami",
